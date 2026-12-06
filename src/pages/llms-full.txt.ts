@@ -78,13 +78,26 @@ export const GET: APIRoute = async () => {
     })
     .join("\n\n");
 
+  const sanitizeUrl = (raw?: string) => {
+    if (!raw) return "";
+    try {
+      const u = new URL(raw);
+      for (const k of [...u.searchParams.keys()]) {
+        if (k === "_gl" || k.startsWith("_ga") || k.startsWith("utm_")) u.searchParams.delete(k);
+      }
+      return u.toString();
+    } catch {
+      return raw;
+    }
+  };
+
   const templateSections = (templates || [])
     .filter((t) => t?.slug?.current && t?.templateName)
     .map((t, idx) => {
       const url = `${siteUrl}/templates/${t.slug.current}`;
       const stack = (t.tags || ["Next.js", "React", "TypeScript", "Tailwind CSS"]).join(", ");
       return `### ${idx + 1}. ${t.templateName} (${t.price || "$49"})
-- **URL**: ${url}${t.demoLink ? ` | **Live Demo**: ${t.demoLink}` : ""}${t.gumroadLink ? ` | **Buy**: ${t.gumroadLink}` : ""}
+- **URL**: ${url}${t.demoLink ? ` | **Live Demo**: ${sanitizeUrl(t.demoLink)}` : ""}${t.gumroadLink ? ` | **Buy**: ${sanitizeUrl(t.gumroadLink)}` : ""}
 - **Stack**: ${stack}
 - **Description**: ${t.tagline || "Production-ready commercial website template with 99+ Lighthouse performance."}`;
     })

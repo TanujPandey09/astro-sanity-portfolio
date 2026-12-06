@@ -1,7 +1,15 @@
-# Additional redirect rules can be added here.
-# Permanent 301 redirects for templates moved to dedicated /templates section
+# 1. Host-specific legacy domain permanent redirect (preserves path & query params; deploy-previews & localhost unaffected)
+https://tanujdev.netlify.app/* https://tanujbuilds.site/:splat 301!
+http://tanujdev.netlify.app/* https://tanujbuilds.site/:splat 301!
+
+# 2. Confirmed historical project slug redirects (both trailing-slash and non-trailing-slash variants)
+/projects/portfolio-website-astro-js-with-sanity-cms /projects/tanujbuilds-astro-sanity-portfolio 301
+/projects/portfolio-website-astro-js-with-sanity-cms/ /projects/tanujbuilds-astro-sanity-portfolio 301
+/projects/omenxia-io /projects/omenixa-autonomous-ai-receptionist-and-omnichannel-crm 301
+/projects/omenxia-io/ /projects/omenixa-autonomous-ai-receptionist-and-omnichannel-crm 301
+
+# 3. Permanent 301 redirects for templates moved to dedicated /templates section
 /projects/lumina-dental-premium-dental-website-template /templates/lumina-dental-premium-dental-website-template 301
 /projects/apex-luxury-ultra-luxury-real-estate-and-architectural-web-template /templates/apex-luxury-ultra-luxury-real-estate-and-architectural-web-template 301
 
 # @astrojs/netlify appends its generated rules to this file at build time.
-

@@ -54,7 +54,16 @@ export async function getStaticPaths() {
 const rawSlug = Astro.params.slug || "";
 const cleanSlug = rawSlug.replace(/^\/+|\/+$/g, "");
 
-const projectQuery = groq`*[_type == "projects" && slug.current == $slug][0]{
+// Confirmed legacy slug permanent redirects (mirrors public/_redirects for SSR & local dev)
+const LEGACY_PROJECT_REDIRECTS: Record<string, string> = {
+  "portfolio-website-astro-js-with-sanity-cms": "/projects/tanujbuilds-astro-sanity-portfolio",
+  "omenxia-io": "/projects/omenixa-autonomous-ai-receptionist-and-omnichannel-crm",
+};
+if (LEGACY_PROJECT_REDIRECTS[cleanSlug]) {
+  return Astro.redirect(LEGACY_PROJECT_REDIRECTS[cleanSlug], 301);
+}
+
+const projectQuery = groq`*[_type == "projects" && !(_id in path("drafts.**")) && slug.current == $slug][0]{
   ...,
   FeatureImage{
     asset->{
@@ -90,7 +99,8 @@ if (!detailsData) {
 }
 
 if (!detailsData) {
-  return Astro.redirect("/projects", 301);
+  Astro.response.status = 404;
+  return Astro.rewrite("/404");
 }
 
 // Extract a clean, full plain text description from Portable Text for SEO/AEO

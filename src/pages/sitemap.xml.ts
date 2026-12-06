@@ -23,7 +23,7 @@ export const GET: APIRoute = async () => {
 
   try {
     projects = await fetchSafe(
-      groq`*[_type == "projects" && defined(slug.current) && !defined(gumroadLink) && !(slug.current in [
+      groq`*[_type == "projects" && !(_id in path("drafts.**")) && defined(slug.current) && !defined(gumroadLink) && !(slug.current in [
         "lumina-dental-premium-dental-website-template",
         "apex-luxury-ultra-luxury-real-estate-and-architectural-web-template"
       ])]{ slug, _updatedAt }`
@@ -33,15 +33,15 @@ export const GET: APIRoute = async () => {
   }
 
   try {
-    blogs = await fetchSafe(groq`*[_type == "blogs" && defined(slug.current)]{ slug, _updatedAt }`);
+    blogs = await fetchSafe(groq`*[_type == "blogs" && !(_id in path("drafts.**")) && defined(slug.current)]{ slug, _updatedAt }`);
   } catch (e) {
     console.error('Sitemap fetch blogs error:', e);
   }
 
   try {
-    const newTemplates = await fetchSafe(groq`*[_type == "templates" && defined(slug.current)]{ slug, _updatedAt }`);
+    const newTemplates = await fetchSafe(groq`*[_type == "templates" && !(_id in path("drafts.**")) && defined(slug.current)]{ slug, _updatedAt }`);
     const legacyTemplates = await fetchSafe(
-      groq`*[_type == "projects" && (defined(gumroadLink) || slug.current in [
+      groq`*[_type == "projects" && !(_id in path("drafts.**")) && (defined(gumroadLink) || slug.current in [
         "lumina-dental-premium-dental-website-template",
         "apex-luxury-ultra-luxury-real-estate-and-architectural-web-template"
       ])]{ slug, _updatedAt }`
@@ -57,13 +57,14 @@ export const GET: APIRoute = async () => {
     console.error('Sitemap fetch templates error:', e);
   }
 
-  const currentDate = new Date().toISOString().split('T')[0];
+  // Verified content modification date for static commercial service & industry data files (src/data/services.ts, src/data/industries.ts)
+  const commercialContentDate = '2026-12-06';
 
   const staticPages = [
     { url: `${siteUrl}/`, changefreq: 'weekly', priority: '1.0' },
     { url: `${siteUrl}/agency`, changefreq: 'weekly', priority: '0.95' },
-    { url: `${siteUrl}/services`, changefreq: 'weekly', priority: '0.9' },
-    { url: `${siteUrl}/industries`, changefreq: 'weekly', priority: '0.9' },
+    { url: `${siteUrl}/services`, changefreq: 'weekly', priority: '0.9', lastmod: commercialContentDate },
+    { url: `${siteUrl}/industries`, changefreq: 'weekly', priority: '0.9', lastmod: commercialContentDate },
     { url: `${siteUrl}/projects`, changefreq: 'weekly', priority: '0.9' },
     { url: `${siteUrl}/templates`, changefreq: 'weekly', priority: '0.9' },
     { url: `${siteUrl}/about`, changefreq: 'monthly', priority: '0.8' },
@@ -74,14 +75,14 @@ export const GET: APIRoute = async () => {
     url: `${siteUrl}/services/${svc.slug}`,
     changefreq: 'monthly',
     priority: '0.85',
-    lastmod: currentDate,
+    lastmod: commercialContentDate,
   }));
 
   const industryUrls = INDUSTRY_SOLUTIONS.map((ind) => ({
     url: `${siteUrl}/industries/${ind.slug}`,
     changefreq: 'monthly',
     priority: '0.85',
-    lastmod: currentDate,
+    lastmod: commercialContentDate,
   }));
 
   const projectUrls = projects
@@ -90,7 +91,7 @@ export const GET: APIRoute = async () => {
       url: `${siteUrl}/projects/${p.slug!.current}`,
       changefreq: 'monthly',
       priority: '0.7',
-      lastmod: p._updatedAt ? p._updatedAt.split('T')[0] : currentDate,
+      ...(p._updatedAt ? { lastmod: p._updatedAt.split('T')[0] } : {}),
     }));
 
   const templateUrls = templates
@@ -99,7 +100,7 @@ export const GET: APIRoute = async () => {
       url: `${siteUrl}/templates/${t.slug!.current}`,
       changefreq: 'weekly',
       priority: '0.8',
-      lastmod: t._updatedAt ? t._updatedAt.split('T')[0] : currentDate,
+      ...(t._updatedAt ? { lastmod: t._updatedAt.split('T')[0] } : {}),
     }));
 
   const blogUrls = blogs
@@ -108,7 +109,7 @@ export const GET: APIRoute = async () => {
       url: `${siteUrl}/blogs/${b.slug!.current}`,
       changefreq: 'monthly',
       priority: '0.7',
-      lastmod: b._updatedAt ? b._updatedAt.split('T')[0] : currentDate,
+      ...(b._updatedAt ? { lastmod: b._updatedAt.split('T')[0] } : {}),
     }));
 
   const allUrls = [...staticPages, ...serviceUrls, ...industryUrls, ...projectUrls, ...templateUrls, ...blogUrls];

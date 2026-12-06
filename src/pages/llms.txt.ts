@@ -46,13 +46,26 @@ export const GET: APIRoute = async () => {
     console.error("llms.txt templates fetch error:", e);
   }
 
+  const sanitizeUrl = (raw?: string) => {
+    if (!raw) return "";
+    try {
+      const u = new URL(raw);
+      for (const k of [...u.searchParams.keys()]) {
+        if (k === "_gl" || k.startsWith("_ga") || k.startsWith("utm_")) u.searchParams.delete(k);
+      }
+      return u.toString();
+    } catch {
+      return raw;
+    }
+  };
+
   const templateLines = templates
     .map((t) => {
       const url = `${siteUrl}/templates/${t.slug.current}`;
       const price = t.price || "$49";
       const stack = (t.tags || ["Next.js", "React", "Tailwind CSS", "TypeScript"]).join(", ");
-      const demo = t.demoLink ? ` | Live Demo: ${t.demoLink}` : "";
-      const buy = t.gumroadLink ? ` | Buy: ${t.gumroadLink}` : "";
+      const demo = t.demoLink ? ` | Live Demo: ${sanitizeUrl(t.demoLink)}` : "";
+      const buy = t.gumroadLink ? ` | Buy: ${sanitizeUrl(t.gumroadLink)}` : "";
       return `- [${t.templateName} (${price})](${url}): ${t.tagline || "Commercial Next.js & React website template."} | Stack: ${stack}${demo}${buy}`;
     })
     .join("\n");

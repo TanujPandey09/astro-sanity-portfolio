@@ -99,7 +99,8 @@ const detailsData =
   blogData.find((item) => item?.slug?.current === rawSlug);
 
 if (!detailsData) {
-  return Astro.redirect("/blogs", 301);
+  Astro.response.status = 404;
+  return Astro.rewrite("/404");
 }
 
 // Extract description for SEO
