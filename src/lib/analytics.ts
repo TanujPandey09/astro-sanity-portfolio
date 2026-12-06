@@ -82,22 +82,59 @@ export function appendAttributionToFormData(formData: FormData): void {
   if (attr.referrer) formData.set("referrer", attr.referrer);
 }
 
+const BLOCKED_PII_KEYS = new Set([
+  "name",
+  "from_name",
+  "email",
+  "from_email",
+  "phone",
+  "tel",
+  "message",
+  "company_name",
+]);
+
 /**
- * Sends a clean GA4 event (never includes PII such as names, emails, or phone numbers).
+ * Emits a clean analytics event (never includes PII such as names, emails, or phone numbers).
+ * - In GTM-managed mode (window.__gtmActive === true): uses dataLayer.push({ event, ... }) ONLY
+ *   so GTM triggers control GA4 forwarding with zero duplicate events.
+ * - In direct GA4 fallback mode (when PUBLIC_GTM_ID is unset): uses window.gtag("event", ...).
  */
 export function trackEvent(name: string, params: Record<string, unknown> = {}): void {
   if (typeof window === "undefined") return;
-  const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
-  if (typeof gtag !== "function") return;
+  const w = window as unknown as {
+    __gtmActive?: boolean;
+    __analyticsConsentDenied?: boolean;
+    dataLayer?: Array<Record<string, unknown>>;
+    gtag?: (...args: unknown[]) => void;
+  };
+  if (w.__analyticsConsentDenied === true) return;
 
   const attr = getAttribution();
+  const cleanCustom: Record<string, unknown> = {};
+  for (const [key, val] of Object.entries(params)) {
+    if (BLOCKED_PII_KEYS.has(key.toLowerCase())) continue;
+    if (val !== undefined && val !== null && val !== "") {
+      cleanCustom[key] = val;
+    }
+  }
+
   const safeParams: Record<string, unknown> = {
     ...(attr.utm_source ? { utm_source: attr.utm_source } : {}),
     ...(attr.utm_medium ? { utm_medium: attr.utm_medium } : {}),
     ...(attr.utm_campaign ? { utm_campaign: attr.utm_campaign } : {}),
     ...(attr.landing_page ? { landing_page: attr.landing_page } : {}),
-    ...params,
+    ...(attr.referrer ? { traffic_referrer: attr.referrer } : {}),
+    page_path: window.location.pathname,
+    ...cleanCustom,
   };
 
-  gtag("event", name, safeParams);
+  if (w.__gtmActive) {
+    w.dataLayer = w.dataLayer || [];
+    w.dataLayer.push({ event: name, ...safeParams });
+    return;
+  }
+
+  if (typeof w.gtag === "function") {
+    w.gtag("event", name, safeParams);
+  }
 }

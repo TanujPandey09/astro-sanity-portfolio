@@ -282,18 +282,17 @@ const structuredData = {
     <!-- Structured Data: JSON-LD for Search Engines & AI Engines (AEO / GEO) -->
     <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
 
-    <!-- Google Tag Manager (GTM, env-configured via PUBLIC_GTM_ID) -->
-    {import.meta.env.PUBLIC_GTM_ID && (
-      <>
-        <script
-          is:inline
-          data-gtm-id={import.meta.env.PUBLIC_GTM_ID}
-          set:html={`
+    <!-- Analytics: GTM-First (PUBLIC_GTM_ID) with Safe Direct GA4 Fallback (PUBLIC_GA_ID only when GTM is unset) -->
+    {import.meta.env.PUBLIC_GTM_ID ? (
+      <script
+        is:inline
+        data-gtm-id={import.meta.env.PUBLIC_GTM_ID}
+        set:html={`
 (function (w, d, s, l, i) {
+  if (!i) return;
+  w.__gtmActive = true;
   w[l] = w[l] || [];
   w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-  w.gtag = w.gtag || function () { w[l].push(arguments); };
-  w.gtag("js", new Date());
   var f = d.getElementsByTagName(s)[0],
     j = d.createElement(s),
     dl = l != "dataLayer" ? "&l=" + l : "";
@@ -302,36 +301,66 @@ const structuredData = {
   f.parentNode.insertBefore(j, f);
 })(window, document, "script", "dataLayer", document.currentScript && document.currentScript.getAttribute("data-gtm-id"));
 `}
-        ></script>
-      </>
-    )}
-
-    <!-- Dynamic Web Analytics (GA4 & GTM dataLayer, SPA-aware) -->
-    {import.meta.env.PUBLIC_GA_ID && (
+      ></script>
+    ) : import.meta.env.PUBLIC_GA_ID ? (
       <script async src={`https://www.googletagmanager.com/gtag/js?id=${import.meta.env.PUBLIC_GA_ID}`} is:inline></script>
-    )}
-    {(import.meta.env.PUBLIC_GA_ID || import.meta.env.PUBLIC_GTM_ID) && (
+    ) : null}
+
+    {(import.meta.env.PUBLIC_GTM_ID || import.meta.env.PUBLIC_GA_ID) && (
       <script
         is:inline
+        data-gtm-id={import.meta.env.PUBLIC_GTM_ID || ""}
         data-ga-id={import.meta.env.PUBLIC_GA_ID || ""}
         set:html={`
 (function () {
-  var id = document.currentScript && document.currentScript.getAttribute("data-ga-id");
+  var gtmId = document.currentScript && document.currentScript.getAttribute("data-gtm-id");
+  var gaId = document.currentScript && document.currentScript.getAttribute("data-ga-id");
+  var useGtm = Boolean(gtmId);
   window.dataLayer = window.dataLayer || [];
-  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-  if (id) {
-    gtag("js", new Date());
-    gtag("config", id, { send_page_view: false });
+  if (useGtm) {
+    window.__gtmActive = true;
+  } else if (gaId) {
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    window.gtag("config", gaId, { send_page_view: false });
   }
+
+  var emitEvent = function (name, params) {
+    if (window.__analyticsConsentDenied === true) return;
+    var payload = params || {};
+    if (useGtm) {
+      window.dataLayer.push(Object.assign({ event: name }, payload));
+    } else if (typeof window.gtag === "function") {
+      window.gtag("event", name, payload);
+    }
+  };
+
   if (window.__gaTrackingBound) return;
   window.__gaTrackingBound = true;
+
+  var isFirstLoad = true;
   document.addEventListener("astro:page-load", function () {
-    gtag("event", "page_view", {
-      page_location: window.location.href,
-      page_path: window.location.pathname + window.location.search,
-      page_title: document.title
-    });
+    if (useGtm) {
+      // Skip initial hard load: GTM "Initialization - All Pages" Google Tag already sends the first page_view
+      if (isFirstLoad) {
+        isFirstLoad = false;
+        return;
+      }
+      emitEvent("virtual_page_view", {
+        page_location: window.location.origin + window.location.pathname,
+        page_path: window.location.pathname,
+        page_title: document.title
+      });
+    } else {
+      isFirstLoad = false;
+      emitEvent("page_view", {
+        page_location: window.location.origin + window.location.pathname,
+        page_path: window.location.pathname,
+        page_title: document.title
+      });
+    }
   });
+
   document.addEventListener("click", function (event) {
     var target = event.target;
     if (!target || !target.closest) return;
@@ -341,13 +370,12 @@ const structuredData = {
     if (tracked) {
       var evName = tracked.getAttribute("data-track-event");
       if (evName) {
-        var evParams = {};
+        var evParams = { page_path: window.location.pathname };
         var loc = tracked.getAttribute("data-track-location");
         var lbl = tracked.getAttribute("data-track-label");
         if (loc) evParams.location = loc;
         if (lbl) evParams.label = lbl;
-        evParams.page_path = window.location.pathname;
-        gtag("event", evName, evParams);
+        emitEvent(evName, evParams);
       }
     }
 
@@ -356,19 +384,19 @@ const structuredData = {
     if (!link) return;
     var href = link.getAttribute("href") || "";
     if (!tracked && href.indexOf("mailto:") === 0) {
-      gtag("event", "email_click", { page_path: window.location.pathname });
+      emitEvent("email_click", { page_path: window.location.pathname });
       return;
     }
     if (!tracked && href.indexOf("wa.me") !== -1) {
-      gtag("event", "whatsapp_click", { page_path: window.location.pathname });
+      emitEvent("whatsapp_click", { page_path: window.location.pathname });
       return;
     }
     if (!tracked && href.toLowerCase().indexOf("resume.pdf") !== -1) {
-      gtag("event", "resume_download", { page_path: window.location.pathname });
+      emitEvent("resume_download", { page_path: window.location.pathname });
       return;
     }
     if (href.indexOf("http") === 0 && link.hostname !== window.location.hostname) {
-      gtag("event", "outbound_click", { link_url: link.href, link_domain: link.hostname });
+      emitEvent("outbound_click", { link_url: link.origin + link.pathname, link_domain: link.hostname });
     }
   });
 })();
