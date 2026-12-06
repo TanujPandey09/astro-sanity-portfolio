@@ -80,7 +80,7 @@ const buildPrompt = (docType: string, title: string, notes: string, existingTags
     .join("\n");
 
   if (docType === "projects") {
-    return `You are a senior staff full-stack engineer writing a sharp, credible engineering case study for Tanuj Pandey's portfolio and NovaStack Studio.
+    return `You are a senior staff full-stack engineer writing a sharp, credible engineering case study for Tanuj Pandey's portfolio and Novastaq Studio.
 Rules:
 - Be concise, architectural, and concrete. Zero hype, zero generic buzzwords, zero emojis.
 - Never fabricate fake revenue numbers, fake URLs, or fake client testimonials if not mentioned in the notes.

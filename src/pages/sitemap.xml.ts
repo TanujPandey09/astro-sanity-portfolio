@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro';
 import { useSanityClient, groq } from 'astro-sanity';
 import { client as fallbackSanityClient } from '../lib/sanityClient.js';
+import { COMMERCIAL_SERVICES } from '../data/services';
+import { INDUSTRY_SOLUTIONS } from '../data/industries';
 
 export const prerender = false;
 
@@ -60,11 +62,27 @@ export const GET: APIRoute = async () => {
   const staticPages = [
     { url: `${siteUrl}/`, changefreq: 'weekly', priority: '1.0' },
     { url: `${siteUrl}/agency`, changefreq: 'weekly', priority: '0.95' },
+    { url: `${siteUrl}/services`, changefreq: 'weekly', priority: '0.9' },
+    { url: `${siteUrl}/industries`, changefreq: 'weekly', priority: '0.9' },
     { url: `${siteUrl}/projects`, changefreq: 'weekly', priority: '0.9' },
     { url: `${siteUrl}/templates`, changefreq: 'weekly', priority: '0.9' },
     { url: `${siteUrl}/about`, changefreq: 'monthly', priority: '0.8' },
     { url: `${siteUrl}/blogs`, changefreq: 'weekly', priority: '0.8' },
   ];
+
+  const serviceUrls = COMMERCIAL_SERVICES.map((svc) => ({
+    url: `${siteUrl}/services/${svc.slug}`,
+    changefreq: 'monthly',
+    priority: '0.85',
+    lastmod: currentDate,
+  }));
+
+  const industryUrls = INDUSTRY_SOLUTIONS.map((ind) => ({
+    url: `${siteUrl}/industries/${ind.slug}`,
+    changefreq: 'monthly',
+    priority: '0.85',
+    lastmod: currentDate,
+  }));
 
   const projectUrls = projects
     .filter((p) => p.slug?.current)
@@ -93,7 +111,7 @@ export const GET: APIRoute = async () => {
       lastmod: b._updatedAt ? b._updatedAt.split('T')[0] : currentDate,
     }));
 
-  const allUrls = [...staticPages, ...projectUrls, ...templateUrls, ...blogUrls];
+  const allUrls = [...staticPages, ...serviceUrls, ...industryUrls, ...projectUrls, ...templateUrls, ...blogUrls];
 
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

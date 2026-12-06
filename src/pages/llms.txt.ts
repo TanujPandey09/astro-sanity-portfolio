@@ -87,7 +87,7 @@ export const GET: APIRoute = async () => {
 - **Location**: Uttarakhand, India (IST / UTC+5:30 · Available for Global Remote Roles & Select Projects)
 - **Contact**: mailto:tanujp09@gmail.com | Phone/WhatsApp: +91 9557321978
 - **Website**: ${siteUrl}
-- **Agency Studio**: ${siteUrl}/agency (NovaStack — AI & Digital Technology Studio)
+- **Agency Studio**: ${siteUrl}/agency (Novastaq Studio — Founder-Led Web, SaaS & AI Development Studio)
 - **GitHub**: https://github.com/TanujPandey09
 - **LinkedIn**: https://linkedin.com/in/tanujdev
 - **Resume / CV**: ${siteUrl}/Resume.pdf
@@ -117,7 +117,9 @@ ${blogLines || `- [All Engineering Articles](${siteUrl}/blogs)`}
 
 ## Primary Navigation & Machine-Readable Feeds
 - [Home](${siteUrl}/)
-- [NovaStack Agency Studio](${siteUrl}/agency)
+- [Novastaq Agency Studio](${siteUrl}/agency)
+- [Commercial Services](${siteUrl}/services)
+- [Industry Solutions](${siteUrl}/industries)
 - [Commercial Templates Marketplace](${siteUrl}/templates)
 - [Engineering Case Studies](${siteUrl}/projects)
 - [About & Career Progression](${siteUrl}/about)

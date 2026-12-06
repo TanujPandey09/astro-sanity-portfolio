@@ -1,28 +1,40 @@
 # build output
 dist/
+sanity/dist/
+sanity/.sanity/
 
 # generated types
 .astro/
 
 # dependencies
 node_modules/
+sanity/node_modules/
 
 # logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+*.log
 
-# environment variables
+# environment variables & local secrets (never commit)
 .env
-.env.production
+.env.*
+!.env.example
+sanity/.env
+sanity/.env.*
 
-# macOS-specific files
+# OS & editor files
 .DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
 
 # AI agent workspace configurations
 .agent/
 .agents/
 
-# Netlify build cache & artifacts
+# Netlify & Vercel build cache / artifacts
 .netlify/
+.vercel/

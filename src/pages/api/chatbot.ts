@@ -93,7 +93,7 @@ const LOCAL_FALLBACK_INTENTS = [
   {
     keywords: ["contact", "email", "hire", "touch", "phone", "whatsapp", "linkedin", "agency"],
     response:
-      "You can reach Tanuj directly at tanujp09@gmail.com, WhatsApp +91 9557321978, or via the Contact section below. He is available for full-stack/AI engineering roles and agency builds through NovaStack Studio (/agency).",
+      "You can reach Tanuj directly at tanujp09@gmail.com, WhatsApp +91 9557321978, or via the Contact section below. He is available for full-stack/AI engineering roles and agency builds through Novastaq Studio (/agency).",
   },
   {
     keywords: ["hi", "hello", "hey", "greetings"],

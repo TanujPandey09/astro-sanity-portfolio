@@ -221,7 +221,7 @@ const caseStudies = caseStudySource.map((doc, idx) => {
     ? doc.tags.filter((t: any) => typeof t === "string" && t.trim()).slice(0, 5)
     : [];
   const demoUrl = normalizeUrl(doc?.demoLink);
-  let displayHost = slug ? `novastack.studio/projects/${slug}` : "novastack.studio/projects";
+  let displayHost = slug ? `novastaq.studio/projects/${slug}` : "novastaq.studio/projects";
   if (demoUrl) {
     try {
       displayHost = new URL(demoUrl).hostname.replace(/^www\./, "");

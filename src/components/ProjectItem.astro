@@ -6,11 +6,24 @@ import { PiArrowUpRightBold, PiPlayCircleDuotone } from "react-icons/pi";
 interface Props {
   project: any;
   index: number;
+  compact?: boolean;
 }
 
-const { project, index } = Astro.props;
+const { project, index, compact = false } = Astro.props;
 
 const projectName = project?.projectName || "Custom SaaS Product";
+const lowerName = `${projectName} ${project?.slug?.current || ""}`.toLowerCase();
+
+const ownershipLabel =
+  lowerName.includes("sawt") || lowerName.includes("cxisuite") || lowerName.includes("thaddi") || lowerName.includes("omenixa") || lowerName.includes("omnexia")
+    ? "Employment · Cxisuite"
+    : lowerName.includes("breeze") || lowerName.includes("scube")
+      ? "Employment · Scube.co"
+      : lowerName.includes("tablory") || lowerName.includes("tablely")
+        ? "Founder-Built SaaS"
+        : project?.gumroadLink
+          ? "Commercial Template"
+          : "Independent Project";
 
 let excerpt = "End-to-end production architecture built for speed, reliability, and scale.";
 if (Array.isArray(project?.excerpt)) {
@@ -73,13 +86,17 @@ const isDarkStage = index % 2 === 1;
         ></div>
       )}
 
-      <!-- Subtle Top-Left Index Watermark Inside Stage -->
-      <div class="relative z-10 w-full mx-auto mb-4 sm:mb-5 flex items-center justify-between">
+      <!-- Subtle Top-Left Index & Ownership Badge Inside Stage -->
+      <div class="relative z-10 w-full mx-auto mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2">
         <span class={`text-[11px] font-mono uppercase tracking-[0.14em] font-semibold ${isDarkStage ? "text-[#828FFF]" : "text-[#5E6AD2]"}`}>
           {num} · {category}
         </span>
-        <span class={`text-[11px] font-mono hidden sm:inline ${isDarkStage ? "text-slate-400" : "text-slate-500"}`}>
-          {project?.role || "Lead Full-Stack Engineer"}
+        <span class={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium border ${
+          isDarkStage
+            ? "bg-white/[0.06] border-white/15 text-slate-200"
+            : "bg-white/80 border-black/10 text-slate-700"
+        }`}>
+          {ownershipLabel}
         </span>
       </div>
 
@@ -132,19 +149,19 @@ const isDarkStage = index % 2 === 1;
     )}
   </div>
 
-  <!-- 2. MINIMALIST FRAMER 3-PART EDITORIAL METADATA STRIP -->
-  <div class="mt-5 sm:mt-6 pt-5 border-t border-black/[0.08] grid grid-cols-1 md:grid-cols-12 gap-4 items-start md:items-center">
+  <!-- 2. MINIMALIST FRAMER EDITORIAL METADATA STRIP -->
+  <div class={`mt-5 pt-5 border-t border-black/[0.08] ${compact ? "flex flex-col gap-3.5" : "grid grid-cols-1 md:grid-cols-12 gap-4 items-start md:items-center"}`}>
     <!-- Left: Project Name -->
-    <div class="md:col-span-4">
-      <a href={projectUrl} class="group/title inline-block">
-        <h3 class="font-grotesk text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-[-0.03em] leading-tight transition-colors group-hover/title:text-[#5E6AD2]">
+    <div class={compact ? "" : "md:col-span-4"}>
+      <a href={projectUrl} data-track-event="view_case_study" data-track-label={projectName} class="group/title inline-block">
+        <h3 class={`font-grotesk font-bold text-[#0F172A] tracking-[-0.03em] leading-tight transition-colors group-hover/title:text-[#5E6AD2] ${compact ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"}`}>
           {projectName}
         </h3>
       </a>
     </div>
 
     <!-- Center: Clean Summary + Mono Stack -->
-    <div class="md:col-span-5">
+    <div class={compact ? "" : "md:col-span-5"}>
       <p class="text-sm sm:text-[15px] text-slate-600 font-sans leading-relaxed line-clamp-2">
         {excerpt}
       </p>
@@ -154,12 +171,14 @@ const isDarkStage = index % 2 === 1;
     </div>
 
     <!-- Right: Direct Actions -->
-    <div class="md:col-span-3 flex flex-wrap md:justify-end items-center gap-4">
+    <div class={compact ? "flex flex-wrap items-center justify-between gap-3 pt-1" : "md:col-span-3 flex flex-wrap md:justify-end items-center gap-4"}>
       {demoUrl && (
         <a
           href={demoUrl}
           target="_blank"
           rel="noopener noreferrer"
+          data-track-event="demo_click"
+          data-track-label={projectName}
           class="inline-flex items-center gap-1 text-xs font-mono font-medium text-slate-500 hover:text-[#5E6AD2] transition-colors"
         >
           <span>Live</span>

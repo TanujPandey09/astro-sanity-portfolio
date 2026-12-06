@@ -161,7 +161,7 @@ const quickScopes = [
 </div>
 
 <script>
-  import { trackEvent } from '../lib/analytics';
+  import { trackEvent, appendAttributionToFormData, captureAttribution } from '../lib/analytics';
 
   const setupQuickContact = () => {
     const drawer = document.getElementById('quick-contact-drawer');
@@ -278,11 +278,23 @@ const quickScopes = [
     // Form submission
     if (form && !form.hasAttribute('data-bound')) {
       form.setAttribute('data-bound', 'true');
+      captureAttribution();
+      let started = false;
+      let isSubmitting = false;
+
+      form.addEventListener('input', () => {
+        if (started) return;
+        started = true;
+        trackEvent('contact_form_start', { form_id: 'quick_contact_drawer' });
+      });
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (isSubmitting) return;
         const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
         if (!btn) return;
         const origHtml = btn.innerHTML;
+        isSubmitting = true;
         btn.disabled = true;
         btn.innerHTML = '<span>Sending directly...</span>';
 
@@ -294,25 +306,32 @@ const quickScopes = [
         };
 
         try {
+          const formData = new FormData(form);
+          appendAttributionToFormData(formData);
           const resp = await fetch('/api/contact', {
             method: 'POST',
-            body: new FormData(form)
+            body: formData
           });
+          const data = await resp.json().catch(() => ({}));
           if (resp.ok) {
-            showMsg('Received! I reply within 2–24 hours.');
-            trackEvent('generate_lead', { method: 'quick_contact_drawer' });
+            showMsg(data.message || 'Received! I reply within 2–24 hours.');
+            if (!data.duplicate) {
+              trackEvent('generate_lead', { method: 'quick_contact_drawer' });
+            }
             form.reset();
-            setTimeout(closeDrawer, 2200);
+            started = false;
+            setTimeout(closeDrawer, 2500);
           } else {
-            const err = await resp.json().catch(() => ({}));
-            throw new Error(err.message || 'Submission failed');
+            throw new Error(data.message || 'Submission failed');
           }
         } catch (err) {
+          trackEvent('contact_form_error', { form_id: 'quick_contact_drawer', error_type: 'server' });
           const msg = err instanceof Error && err.message && err.message !== 'Submission failed'
             ? err.message
             : 'Could not send right now. Please email tanujp09@gmail.com or message on WhatsApp.';
           showMsg(msg, true);
         } finally {
+          isSubmitting = false;
           btn.disabled = false;
           btn.innerHTML = origHtml;
         }

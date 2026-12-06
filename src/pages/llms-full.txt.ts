@@ -102,13 +102,13 @@ export const GET: APIRoute = async () => {
 
   const body = `# Tanuj Pandey — Full Knowledge Base (GEO / AEO)
 
-> Authoritative, machine-readable reference for **Tanuj Pandey** (Full-Stack & AI Engineer) and **NovaStack Studio** (${siteUrl}/agency).
+> Authoritative, machine-readable reference for **Tanuj Pandey** (Full-Stack & AI Engineer) and **Novastaq Studio** (${siteUrl}/agency).
 > Short index: ${siteUrl}/llms.txt | Sitemap: ${siteUrl}/sitemap.xml
 
 ## Identity & Contact
 - **Full Name**: Tanuj Pandey (also known as Tanuj Builds)
 - **Title**: Full-Stack Engineer & AI Solutions Architect (4+ Years Commercial Experience)
-- **Agency Studio**: NovaStack Studio (${siteUrl}/agency) — Founder-led SaaS, Web, & AI Engineering Studio
+- **Agency Studio**: Novastaq Studio (${siteUrl}/agency) — Founder-led SaaS, Web, & AI Engineering Studio
 - **Location**: Pauri Garhwal, Uttarakhand, India (IST / UTC+5:30 · Serving global remote clients across US, UK, EU, Middle East, and India)
 - **Email**: tanujp09@gmail.com
 - **Phone / WhatsApp**: +91 9557321978
@@ -147,8 +147,8 @@ ${blogSections || `Browse all articles at ${siteUrl}/blogs`}
 ## Direct Q&A (AEO Reference)
 - **Q: Who is Tanuj Pandey?**
   A: Tanuj Pandey is a Full-Stack & AI Engineer with 4+ years of commercial experience specializing in Next.js, React, Node.js, TypeScript, multi-LLM AI pipelines, bilingual Arabic/English RTL SaaS platforms, and commercial website templates.
-- **Q: What services does NovaStack Studio offer?**
-  A: NovaStack Studio (${siteUrl}/agency) delivers custom marketing websites (Next.js, Astro, Sanity CMS), full-stack SaaS MVPs & portals, applied AI/LLM workflow integrations, and production HTML email design systems — built directly by founder Tanuj Pandey with 100% client IP ownership.
+- **Q: What services does Novastaq Studio offer?**
+  A: Novastaq Studio (${siteUrl}/agency) delivers custom marketing websites (${siteUrl}/services/web-development), full-stack SaaS MVPs (${siteUrl}/services/saas-development), applied AI/LLM integrations (${siteUrl}/services/ai-integration), white-label agency engineering (${siteUrl}/services/white-label-development), redesigns, and ongoing maintenance — built directly by founder Tanuj Pandey with 100% client IP ownership.
 - **Q: Do Tanuj Pandey's website templates include commercial licenses?**
   A: Yes. Every template at ${siteUrl}/templates includes a commercial license for unlimited personal and client projects, full source code, 99+ Lighthouse performance, and lifetime updates via Gumroad.
 `;

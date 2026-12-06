@@ -152,8 +152,8 @@ try {
 
 const rawLogoUrl = agencySettings?.logo?.asset?.url;
 const agencyLogoUrl = rawLogoUrl ? optimizeSanityImage(rawLogoUrl, 360, 90) : "";
-const agencyLogoAlt = agencySettings?.logo?.alt || "NovaStack Logo";
-const agencyBrandName = agencySettings?.brandName || "NovaStack Studio";
+const agencyLogoAlt = (agencySettings?.logo?.alt || "Novastaq Studio Logo").replace(/NovaStack/gi, "Novastaq");
+const agencyBrandName = (agencySettings?.brandName || "Novastaq Studio").replace(/NovaStack/gi, "Novastaq");
 const agencyTagline = agencySettings?.tagline || "Founder-Led Studio";
 const agencyLogoFullWidth = Boolean(agencySettings?.logoFullWidth);
 
@@ -173,14 +173,14 @@ const sanityCuratedShowcase = Array.isArray(agencySettings?.heroFanProjects)
 const siteUrl = "https://tanujbuilds.site";
 const canonicalURL = `${siteUrl}/agency`;
 
-const pageTitle = "NovaStack Studio — From Complex Ideas to Powerful Digital Products | Websites, SaaS & AI Development";
-const pageDescription = "NovaStack Studio is an independent, founder-led software development studio operated by Tanuj Pandey. We design and build modern websites, scalable SaaS platforms, AI-powered applications, and custom HTML email templates.";
+const pageTitle = "Novastaq Studio | Web, SaaS & AI Development Agency";
+const pageDescription = "Novastaq Studio is an independent, founder-led digital development studio operated by Tanuj Pandey. We design and build high-performance websites, scalable SaaS platforms, AI-powered applications, and white-label engineering systems.";
 
 const agencyJsonLd = {
   "@type": "Organization",
   "@id": `${canonicalURL}#organization`,
   "name": agencyBrandName,
-  "alternateName": ["NovaStack Studio", "NovaStack Digital Development Studio"],
+  "alternateName": ["Novastaq", "Novastaq Studio", "Novastaq Digital Development Studio"],
   "url": canonicalURL,
   "logo": agencyLogoUrl || `${siteUrl}/favicon.svg`,
   "image": `${siteUrl}/og-image-dark.png`,
@@ -211,12 +211,12 @@ const agencyJsonLd = {
   ],
   "hasOfferCatalog": {
     "@type": "OfferCatalog",
-    "name": "NovaStack Studio Services",
+    "name": "Novastaq Studio Services",
     "itemListElement": [
       { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Web Design & Development" } },
       { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "SaaS & Full-Stack Development" } },
       { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "AI Integrations & Automation" } },
-      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Custom HTML Email Templates" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "White-Label Development" } },
     ],
   },
 };
@@ -227,15 +227,15 @@ const agencyFaqJsonLd = {
   mainEntity: [
     {
       "@type": "Question",
-      name: "What kind of projects does NovaStack Studio take on?",
+      name: "What kind of projects does Novastaq Studio take on?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "NovaStack Studio partners with startups, digital agencies, and product teams across four core areas: custom marketing websites (Next.js, Astro, Sanity CMS), full-stack SaaS applications (MVPs, portals, RBAC, Stripe billing), applied AI workflows (RAG pipelines, autonomous agents, LLM APIs), and production HTML email design systems.",
+        text: "Novastaq Studio partners with startups, digital agencies, and product teams across four core areas: custom marketing websites (Next.js, Astro, Sanity CMS), full-stack SaaS applications (MVPs, portals, RBAC, Stripe billing), applied AI workflows (RAG pipelines, autonomous agents, LLM APIs), and white-label frontend & full-stack engineering.",
       },
     },
     {
       "@type": "Question",
-      name: "Who actually builds the product at NovaStack Studio?",
+      name: "Who actually builds the product at Novastaq Studio?",
       acceptedAnswer: {
         "@type": "Answer",
         text: "Every architectural decision, UI implementation, and backend integration is written directly by founder Tanuj Pandey. Clients communicate directly in Slack, WhatsApp, or email with the engineer shipping their commits.",
@@ -246,7 +246,7 @@ const agencyFaqJsonLd = {
       name: "How are milestones and payments structured?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Fixed-scope projects follow a 5-step milestone roadmap: Discovery, Technical Planning, UI/UX Design, Sprint Development, and Launch. Scope and milestones are locked in writing before coding starts, with private staging URLs tested at every checkpoint.",
+        text: "Fixed-scope projects follow a 5-step milestone roadmap: Discovery & Scope, Design & Architecture, Development, Testing & Review, and Launch & Handover. Scope and milestones are locked in writing before coding starts, with private staging URLs tested at every checkpoint.",
       },
     },
     {
@@ -262,7 +262,7 @@ const agencyFaqJsonLd = {
       name: "How do custom HTML email design systems work?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "NovaStack designs and hand-codes modular, table-based HTML email kits using inline CSS and Outlook VML fallbacks tested across Outlook 365, Gmail, and Apple Mail, ready for Klaviyo, Mailchimp, HubSpot, SendGrid, or Resend.",
+        text: "Novastaq designs and hand-codes modular, table-based HTML email kits using inline CSS and Outlook VML fallbacks tested across Outlook 365, Gmail, and Apple Mail, ready for Klaviyo, Mailchimp, HubSpot, SendGrid, or Resend.",
       },
     },
   ],

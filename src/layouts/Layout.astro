@@ -282,21 +282,47 @@ const structuredData = {
     <!-- Structured Data: JSON-LD for Search Engines & AI Engines (AEO / GEO) -->
     <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
 
-    <!-- Dynamic Web Analytics (GA4, SPA-aware) -->
-    {import.meta.env.PUBLIC_GA_ID && (
+    <!-- Google Tag Manager (GTM, env-configured via PUBLIC_GTM_ID) -->
+    {import.meta.env.PUBLIC_GTM_ID && (
       <>
-        <script async src={`https://www.googletagmanager.com/gtag/js?id=${import.meta.env.PUBLIC_GA_ID}`} is:inline></script>
         <script
           is:inline
-          data-ga-id={import.meta.env.PUBLIC_GA_ID}
+          data-gtm-id={import.meta.env.PUBLIC_GTM_ID}
           set:html={`
+(function (w, d, s, l, i) {
+  w[l] = w[l] || [];
+  w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+  w.gtag = w.gtag || function () { w[l].push(arguments); };
+  w.gtag("js", new Date());
+  var f = d.getElementsByTagName(s)[0],
+    j = d.createElement(s),
+    dl = l != "dataLayer" ? "&l=" + l : "";
+  j.async = true;
+  j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+  f.parentNode.insertBefore(j, f);
+})(window, document, "script", "dataLayer", document.currentScript && document.currentScript.getAttribute("data-gtm-id"));
+`}
+        ></script>
+      </>
+    )}
+
+    <!-- Dynamic Web Analytics (GA4 & GTM dataLayer, SPA-aware) -->
+    {import.meta.env.PUBLIC_GA_ID && (
+      <script async src={`https://www.googletagmanager.com/gtag/js?id=${import.meta.env.PUBLIC_GA_ID}`} is:inline></script>
+    )}
+    {(import.meta.env.PUBLIC_GA_ID || import.meta.env.PUBLIC_GTM_ID) && (
+      <script
+        is:inline
+        data-ga-id={import.meta.env.PUBLIC_GA_ID || ""}
+        set:html={`
 (function () {
   var id = document.currentScript && document.currentScript.getAttribute("data-ga-id");
-  if (!id) return;
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-  gtag("js", new Date());
-  gtag("config", id, { send_page_view: false });
+  if (id) {
+    gtag("js", new Date());
+    gtag("config", id, { send_page_view: false });
+  }
   if (window.__gaTrackingBound) return;
   window.__gaTrackingBound = true;
   document.addEventListener("astro:page-load", function () {
@@ -308,14 +334,46 @@ const structuredData = {
   });
   document.addEventListener("click", function (event) {
     var target = event.target;
-    var link = target && target.closest ? target.closest('a[href^="http"]') : null;
-    if (!link || link.hostname === window.location.hostname) return;
-    gtag("event", "outbound_click", { link_url: link.href, link_domain: link.hostname });
+    if (!target || !target.closest) return;
+
+    // 1. Explicit documented conversion event triggers (zero PII)
+    var tracked = target.closest("[data-track-event]");
+    if (tracked) {
+      var evName = tracked.getAttribute("data-track-event");
+      if (evName) {
+        var evParams = {};
+        var loc = tracked.getAttribute("data-track-location");
+        var lbl = tracked.getAttribute("data-track-label");
+        if (loc) evParams.location = loc;
+        if (lbl) evParams.label = lbl;
+        evParams.page_path = window.location.pathname;
+        gtag("event", evName, evParams);
+      }
+    }
+
+    // 2. Automatic email / WhatsApp / resume / outbound link classification
+    var link = target.closest("a[href]");
+    if (!link) return;
+    var href = link.getAttribute("href") || "";
+    if (!tracked && href.indexOf("mailto:") === 0) {
+      gtag("event", "email_click", { page_path: window.location.pathname });
+      return;
+    }
+    if (!tracked && href.indexOf("wa.me") !== -1) {
+      gtag("event", "whatsapp_click", { page_path: window.location.pathname });
+      return;
+    }
+    if (!tracked && href.toLowerCase().indexOf("resume.pdf") !== -1) {
+      gtag("event", "resume_download", { page_path: window.location.pathname });
+      return;
+    }
+    if (href.indexOf("http") === 0 && link.hostname !== window.location.hostname) {
+      gtag("event", "outbound_click", { link_url: link.href, link_domain: link.hostname });
+    }
   });
 })();
 `}
-        ></script>
-      </>
+      ></script>
     )}
     <!-- Prevent Loader flash on repeat visits / navigation -->
     <script is:inline>
@@ -328,6 +386,18 @@ const structuredData = {
   </head>
 
   <body>
+    <!-- Google Tag Manager (noscript) -->
+    {import.meta.env.PUBLIC_GTM_ID && (
+      <noscript>
+        <iframe
+          src={`https://www.googletagmanager.com/ns.html?id=${import.meta.env.PUBLIC_GTM_ID}`}
+          height="0"
+          width="0"
+          style="display:none;visibility:hidden"
+          title="Google Tag Manager"
+        ></iframe>
+      </noscript>
+    )}
     <!-- Accessibility Skip Link -->
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:font-bold focus:rounded-full focus:shadow-xl">
       Skip to main content

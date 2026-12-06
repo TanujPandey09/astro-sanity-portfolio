@@ -170,9 +170,10 @@ const projectScopes = [
 </section>
 
 <script>
-  import { trackEvent } from '../lib/analytics';
+  import { trackEvent, appendAttributionToFormData, captureAttribution } from '../lib/analytics';
 
   const setupContactSection = () => {
+    captureAttribution();
     const form = document.getElementById('contactForm') as HTMLFormElement | null;
     const status = document.getElementById('form-status');
     const copyBtn = document.getElementById('contact-copy-email');
@@ -199,6 +200,7 @@ const projectScopes = [
       copyBtn.setAttribute('data-bound', 'true');
       copyBtn.addEventListener('click', async () => {
         const email = copyBtn.getAttribute('data-email') || 'tanujp09@gmail.com';
+        trackEvent('email_click', { location: 'portfolio_contact_copy' });
         try {
           await navigator.clipboard.writeText(email);
           if (copyText) {
@@ -218,41 +220,59 @@ const projectScopes = [
       status.textContent = msg;
       status.className = `mt-5 text-center text-xs font-mono p-3.5 rounded-xl ${isError ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}`;
       status.classList.remove('hidden');
-      setTimeout(() => status.classList.add('hidden'), 5000);
+      setTimeout(() => status.classList.add('hidden'), 6500);
     };
 
     if (form && !form.hasAttribute('data-bound')) {
       form.setAttribute('data-bound', 'true');
+      let started = false;
+      let isSubmitting = false;
+
+      form.addEventListener('input', () => {
+        if (started) return;
+        started = true;
+        trackEvent('contact_form_start', { form_id: 'portfolio_contact_form' });
+      });
+
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (isSubmitting) return;
         const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
         if (!submitBtn) return;
         const originalText = submitBtn.innerHTML;
-        
+
+        isSubmitting = true;
         submitBtn.disabled = true;
         submitBtn.innerHTML = `<span class="px-4">Sending...</span>`;
 
         try {
+          const formData = new FormData(form);
+          appendAttributionToFormData(formData);
           const resp = await fetch('/api/contact', {
             method: 'POST',
-            body: new FormData(form)
+            body: formData
           });
 
+          const data = await resp.json().catch(() => ({}));
           if (resp.ok) {
-            showStatus('Message received. I will reply within 2–24 hours.');
-            trackEvent('generate_lead', { method: 'contact_form' });
+            showStatus(data.message || 'Message received. I will reply within 2–24 hours.');
+            if (!data.duplicate) {
+              trackEvent('generate_lead', { method: 'contact_form' });
+            }
             form.reset();
+            started = false;
           } else {
-            const errorData = await resp.json().catch(() => ({}));
-            throw new Error(errorData.message || 'Submission failed');
+            throw new Error(data.message || 'Submission failed');
           }
         } catch (error) {
           console.error('Submit Error:', error);
+          trackEvent('contact_form_error', { form_id: 'portfolio_contact_form', error_type: 'server' });
           const msg = error instanceof Error && error.message && error.message !== 'Submission failed'
             ? error.message
             : 'Could not send message. Please email tanujp09@gmail.com or message on WhatsApp.';
           showStatus(msg, true);
         } finally {
+          isSubmitting = false;
           submitBtn.disabled = false;
           submitBtn.innerHTML = originalText;
         }

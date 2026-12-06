@@ -1,0 +1,94 @@
+---
+export const prerender = false;
+
+import Layout from "../../layouts/Layout.astro";
+import { INDUSTRY_SOLUTIONS } from "../../data/industries";
+import CommercialInquirySection from "../../components/Commercial/CommercialInquirySection.astro";
+import { PiArrowUpRightBold, PiCheckCircleDuotone } from "react-icons/pi";
+
+const breadcrumbs = [
+  { name: "Home", path: "/" },
+  { name: "Industries", path: "/industries" },
+];
+---
+
+<Layout
+  title="Industry Website & SaaS Solutions | Dental, Travel, Real Estate, Restaurants & Startups"
+  description="Domain-specific web, digital menu, and SaaS engineering solutions by Tanuj Pandey & Novastaq Studio — backed by live demonstrations including Lumina Dental, Traveli Pro, Apex Luxury, and Tablory."
+  schemaType="CollectionPage"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="bg-white text-[#0F172A]">
+    <section class="bg-[#0B111A] text-white pt-28 pb-16 sm:pt-32 sm:pb-20 border-b border-white/10">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 text-xs font-mono text-slate-400">
+          <a href="/" class="hover:text-white transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-white">Industries</span>
+        </nav>
+
+        <div class="max-w-3xl space-y-4">
+          <span class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#38BDF8] font-semibold">
+            <span class="w-4 h-px bg-[#38BDF8]" aria-hidden="true"></span>
+            Novastaq Studio · Industry Solutions
+          </span>
+          <h1 class="font-grotesk font-bold text-4xl sm:text-5xl lg:text-[54px] tracking-[-0.03em] leading-[1.06] text-white">
+            Tailored Digital Architecture for <span class="text-[#38BDF8]">Your Industry.</span>
+          </h1>
+          <p class="text-base sm:text-lg text-slate-300 leading-[1.65]">
+            Explore real demonstrations, templates, and production engineering systems designed around the exact buyer workflows of healthcare clinics, travel operators, real estate developers, restaurants, and SaaS startups.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 sm:py-20 bg-white">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {INDUSTRY_SOLUTIONS.map((ind) => (
+          <article class="group rounded-2xl bg-white border border-black/[0.08] hover:border-[#2563EB]/50 p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all duration-200 hover:-translate-y-0.5">
+            <div class="space-y-4">
+              <span class="text-[11px] font-mono uppercase tracking-[0.12em] text-[#2563EB] font-semibold block">
+                {ind.demoAsset.name} · {ind.demoAsset.classification}
+              </span>
+              <div>
+                <h2 class="font-grotesk font-bold text-xl sm:text-2xl text-[#0F172A]">
+                  <a href={`/industries/${ind.slug}`} class="hover:text-[#2563EB] transition-colors">
+                    {ind.shortTitle}
+                  </a>
+                </h2>
+                <p class="text-sm text-slate-600 mt-2 leading-relaxed">{ind.summary}</p>
+              </div>
+              <ul class="space-y-2 pt-3 border-t border-black/[0.06] text-xs text-slate-700">
+                {ind.keyCapabilities.slice(0, 3).map((cap) => (
+                  <li class="flex items-start gap-2">
+                    <PiCheckCircleDuotone className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{cap.title}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="pt-4 border-t border-black/[0.06] flex items-center justify-between">
+              <a
+                href={`/industries/${ind.slug}`}
+                class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
+              >
+                <span>Explore Solution</span>
+                <PiArrowUpRightBold className="w-3.5 h-3.5" />
+              </a>
+              <a href={ind.demoAsset.href} class="text-xs font-mono text-slate-500 hover:text-[#0F172A]">
+                Demo ↗
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <CommercialInquirySection
+      contextLabel="Industry Solutions Inquiry"
+      sourceKey="industry:overview"
+      preselectedService="Custom Marketing Website"
+    />
+  </div>
+</Layout>

@@ -1,0 +1,315 @@
+---
+// Shared Service-Aware & Industry-Aware Commercial Inquiry Section
+// Preselects the relevant service/context, appends UTM attribution, and fires documented GA4 events (zero PII).
+import {
+  PiEnvelopeSimpleDuotone,
+  PiWhatsappLogoDuotone,
+  PiClockDuotone,
+  PiShieldCheckDuotone,
+} from "react-icons/pi";
+
+interface Props {
+  contextLabel: string;
+  sourceKey: string;
+  preselectedService?: string;
+  heading?: string;
+  subcopy?: string;
+}
+
+const {
+  contextLabel,
+  sourceKey,
+  preselectedService = "Custom Marketing Website",
+  heading = "Request a Written Scope & Estimate",
+  subcopy = "Share your goals, timeline, and links. Founder Tanuj Pandey reviews every inquiry personally and replies within 24 hours.",
+} = Astro.props;
+
+const serviceOptions = [
+  "Custom Marketing Website",
+  "SaaS MVP / Full-Stack Application",
+  "AI Integration & Automation",
+  "White-Label Agency Partnership",
+  "Website Redesign & Optimization",
+  "React / Next.js Engineering",
+  "Ongoing Maintenance & Partnership",
+];
+
+const formUid = `ci-${sourceKey.replace(/[^a-z0-9]/gi, "-")}`;
+---
+
+<section id="inquiry" class="py-16 sm:py-20 bg-[#F8FAFC] border-t border-black/[0.08] text-[#0F172A]">
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+      <!-- Left: Context & Direct Channels -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-px bg-[#2563EB]" aria-hidden="true"></span>
+            <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#2563EB] font-semibold">
+              Start a Conversation · Novastaq Studio
+            </span>
+          </div>
+          <h2 class="font-grotesk font-bold text-3xl sm:text-4xl text-[#0F172A] tracking-[-0.03em] leading-[1.1]">
+            {heading}
+          </h2>
+          <p class="text-base text-slate-600 leading-[1.65]">
+            {subcopy}
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <a
+            href="mailto:tanujp09@gmail.com"
+            data-track-event="email_click"
+            data-track-location={sourceKey}
+            class="flex items-center gap-3.5 p-4 rounded-2xl bg-white border border-black/[0.08] hover:border-[#2563EB] transition-colors"
+          >
+            <div class="w-10 h-10 rounded-xl bg-[#EAF1FE] text-[#2563EB] flex items-center justify-center shrink-0">
+              <PiEnvelopeSimpleDuotone className="w-5 h-5" />
+            </div>
+            <div class="min-w-0">
+              <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-500">Direct Email</span>
+              <span class="font-mono text-sm font-semibold text-[#0F172A] truncate block">tanujp09@gmail.com</span>
+            </div>
+          </a>
+
+          <a
+            href={`https://wa.me/919557321978?text=${encodeURIComponent(`Hi Tanuj, I'm interested in ${contextLabel} via Novastaq Studio.`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track-event="whatsapp_click"
+            data-track-location={sourceKey}
+            class="flex items-center gap-3.5 p-4 rounded-2xl bg-white border border-black/[0.08] hover:border-emerald-500 transition-colors"
+          >
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <PiWhatsappLogoDuotone className="w-5 h-5" />
+            </div>
+            <div>
+              <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-500">WhatsApp Direct</span>
+              <span class="font-mono text-sm font-semibold text-[#0F172A]">+91 9557321978 ↗</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-black/[0.08] p-5 flex items-start gap-3">
+          <PiShieldCheckDuotone className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" />
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <strong class="text-[#0F172A]">Privacy &amp; Confidentiality:</strong> Your project details are reviewed only by Tanuj Pandey to prepare your scope estimate and are never shared with third parties.
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: Simplified High-Conversion Proposal Form -->
+      <div class="lg:col-span-7 rounded-2xl bg-white border border-black/[0.08] p-6 sm:p-8 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-black/[0.08]">
+          <div>
+            <h3 class="font-grotesk text-xl font-bold text-[#0F172A]">Get a Project Proposal</h3>
+            <p class="text-xs font-mono text-slate-500 mt-0.5">Context: {contextLabel}</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAF1FE] text-[#1D4ED8] text-xs font-mono font-medium">
+            <PiClockDuotone className="w-3.5 h-3.5" />
+            <span>Reply &lt; 24h</span>
+          </span>
+        </div>
+
+        <form id={formUid} data-commercial-inquiry-form data-source-key={sourceKey} class="space-y-4" novalidate>
+          <input type="hidden" name="source" value={sourceKey} />
+          <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+            <label for={`${formUid}-hp`}>Website</label>
+            <input id={`${formUid}-hp`} type="text" name="company_website" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for={`${formUid}-name`} class="block text-sm font-medium text-[#0F172A]">
+                Full Name <span class="text-red-600" aria-hidden="true">*</span>
+              </label>
+              <input
+                id={`${formUid}-name`}
+                name="from_name"
+                type="text"
+                required
+                placeholder="Rohan Mehta"
+                class="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
+              />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for={`${formUid}-email`} class="block text-sm font-medium text-[#0F172A]">
+                Work Email <span class="text-red-600" aria-hidden="true">*</span>
+              </label>
+              <input
+                id={`${formUid}-email`}
+                name="from_email"
+                type="email"
+                required
+                placeholder="rohan@kestrelhq.com"
+                class="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for={`${formUid}-company`} class="block text-sm font-medium text-[#0F172A]">
+                Company / Website <span class="text-slate-400 font-normal">(Optional)</span>
+              </label>
+              <input
+                id={`${formUid}-company`}
+                name="company_name"
+                type="text"
+                placeholder="Kestrel Labs"
+                class="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
+              />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for={`${formUid}-service`} class="block text-sm font-medium text-[#0F172A]">
+                Project Type
+              </label>
+              <select
+                id={`${formUid}-service`}
+                name="service"
+                class="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
+              >
+                {serviceOptions.map((opt) => (
+                  <option value={opt} selected={opt === preselectedService}>{opt}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for={`${formUid}-budget`} class="block text-sm font-medium text-[#0F172A]">
+              Estimated Budget <span class="text-slate-400 font-normal">(Optional)</span>
+            </label>
+            <select
+              id={`${formUid}-budget`}
+              name="budget"
+              class="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
+            >
+              <option value="">Select estimated budget...</option>
+              <option value="$500 – $1,500 USD">$500 – $1,500 USD</option>
+              <option value="$1,500 – $3,500 USD">$1,500 – $3,500 USD</option>
+              <option value="$3,500 – $6,000 USD">$3,500 – $6,000 USD</option>
+              <option value="$6,000 – $15,000+ USD">$6,000 – $15,000+ USD</option>
+              <option value="Monthly Retainer / Sprint">Monthly Retainer / Weekly Sprint</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for={`${formUid}-message`} class="block text-sm font-medium text-[#0F172A]">
+              Project Description <span class="text-red-600" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              id={`${formUid}-message`}
+              name="message"
+              rows="4"
+              required
+              placeholder="Share your goals, key features, reference links, and target launch window..."
+              class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none resize-y"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-grotesk font-semibold text-sm px-6 py-3 transition-colors cursor-pointer disabled:opacity-60"
+          >
+            <span data-submit-label>Get a Project Proposal</span>
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <div data-form-status class="hidden p-3.5 rounded-xl text-xs font-mono font-medium" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { trackEvent, appendAttributionToFormData, captureAttribution } from "../../lib/analytics";
+
+  const bindCommercialForms = () => {
+    captureAttribution();
+    document.querySelectorAll<HTMLFormElement>("[data-commercial-inquiry-form]").forEach((form) => {
+      if (form.dataset.bound === "true") return;
+      form.dataset.bound = "true";
+
+      const sourceKey = form.dataset.sourceKey || "commercial";
+      const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      const submitLabel = form.querySelector<HTMLElement>("[data-submit-label]");
+      const statusBox = form.querySelector<HTMLElement>("[data-form-status]");
+      let started = false;
+      let isSubmitting = false;
+
+      form.addEventListener("input", () => {
+        if (started) return;
+        started = true;
+        trackEvent("contact_form_start", { form_id: sourceKey });
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (isSubmitting || !submitBtn) return;
+
+        const name = (form.elements.namedItem("from_name") as HTMLInputElement)?.value.trim() || "";
+        const email = (form.elements.namedItem("from_email") as HTMLInputElement)?.value.trim() || "";
+        const message = (form.elements.namedItem("message") as HTMLTextAreaElement)?.value.trim() || "";
+
+        if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || message.length < 8) {
+          trackEvent("contact_form_error", { form_id: sourceKey, error_type: "validation" });
+          if (statusBox) {
+            statusBox.className = "p-3.5 rounded-xl text-xs font-mono font-medium bg-red-50 text-red-700 border border-red-200";
+            statusBox.textContent = "Please enter your name, a valid email address, and a brief project description.";
+            statusBox.classList.remove("hidden");
+          }
+          return;
+        }
+
+        isSubmitting = true;
+        submitBtn.disabled = true;
+        if (submitLabel) submitLabel.textContent = "Sending Proposal Request...";
+        statusBox?.classList.add("hidden");
+
+        try {
+          const formData = new FormData(form);
+          appendAttributionToFormData(formData);
+          const selectedService = String(formData.get("service") || "unspecified");
+
+          const res = await fetch("/api/contact", { method: "POST", body: formData });
+          const data = await res.json().catch(() => ({}));
+
+          if (res.ok) {
+            if (!data.duplicate) {
+              trackEvent("generate_lead", { method: sourceKey, service: selectedService });
+            }
+            form.reset();
+            started = false;
+            if (statusBox) {
+              statusBox.className = "p-3.5 rounded-xl text-xs font-mono font-medium bg-blue-50 text-blue-800 border border-blue-200";
+              statusBox.textContent = data.message || "Proposal request received. Tanuj will reply within 24 hours.";
+              statusBox.classList.remove("hidden");
+            }
+            if (submitLabel) submitLabel.textContent = "Proposal Request Sent ✓";
+          } else {
+            throw new Error(data.message || "Failed to submit inquiry.");
+          }
+        } catch (err: any) {
+          trackEvent("contact_form_error", { form_id: sourceKey, error_type: "server" });
+          if (statusBox) {
+            statusBox.className = "p-3.5 rounded-xl text-xs font-mono font-medium bg-red-50 text-red-700 border border-red-200";
+            statusBox.textContent = err?.message || "Could not submit right now. Please email tanujp09@gmail.com directly.";
+            statusBox.classList.remove("hidden");
+          }
+          if (submitLabel) submitLabel.textContent = "Get a Project Proposal";
+        } finally {
+          isSubmitting = false;
+          submitBtn.disabled = false;
+        }
+      });
+    });
+  };
+
+  bindCommercialForms();
+  document.addEventListener("astro:page-load", bindCommercialForms);
+</script>

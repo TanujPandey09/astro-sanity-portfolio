@@ -12,8 +12,8 @@ interface Props {
 
 const {
   logoUrl = "",
-  logoAlt = "NovaStack Studio Logo",
-  brandName = "NovaStack Studio",
+  logoAlt = "Novastaq Studio Logo",
+  brandName = "Novastaq Studio",
   logoFullWidth = false,
 } = Astro.props;
 
@@ -104,7 +104,7 @@ const currentYear = new Date().getFullYear();
     </div>
 
     <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[var(--dark-muted)]">
-      <span>© {currentYear} NovaStack Studio · Tanuj Pandey.</span>
+      <span>© {currentYear} Novastaq Studio · Tanuj Pandey.</span>
       <div class="flex flex-wrap items-center gap-4">
         <a
           href="https://github.com/TanujPandey09"
@@ -125,9 +125,11 @@ const currentYear = new Date().getFullYear();
           <span>LinkedIn</span>
         </a>
         <a
-          href="https://wa.me/919557321978?text=Hi%20Tanuj%2C%20I%20visited%20NovaStack%20Studio%20and%20want%20to%20discuss%20a%20project."
+          href="https://wa.me/919557321978?text=Hi%20Tanuj%2C%20I%20visited%20Novastaq%20Studio%20and%20want%20to%20discuss%20a%20project."
           target="_blank"
           rel="noopener noreferrer"
+          data-track-event="whatsapp_click"
+          data-track-location="agency_footer"
           class="inline-flex items-center gap-1.5 hover:text-white transition-colors"
         >
           <PiWhatsappLogoDuotone className="w-4 h-4 text-emerald-400" />

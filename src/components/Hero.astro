@@ -18,19 +18,19 @@ const currentYear = new Date().getFullYear();
 
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     
-    <!-- 2. TOP WORDMARK & HEADER ROW -->
+    <!-- 2. TOP VALUE PROPOSITION & CREDIBILITY HEADER ROW -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-white/[0.08]" data-gsap-hero="wordmark">
-      <div>
-        <span class="block text-[11px] font-mono uppercase tracking-[0.2em] text-[#828FFF] mb-2">
-          PORTFOLIO · {currentYear}
+      <div class="max-w-3xl">
+        <span class="block text-[11px] font-mono uppercase tracking-[0.18em] text-[#828FFF] font-semibold mb-2.5">
+          Independent Full-Stack Developer &amp; Product Builder
         </span>
-        <h1 class="font-grotesk font-extrabold text-[2.85rem] xs:text-[3.5rem] sm:text-[4.6rem] md:text-[5.5rem] lg:text-[6.25rem] text-white tracking-[-0.05em] leading-[0.88] select-none">
-          Tanuj<br />Pandey
+        <h1 class="font-grotesk font-extrabold text-[2.25rem] sm:text-[3.1rem] md:text-[3.75rem] lg:text-[4.25rem] text-white tracking-[-0.04em] leading-[1.04]">
+          I build websites and digital products that move businesses forward.
         </h1>
       </div>
 
-      <div class="md:text-right space-y-2 pb-2">
-        <div class="flex md:justify-end items-center gap-2 text-xs sm:text-sm font-mono font-medium uppercase tracking-[0.12em] text-slate-300">
+      <div class="md:text-right space-y-2 pb-1 shrink-0">
+        <div class="flex md:justify-end items-center gap-2 text-xs sm:text-sm font-mono font-medium uppercase tracking-[0.1em] text-slate-300">
           <span class="relative inline-flex h-5 sm:h-6 overflow-hidden align-middle">
             <span id="hero-rotating-role" class="inline-block text-[#828FFF] font-semibold transition-all duration-300">
               Full-Stack Architect
@@ -46,27 +46,6 @@ const currentYear = new Date().getFullYear();
           </span>
           <span class="text-slate-400">·</span>
           <span id="local-clock" class="tabular-nums">-- : -- IST</span>
-        </div>
-
-        <!-- Live Active & Past Visitor Telemetry -->
-        <div
-          id="visitor-telemetry-pill"
-          class="flex md:justify-end items-center flex-wrap gap-2 pt-1 text-[11px] font-mono text-slate-300"
-          aria-live="polite"
-        >
-          <span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10">
-            <span class="relative flex h-1.5 w-1.5">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#10B981]"></span>
-            </span>
-            <span id="visitor-active-count" class="text-white font-semibold tabular-nums">--</span>
-            <span class="text-slate-400">Active Now</span>
-          </span>
-
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#5E6AD2]/10 border border-[#5E6AD2]/30">
-            <span id="visitor-total-count" class="text-[#828FFF] font-semibold tabular-nums">--</span>
-            <span class="text-slate-300">Past Visits</span>
-          </span>
         </div>
       </div>
     </div>
@@ -112,51 +91,76 @@ const currentYear = new Date().getFullYear();
         </div>
       </div>
 
-      <!-- Bold Conversational Statement -->
+      <!-- Bold Conversational Statement & Direct CTAs -->
       <div class="md:col-span-8 lg:col-span-8 space-y-5 sm:space-y-6">
-        <h2 class="rb-blur-text font-grotesk font-semibold text-xl sm:text-2xl md:text-3xl lg:text-[2.35rem] text-white leading-[1.16] tracking-[-0.03em] max-w-3xl">
-          I have been designing and building websites and web apps for the past 4+ years. My focus is on crafting <span class="rb-shiny-indigo">scalable full-stack architectures</span>, production AI systems, and high-performance digital experiences.
-        </h2>
+        <p class="rb-blur-text font-grotesk font-medium text-lg sm:text-xl md:text-2xl lg:text-[1.75rem] text-slate-100 leading-[1.45] tracking-[-0.02em] max-w-3xl">
+          I’m <span class="text-white font-bold">Tanuj Pandey</span>, a full-stack developer helping startups, agencies, and businesses build <span class="rb-shiny-indigo">high-performance websites</span>, scalable SaaS platforms, and AI-powered applications.
+        </p>
 
-        <!-- Instant Conversion CTAs (Zero-Scroll Direct Contact) -->
-        <div class="flex flex-wrap items-center gap-3 sm:gap-3.5 pt-2">
+        <!-- Verified Credibility Signals -->
+        <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono text-slate-300">
+          <li class="inline-flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#828FFF]" aria-hidden="true"></span>
+            <span>4+ years production experience</span>
+          </li>
+          <li class="inline-flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#828FFF]" aria-hidden="true"></span>
+            <span>End-to-end product delivery</span>
+          </li>
+          <li class="inline-flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#828FFF]" aria-hidden="true"></span>
+            <span>Remote worldwide</span>
+          </li>
+          <li class="inline-flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#828FFF]" aria-hidden="true"></span>
+            <span>Direct founder communication</span>
+          </li>
+        </ul>
+
+        <!-- Instant Conversion CTAs -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-3.5 pt-1">
           <button
             type="button"
             data-open-contact
+            data-track-event="project_cta_click"
+            data-track-location="hero_primary"
             class="magnetic-btn group inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 rounded-full bg-white text-[#0A0B0E] font-grotesk font-bold text-xs uppercase tracking-[0.06em] hover:bg-slate-200 transition-all duration-300 shadow-lg active:scale-95 cursor-pointer"
           >
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Contact Now</span>
+            <span>Discuss Your Project</span>
             <span class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 font-bold">↗</span>
           </button>
 
           <a
-            href="https://wa.me/919557321978?text=Hi%20Tanuj%2C%20I%20saw%20your%20portfolio%20and%20want%20to%20connect."
+            href="#projects"
+            class="group inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-white/[0.07] border border-white/15 text-white hover:bg-white/15 font-grotesk font-semibold text-xs uppercase tracking-[0.06em] transition-all duration-300"
+          >
+            <span>Explore My Work</span>
+            <span class="transition-transform group-hover:translate-y-0.5">↓</span>
+          </a>
+
+          <a
+            href="https://wa.me/919557321978?text=Hi%20Tanuj%2C%20I%20saw%20your%20portfolio%20and%20want%20to%20discuss%20a%20project."
             target="_blank"
             rel="noopener noreferrer"
-            class="magnetic-btn group inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 hover:bg-emerald-500/25 hover:text-white font-grotesk font-semibold text-xs uppercase tracking-[0.06em] transition-all duration-300 active:scale-95"
+            data-track-event="whatsapp_click"
+            data-track-location="hero_secondary"
+            class="group inline-flex items-center gap-2 px-5 py-3 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 hover:bg-emerald-500/25 hover:text-white font-grotesk font-semibold text-xs uppercase tracking-[0.06em] transition-all duration-300"
           >
             <span>WhatsApp</span>
             <span class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 font-bold">↗</span>
           </a>
 
-          <button
-            type="button"
-            id="hero-copy-email"
-            data-email="tanujp09@gmail.com"
-            class="group inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/[0.07] border border-white/15 text-slate-200 hover:bg-white/15 hover:text-white font-mono text-xs transition-all duration-300 cursor-pointer active:scale-95"
-            title="Copy tanujp09@gmail.com"
-          >
-            <span id="hero-copy-label">tanujp09@gmail.com</span>
-            <span class="text-[10px] text-[#828FFF] uppercase font-bold tracking-wider">Copy</span>
-          </button>
-
           <a
-            href="#projects"
-            class="group inline-flex items-center gap-2 px-4 py-3 rounded-full text-slate-300 hover:text-white font-grotesk font-semibold text-xs uppercase tracking-[0.06em] transition-colors"
+            href="/Resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track-event="resume_download"
+            data-track-location="hero_recruiter_link"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono text-slate-300 hover:text-white transition-colors"
           >
-            <span>Selected Work</span>
-            <span class="transition-transform group-hover:translate-y-0.5">↓</span>
+            <span>Resume PDF</span>
+            <span aria-hidden="true">↗</span>
           </a>
         </div>
       </div>

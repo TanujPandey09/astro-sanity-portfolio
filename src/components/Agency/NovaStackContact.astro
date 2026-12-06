@@ -78,9 +78,11 @@ import {
               </div>
             </div>
             <a
-              href="https://wa.me/919557321978?text=Hi%20Tanuj%2C%20I%20visited%20NovaStack%20Studio%20and%20want%20to%20discuss%20a%20project."
+              href="https://wa.me/919557321978?text=Hi%20Tanuj%2C%20I%20visited%20Novastaq%20Studio%20and%20want%20to%20discuss%20a%20project."
               target="_blank"
               rel="noopener noreferrer"
+              data-track-event="whatsapp_click"
+              data-track-location="agency_contact_card"
               class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[12px] bg-[var(--blue-50)] text-[var(--blue-700)] hover:bg-[var(--blue-600)] hover:text-white text-xs font-mono font-medium transition-colors"
             >
               <span>WhatsApp ↗</span>
@@ -112,6 +114,8 @@ import {
               href="https://wa.me/919557321978?text=Hi%20Tanuj%2C%20I%27d%20like%20to%20schedule%20a%20quick%2015-minute%20intro%20call%20about%20a%20project."
               target="_blank"
               rel="noopener noreferrer"
+              data-track-event="book_call_click"
+              data-track-location="agency_contact_next_steps"
               class="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] bg-[var(--blue-50)] text-[var(--blue-700)] hover:bg-[var(--blue-600)] hover:text-white text-xs font-mono font-medium transition-colors"
             >
               <PiWhatsappLogoDuotone className="w-4 h-4" />
@@ -139,8 +143,8 @@ import {
         </div>
 
         <form id="agencyContactForm" class="space-y-5" novalidate>
-          <!-- Hidden Fields: Source & Anti-Spam Honeypot (Untouched) -->
-          <input type="hidden" name="source" value="novastack" />
+          <!-- Hidden Fields: Source & Anti-Spam Honeypot -->
+          <input type="hidden" name="source" value="novastaq" />
           <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
             <label for="agency-company-website">Company Website</label>
             <input id="agency-company-website" type="text" name="company_website" tabindex="-1" autocomplete="off" />
@@ -306,13 +310,18 @@ import {
 </section>
 
 <script>
+  import { trackEvent, appendAttributionToFormData, captureAttribution } from "../../lib/analytics";
+
   const setupAgencyContactForm = () => {
+    captureAttribution();
+
     const copyBtn = document.getElementById("agency-copy-email-btn");
     const copyText = document.getElementById("agency-copy-email-text");
     if (copyBtn && copyText && !copyBtn.dataset.bound) {
       copyBtn.dataset.bound = "true";
       copyBtn.addEventListener("click", async () => {
         const email = copyBtn.getAttribute("data-email") || "tanujp09@gmail.com";
+        trackEvent("email_click", { location: "agency_copy_button" });
         try {
           await navigator.clipboard.writeText(email);
           copyText.textContent = "Copied ✓";
@@ -333,6 +342,15 @@ import {
     if (!form || !submitBtn || form.dataset.bound === "true") return;
     form.dataset.bound = "true";
 
+    let formStarted = false;
+    let isSubmitting = false;
+
+    const markStarted = () => {
+      if (formStarted) return;
+      formStarted = true;
+      trackEvent("contact_form_start", { form_id: "agency_contact_form" });
+    };
+
     const fields = [
       { id: "agency-name", errId: "err-name", validate: (v: string) => v.trim().length > 1 },
       { id: "agency-email", errId: "err-email", validate: (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) },
@@ -347,13 +365,17 @@ import {
       const err = document.getElementById(errId);
       if (!el || !err) return;
 
-      const clear = () => err.classList.add("hidden");
+      const clear = () => {
+        markStarted();
+        err.classList.add("hidden");
+      };
       el.addEventListener("input", clear);
       el.addEventListener("change", clear);
     });
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isSubmitting) return;
 
       let hasError = false;
       fields.forEach(({ id, errId, validate }) => {
@@ -370,6 +392,7 @@ import {
       });
 
       if (hasError) {
+        trackEvent("contact_form_error", { form_id: "agency_contact_form", error_type: "validation" });
         if (statusBox) {
           statusBox.className = "p-4 rounded-[12px] text-sm font-mono font-medium bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]";
           statusBox.textContent = "Please fill in all required fields accurately before submitting.";
@@ -378,12 +401,17 @@ import {
         return;
       }
 
+      isSubmitting = true;
       submitBtn.disabled = true;
       if (submitText) submitText.textContent = "Sending Inquiry...";
       if (statusBox) statusBox.classList.add("hidden");
 
       try {
         const formData = new FormData(form);
+        appendAttributionToFormData(formData);
+        const selectedService = String(formData.get("service") || "unspecified");
+        const selectedBudget = String(formData.get("budget") || "unspecified");
+
         const res = await fetch("/api/contact", {
           method: "POST",
           body: formData,
@@ -392,7 +420,15 @@ import {
         const data = await res.json().catch(() => ({}));
 
         if (res.ok) {
+          if (!data.duplicate) {
+            trackEvent("generate_lead", {
+              method: "agency_contact_form",
+              service: selectedService,
+              budget_tier: selectedBudget,
+            });
+          }
           form.reset();
+          formStarted = false;
           if (statusBox) {
             statusBox.className = "p-4 rounded-[12px] text-sm font-mono font-medium bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]";
             statusBox.textContent = data.message || "Thank you! Your project inquiry has been received. Tanuj will reply within 24 hours.";
@@ -403,6 +439,7 @@ import {
           throw new Error(data.message || "Failed to submit inquiry.");
         }
       } catch (err: any) {
+        trackEvent("contact_form_error", { form_id: "agency_contact_form", error_type: "server" });
         if (statusBox) {
           statusBox.className = "p-4 rounded-[12px] text-sm font-mono font-medium bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]";
           statusBox.textContent = err.message || "An error occurred while submitting. Please email tanujp09@gmail.com directly.";
@@ -410,6 +447,7 @@ import {
         }
         if (submitText) submitText.textContent = "Send Project Inquiry";
       } finally {
+        isSubmitting = false;
         submitBtn.disabled = false;
       }
     });

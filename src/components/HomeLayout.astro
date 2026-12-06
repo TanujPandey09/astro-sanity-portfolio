@@ -72,11 +72,19 @@ const extraProjects = projectData.slice(4);
         subtitle="Production SaaS platforms, multi-LLM AI systems, and high-performance web architectures shipped end-to-end."
       />
 
-      <div class="flex flex-col gap-14 sm:gap-20">
-        {featuredProjects.map((project, idx) => (
-          <ProjectItem project={project} index={idx} />
-        ))}
-      </div>
+      <!-- 1 Flagship Full-Width Showcase + Responsive 2-Column Grid -->
+      {featuredProjects.length > 0 && (
+        <div class="space-y-12 sm:space-y-16">
+          <ProjectItem project={featuredProjects[0]} index={0} />
+          {featuredProjects.length > 1 && (
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-10">
+              {featuredProjects.slice(1).map((project, idx) => (
+                <ProjectItem project={project} index={idx + 1} compact={true} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {extraProjects.length > 0 && (
         <div class="mt-12 pt-8 border-t border-black/[0.08]">
@@ -115,10 +123,67 @@ const extraProjects = projectData.slice(4);
     </div>
   </section>
 
-  <!-- 3. CAPABILITIES, IMPACT & CORE STACK (#FAFAFB Band) -->
+  <!-- 3. CAPABILITIES, IMPACT & CORE STACK (#0A0B0E Band) -->
   <Services />
 
-  <!-- 4. WORK EXPERIENCE (#FFFFFF Band) -->
+  <!-- 3B. INDUSTRY SOLUTIONS STRIP (#F8FAFC Band — Links to /industries/*) -->
+  <section id="industries" class="py-14 sm:py-16 bg-[#F8FAFC] border-b border-black/[0.08] relative z-10">
+    <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+        <div class="max-w-2xl">
+          <div class="flex items-center gap-2.5 mb-2.5">
+            <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
+            <span class="text-[11px] sm:text-xs font-mono font-semibold tracking-[0.14em] text-[#5E6AD2] uppercase">
+              Industry Solutions
+            </span>
+          </div>
+          <h2 class="font-grotesk font-bold tracking-[-0.03em] leading-[1.08] text-2xl sm:text-3xl lg:text-[38px] text-[#0F172A]">
+            Domain-Ready <span class="text-[#5E6AD2]">Web &amp; SaaS</span> Architecture.
+          </h2>
+        </div>
+        <a
+          href="/industries"
+          class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#0F172A] hover:text-[#5E6AD2] transition-colors self-start lg:self-auto"
+        >
+          <span>Explore All Industries</span>
+          <span class="text-[#5E6AD2]">→</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        {[
+          { slug: "dental", title: "Dental & Healthcare", demo: "Lumina Dental Demo", desc: "Appointment flows, treatments & clinic SEO." },
+          { slug: "travel", title: "Travel & Tourism", demo: "Traveli Pro Demo", desc: "Itineraries, tour packages & WhatsApp inquiries." },
+          { slug: "real-estate", title: "Real Estate", demo: "Apex Luxury Demo", desc: "Property listings, filters & lead capture." },
+          { slug: "restaurants", title: "Restaurants", demo: "Tablory Platform", desc: "Digital QR menus, multilingual ordering & ops." },
+          { slug: "startups", title: "Startups & SaaS", demo: "Sawt AI & Multi-Tenant", desc: "MVPs, auth, billing, dashboards & AI pipelines." },
+        ].map((ind) => (
+          <a
+            href={`/industries/${ind.slug}`}
+            class="group rounded-2xl bg-white border border-black/[0.08] hover:border-[#5E6AD2]/50 p-5 flex flex-col justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5"
+          >
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-[0.1em] text-[#5E6AD2] font-semibold block mb-1.5">
+                {ind.demo}
+              </span>
+              <h3 class="font-grotesk font-bold text-base text-[#0F172A] group-hover:text-[#5E6AD2] transition-colors">
+                {ind.title}
+              </h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                {ind.desc}
+              </p>
+            </div>
+            <span class="text-[11px] font-mono font-semibold text-[#0F172A] group-hover:text-[#5E6AD2] inline-flex items-center gap-1">
+              <span>Explore</span>
+              <span class="transition-transform group-hover:translate-x-0.5">→</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. WORK EXPERIENCE (#F1F5F9 Band) -->
   <Experience />
 
   <!-- 5. COMMERCIAL TEMPLATES (#FFFFFF Gallery Band) -->
@@ -156,7 +221,7 @@ const extraProjects = projectData.slice(4);
     </section>
   )}
 
-  <!-- 6. ENGINEERING WRITING (#EEF1FA Cool Indigo-Tinted Editorial Band) -->
+  <!-- 6. INSIGHTS & RESOURCES (#EEF1FA Cool Indigo-Tinted Editorial Band) -->
   <section id="blogs" class="py-16 sm:py-20 bg-[#EEF1FA] border-b border-[#5E6AD2]/15 relative z-10">
     <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8 sm:mb-10">
@@ -164,11 +229,11 @@ const extraProjects = projectData.slice(4);
           <div class="flex items-center gap-2.5 mb-3">
             <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
             <span class="text-[11px] sm:text-xs font-mono font-semibold tracking-[0.14em] text-[#5E6AD2] uppercase">
-              05 / Engineering Writing
+              05 / Insights &amp; Resources
             </span>
           </div>
           <h2 class="font-grotesk font-bold tracking-[-0.03em] leading-[1.08] text-3xl sm:text-4xl lg:text-[44px] text-[#0F172A]">
-            Engineering <span class="text-[#5E6AD2]">Writing.</span>
+            Insights &amp; <span class="text-[#5E6AD2]">Resources.</span>
           </h2>
         </div>
 
