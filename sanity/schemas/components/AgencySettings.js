@@ -2,7 +2,17 @@ export default {
   name: 'agencySettings',
   type: 'document',
   title: 'NovaStack Agency',
+  groups: [
+    { name: 'content', title: 'Content', default: true },
+    { name: 'seo', title: 'SEO & Social' },
+  ],
   fields: [
+    {
+      name: 'seo',
+      title: 'SEO & Social Metadata',
+      type: 'seo',
+      group: 'seo',
+    },
     {
       title: 'Brand Name',
       name: 'brandName',

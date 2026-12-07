@@ -1,0 +1,45 @@
+---
+export interface Props {
+  text: string;
+  variant?: "inline" | "banner";
+  theme?: "light" | "dark";
+  isThirdParty?: boolean;
+}
+
+const {
+  text,
+  variant = "inline",
+  theme = "light",
+  isThirdParty = false,
+} = Astro.props;
+---
+
+{text && variant === "inline" && (
+  <p
+    class={`text-xs leading-relaxed ${
+      theme === "dark" ? "text-slate-300" : "text-slate-600"
+    }`}
+  >
+    {text}
+  </p>
+)}
+
+{text && variant === "banner" && (
+  <div
+    class={`rounded-xl border px-4 py-3 text-xs sm:text-sm leading-relaxed ${
+      isThirdParty
+        ? theme === "dark"
+          ? "bg-white/[0.04] border-white/15 text-slate-200"
+          : "bg-[#FAFAFB] border-slate-200 text-slate-700"
+        : theme === "dark"
+          ? "bg-white/[0.03] border-white/10 text-slate-300"
+          : "bg-slate-50/70 border-slate-200/80 text-slate-600"
+    }`}
+  >
+    <span class={`font-medium ${theme === "dark" ? "text-white" : "text-[#0F172A]"}`}>
+      Ownership &amp; Attribution:{" "}
+    </span>
+    <span>{text}</span>
+  </div>
+)}
+

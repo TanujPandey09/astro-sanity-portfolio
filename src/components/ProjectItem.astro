@@ -1,6 +1,9 @@
 ---
 import { optimizeSanityImage, buildSanitySrcSet } from "../lib/optimizeImage";
 import { resolveDemoMedia } from "../lib/videoEmbed";
+import { classifyProject } from "../lib/projects/classification";
+import ProjectCategoryLabel from "./Projects/ProjectCategoryLabel.astro";
+import ProjectAttribution from "./Projects/ProjectAttribution.astro";
 import { PiArrowUpRightBold, PiPlayCircleDuotone } from "react-icons/pi";
 
 interface Props {
@@ -10,20 +13,10 @@ interface Props {
 }
 
 const { project, index, compact = false } = Astro.props;
+const classified = classifyProject(project);
 
-const projectName = project?.projectName || "Custom SaaS Product";
-const lowerName = `${projectName} ${project?.slug?.current || ""}`.toLowerCase();
-
-const ownershipLabel =
-  lowerName.includes("sawt") || lowerName.includes("cxisuite") || lowerName.includes("thaddi") || lowerName.includes("omenixa") || lowerName.includes("omnexia")
-    ? "Employment · Cxisuite"
-    : lowerName.includes("breeze") || lowerName.includes("scube")
-      ? "Employment · Scube.co"
-      : lowerName.includes("tablory") || lowerName.includes("tablely")
-        ? "Founder-Built SaaS"
-        : project?.gumroadLink
-          ? "Commercial Template"
-          : "Independent Project";
+const projectName = classified.title;
+const ownershipLabel = classified.categoryLabel;
 
 let excerpt = "End-to-end production architecture built for speed, reliability, and scale.";
 if (Array.isArray(project?.excerpt)) {
@@ -94,18 +87,15 @@ const isDarkStage = index % 2 === 1;
         ></div>
       )}
 
-      <!-- Subtle Top-Left Index & Ownership Badge Inside Stage -->
+      <!-- Subtle Top-Left Index & Classification Badge Inside Stage -->
       <div class="relative z-10 w-full mx-auto mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2">
         <span class={`text-[11px] font-mono uppercase tracking-[0.14em] font-semibold ${isDarkStage ? "text-[#828FFF]" : "text-[#5E6AD2]"}`}>
           {num} · {category}
         </span>
-        <span class={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium border ${
-          isDarkStage
-            ? "bg-white/[0.06] border-white/15 text-slate-200"
-            : "bg-white/80 border-black/10 text-slate-700"
-        }`}>
-          {ownershipLabel}
-        </span>
+        <ProjectCategoryLabel
+          category={classified.category}
+          theme={isDarkStage ? "dark" : "light"}
+        />
       </div>
 
       <!-- MacBook Pro Hardware Mockup Inside Framer Studio Stage (100% Full-Width Uncropped) -->
@@ -170,14 +160,17 @@ const isDarkStage = index % 2 === 1;
       </a>
     </div>
 
-    <!-- Center: Clean Summary + Mono Stack -->
+    <!-- Center: Clean Summary, Ownership Attribution & Mono Stack -->
     <div class={compact ? "" : "md:col-span-5"}>
       <p class="text-sm sm:text-[15px] text-slate-600 font-sans leading-relaxed line-clamp-2">
-        {excerpt}
+        {classified.contributionSummary || excerpt}
       </p>
-      <span class="block mt-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-slate-500">
-        {primaryStack}
-      </span>
+      <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <ProjectAttribution text={classified.agencyAttribution} variant="inline" theme="light" />
+        <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-slate-500">
+          {primaryStack}
+        </span>
+      </div>
     </div>
 
     <!-- Right: Direct Actions -->
@@ -191,15 +184,17 @@ const isDarkStage = index % 2 === 1;
           data-track-label={projectName}
           class="inline-flex items-center gap-1 text-xs font-mono font-medium text-slate-500 hover:text-[#5E6AD2] transition-colors"
         >
-          <span>Live</span>
+          <span>{classified.category === "website_template" ? "View Demo" : "Live"}</span>
           <PiArrowUpRightBold className="w-3.5 h-3.5" />
         </a>
       )}
       <a
-        href={projectUrl}
+        href={classified.detailUrl}
+        data-track-event="view_case_study"
+        data-track-label={projectName}
         class="group/btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0F172A] hover:bg-[#5E6AD2] text-white font-grotesk font-semibold text-xs uppercase tracking-[0.06em] transition-colors"
       >
-        <span>View Project</span>
+        <span>{classified.primaryCtaLabel}</span>
         <PiArrowUpRightBold className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
       </a>
     </div>

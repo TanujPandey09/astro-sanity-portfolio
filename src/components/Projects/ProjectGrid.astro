@@ -1,0 +1,22 @@
+---
+import ProjectCard from "../ProjectCard.astro";
+
+export interface Props {
+  projects: any[];
+  context?: "portfolio" | "agency";
+  columns?: 2 | 3;
+}
+
+const { projects = [], context = "portfolio", columns = 3 } = Astro.props;
+const gridCols =
+  columns === 2
+    ? "grid-cols-1 md:grid-cols-2"
+    : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
+---
+
+<div class={`grid ${gridCols} gap-6`}>
+  {projects.map((project, index) => (
+    <ProjectCard project={project} index={index} context={context} />
+  ))}
+</div>
+

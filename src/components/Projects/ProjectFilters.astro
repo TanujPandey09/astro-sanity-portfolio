@@ -1,0 +1,70 @@
+---
+export interface FilterOption {
+  id: string;
+  label: string;
+  count: number;
+}
+
+export interface Props {
+  options: FilterOption[];
+  barId?: string;
+  countLabelId?: string;
+  totalCount: number;
+  theme?: "light" | "dark";
+}
+
+const {
+  options,
+  barId = "project-category-filters",
+  countLabelId = "projects-count-label",
+  totalCount,
+  theme = "dark",
+} = Astro.props;
+---
+
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <div
+    class="flex flex-wrap items-center gap-2"
+    id={barId}
+    role="group"
+    aria-label="Filter projects by category"
+  >
+    <button
+      type="button"
+      data-category-filter="all"
+      aria-pressed="true"
+      class={`proj-cat-filter active px-4 py-1.5 rounded-full text-xs font-mono font-semibold transition-colors cursor-pointer ${
+        theme === "dark"
+          ? "bg-white text-[#0A0B0E]"
+          : "bg-[#0F172A] text-white"
+      }`}
+    >
+      All ({totalCount})
+    </button>
+
+    {options
+      .filter((opt) => opt.count > 0)
+      .map((opt) => (
+        <button
+          type="button"
+          data-category-filter={opt.id}
+          aria-pressed="false"
+          class={`proj-cat-filter px-4 py-1.5 rounded-full text-xs font-mono font-medium transition-colors cursor-pointer ${
+            theme === "dark"
+              ? "bg-white/[0.06] border border-white/15 text-slate-200 hover:bg-white/15 hover:text-white"
+              : "bg-white border border-slate-200 text-slate-700 hover:border-[#5E6AD2] hover:text-[#5E6AD2]"
+          }`}
+        >
+          {opt.label} ({opt.count})
+        </button>
+      ))}
+  </div>
+
+  <span
+    id={countLabelId}
+    class={`text-xs font-mono ${theme === "dark" ? "text-slate-300" : "text-slate-600"}`}
+  >
+    Showing {totalCount} items
+  </span>
+</div>
+

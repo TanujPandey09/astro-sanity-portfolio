@@ -9,6 +9,20 @@ import About from './components/About/About'
 import LogoSection from './components/LogoSection'
 import ChatBot from './components/ChatBot'
 import AgencySettings from './components/AgencySettings'
+import seo from './objects/seo'
 
-export const schemaTypes = [Banner, Skills, Project, Blog, Template, SideBar, SideMenu, About, LogoSection, ChatBot, AgencySettings]
+export const schemaTypes = [
+  Banner,
+  Skills,
+  Project,
+  Blog,
+  Template,
+  SideBar,
+  SideMenu,
+  About,
+  LogoSection,
+  ChatBot,
+  AgencySettings,
+  seo,
+]
 

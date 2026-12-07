@@ -2,7 +2,17 @@ export default {
     name: 'about',
     type: 'document',
     title: 'About',
+    groups: [
+      { name: 'content', title: 'Content', default: true },
+      { name: 'seo', title: 'SEO & Social' },
+    ],
     fields: [
+      {
+        name: 'seo',
+        title: 'SEO & Social Metadata',
+        type: 'seo',
+        group: 'seo',
+      },
       {
         title: 'AdminstrativeTitle',
         name: 'adminstrativetitle',

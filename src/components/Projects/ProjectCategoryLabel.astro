@@ -1,0 +1,44 @@
+---
+import { PROJECT_CATEGORIES, type ProjectCategory } from "../../lib/projects/classification";
+
+export interface Props {
+  category: ProjectCategory;
+  labelOverride?: string;
+  theme?: "light" | "dark";
+}
+
+const { category, labelOverride, theme = "light" } = Astro.props;
+const label = labelOverride || PROJECT_CATEGORIES[category]?.label || "Project";
+
+const styleMap: Record<ProjectCategory, { light: string; dark: string }> = {
+  professional_case_study: {
+    light: "bg-[#5E6AD2]/[0.08] border-[#5E6AD2]/25 text-[#434EB5]",
+    dark: "bg-[#5E6AD2]/20 border-[#828FFF]/35 text-[#C7CEFF]",
+  },
+  independent_product: {
+    light: "bg-emerald-50 border-emerald-200 text-emerald-800",
+    dark: "bg-emerald-500/15 border-emerald-400/30 text-emerald-300",
+  },
+  client_project: {
+    light: "bg-slate-900 border-slate-900 text-white",
+    dark: "bg-white/15 border-white/25 text-white",
+  },
+  website_template: {
+    light: "bg-slate-100 border-slate-200 text-slate-700",
+    dark: "bg-white/[0.08] border-white/15 text-slate-200",
+  },
+  personal_project: {
+    light: "bg-slate-50 border-slate-200 text-slate-600",
+    dark: "bg-white/[0.06] border-white/15 text-slate-300",
+  },
+};
+
+const classes = styleMap[category]?.[theme] || styleMap.personal_project[theme];
+---
+
+<span
+  class={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-mono font-medium tracking-[0.02em] ${classes}`}
+>
+  {label}
+</span>
+

@@ -2,14 +2,25 @@
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { ClientRouter } from 'astro:transitions';
+import {
+  resolvePageSeo,
+  SITE_SEO_DEFAULTS,
+  type SanitySeoData,
+} from "../lib/seo/resolveSeo";
 
 interface Props {
   title: string;
   description?: string;
   image?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImageAlt?: string;
+  canonicalOverride?: string;
+  seo?: SanitySeoData | null;
   type?: "website" | "article" | "profile";
   noindex?: boolean;
   schemaType?: "WebPage" | "ProfilePage" | "CollectionPage" | "AboutPage" | "ContactPage";
+  /** @deprecated Editorial planning only; never rendered as HTML meta keywords */
   keywords?: string | string[];
   article?: {
     publishedTime?: string;
@@ -24,19 +35,22 @@ interface Props {
   hideDefaultFooter?: boolean;
   isAgency?: boolean;
 }
-const siteUrl = "https://tanujbuilds.site";
-const defaultDescription = "Tanuj Pandey is a Full-Stack & AI Engineer (4+ years experience) building multi-LLM SaaS platforms, real-time Node.js backends, high-performance Next.js & React applications, and commercial website templates.";
-const defaultKeywords = "Tanuj Pandey, Full Stack Engineer, AI Solutions Architect, React Developer, Next.js Developer, Astro, Node.js, TypeScript, Sanity CMS, Commercial Website Templates, Next.js Templates, Luxury Real Estate Website Template, Dental Clinic Website Template, SaaS Engineer India";
-const defaultOgImage = `${siteUrl}/og-image-dark.png`;
+const siteUrl = SITE_SEO_DEFAULTS.siteUrl;
+const defaultDescription = SITE_SEO_DEFAULTS.defaultDescription;
+const defaultOgImage = SITE_SEO_DEFAULTS.defaultOgImage;
 
 const { 
   title, 
   description = defaultDescription,
   image = defaultOgImage,
+  ogTitle: explicitOgTitle,
+  ogDescription: explicitOgDescription,
+  ogImageAlt: explicitOgImageAlt,
+  canonicalOverride,
+  seo = null,
   type,
   noindex = false,
   schemaType,
-  keywords,
   article,
   breadcrumbs,
   jsonLd,
@@ -45,38 +59,33 @@ const {
   isAgency = false,
 } = Astro.props;
 
-const resolvedTitle = (typeof title === "string" && title.trim())
-  ? title.trim()
-  : "Tanuj Pandey | Full-Stack & AI Engineer";
-
-const resolvedKeywords = Array.isArray(keywords)
-  ? keywords.join(", ")
-  : keywords || defaultKeywords;
-
 const pathname = Astro.url.pathname;
 const isHome = pathname === "/" || pathname === "";
-const canonicalPath = pathname === "/" || pathname === "" ? "/" : pathname.replace(/\/+$/, "");
-const canonicalURL = new URL(canonicalPath, siteUrl).href;
 
-// Ensure og:image is always an absolute URL and sized for social previews
-const resolvedImage = image.startsWith('http') ? image : `${siteUrl}${image.startsWith('/') ? '' : '/'}${image}`;
-const isSanityImage = resolvedImage.includes('cdn.sanity.io');
-const ogImage = isSanityImage
-  ? `${resolvedImage}${resolvedImage.includes('?') ? '&' : '?'}fm=jpg&fit=crop&w=1200&h=630&q=80`
-  : resolvedImage;
-const resolvedImagePath = resolvedImage.split('?')[0];
-const hasKnownImageDimensions = isSanityImage || resolvedImagePath === `${siteUrl}/og-image-dark.png`;
-const ogImageType = isSanityImage
-  ? 'image/jpeg'
-  : /\.png$/i.test(resolvedImagePath)
-    ? 'image/png'
-    : /\.webp$/i.test(resolvedImagePath)
-      ? 'image/webp'
-      : 'image/jpeg';
+const resolvedSeo = resolvePageSeo({
+  pathname,
+  seo,
+  routeTitle: title,
+  routeDescription: description,
+  routeImage: image,
+  ogTitle: explicitOgTitle,
+  ogDescription: explicitOgDescription,
+  ogImageAlt: explicitOgImageAlt,
+  canonicalOverride,
+  noindex,
+});
+
+const resolvedTitle = resolvedSeo.title;
+const resolvedDescription = resolvedSeo.description;
+const canonicalURL = resolvedSeo.canonicalUrl;
+const ogTitle = resolvedSeo.ogTitle;
+const ogDescription = resolvedSeo.ogDescription;
+const ogImage = resolvedSeo.ogImage;
+const ogImageAlt = resolvedSeo.ogImageAlt;
+const ogImageType = resolvedSeo.ogImageType;
+const hasKnownImageDimensions = resolvedSeo.hasKnownImageDimensions;
 const ogType = type ?? (pathname.startsWith('/blogs/') && pathname !== '/blogs/' ? 'article' : 'website');
-const robotsContent = noindex
-  ? 'noindex, nofollow'
-  : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+const robotsContent = resolvedSeo.robotsContent;
 
 const personId = `${siteUrl}/#person`;
 const websiteId = `${siteUrl}/#website`;
@@ -95,7 +104,7 @@ const pageSchema = {
   "@id": webpageId,
   "url": canonicalURL,
   "name": resolvedTitle,
-  "description": description,
+  "description": resolvedDescription,
   "isPartOf": { "@id": websiteId },
   "inLanguage": "en-US",
   ...(primaryNode
@@ -211,9 +220,8 @@ const structuredData = {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{resolvedTitle}</title>
-    <meta name="description" content={description} />
-    <!-- Core SEO & Search Indexing -->
-    <meta name="keywords" content={resolvedKeywords} />
+    <meta name="description" content={resolvedDescription} />
+    <!-- Core SEO & Search Indexing (editorial keywords are never emitted as HTML meta keywords) -->
     <meta name="author" content="Tanuj Pandey" />
     <meta name="creator" content="Tanuj Pandey" />
     <meta name="publisher" content="Tanuj Pandey" />
@@ -239,14 +247,14 @@ const structuredData = {
     <meta property="og:site_name" content="Tanuj Pandey | Full Stack Engineer" />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalURL} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={ogDescription} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:secure_url" content={ogImage} />
     <meta property="og:image:type" content={ogImageType} />
     {hasKnownImageDimensions && <meta property="og:image:width" content="1200" />}
     {hasKnownImageDimensions && <meta property="og:image:height" content="630" />}
-    <meta property="og:image:alt" content={title} />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:locale" content="en_US" />
     {article?.publishedTime && <meta property="article:published_time" content={article.publishedTime} />}
     {article?.modifiedTime && <meta property="article:modified_time" content={article.modifiedTime} />}
@@ -257,10 +265,10 @@ const structuredData = {
     <!-- Twitter / X Card Previews -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content={canonicalURL} />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={ogDescription} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:image:alt" content={title} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
     <meta name="twitter:creator" content="@TanujPandey" />
     <meta name="twitter:site" content="@TanujPandey" />
 

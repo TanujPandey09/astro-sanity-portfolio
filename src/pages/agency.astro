@@ -15,11 +15,13 @@ import NovaStackModels from "../components/Agency/NovaStackModels.astro";
 import NovaStackFounder from "../components/Agency/NovaStackFounder.astro";
 import NovaStackFAQ from "../components/Agency/NovaStackFAQ.astro";
 import ContactCTA from "../components/Contact/ContactCTA.astro";
+import { SEO_GROQ_PROJECTION } from "../lib/seo/resolveSeo";
 import NovaStackFooter from "../components/Agency/NovaStackFooter.astro";
 
-const agencyQuery = groq`*[_type == "agencySettings"] | order(_updatedAt desc)[0]{
+const agencyQuery = groq`*[_type == "agencySettings" && !(_id in path("drafts.**"))] | order(_updatedAt desc)[0]{
   brandName,
   tagline,
+  ${SEO_GROQ_PROJECTION},
   logoFullWidth,
   logo{
     alt,
@@ -95,6 +97,16 @@ const agencyProjectsQuery = groq`*[_type in ["projects", "templates"]] | order(_
   category,
   tags,
   role,
+  projectCategory,
+  ownershipType,
+  engagementType,
+  individualRole,
+  contributionSummary,
+  attribution,
+  publicProductUrl,
+  showOnPortfolio,
+  showOnAgency,
+  featured,
   badge,
   demoLink,
   gumroadLink,
@@ -277,6 +289,7 @@ const breadcrumbs = [
 <Layout
   title={pageTitle}
   description={pageDescription}
+  seo={agencySettings?.seo}
   schemaType="WebPage"
   breadcrumbs={breadcrumbs}
   jsonLd={[agencyJsonLd, agencyFaqJsonLd]}

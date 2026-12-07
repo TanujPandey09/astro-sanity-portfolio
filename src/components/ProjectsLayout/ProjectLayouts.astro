@@ -1,28 +1,78 @@
 ---
-import ProjectItem from "../ProjectItem.astro";
 import PremiumBackground from "../PremiumBackground.astro";
 import BeamsGridCanvas from "../Effects/BeamsGridCanvas.astro";
+import ProjectFilters from "../Projects/ProjectFilters.astro";
+import ProjectGrid from "../Projects/ProjectGrid.astro";
+import ContactCTA from "../Contact/ContactCTA.astro";
+import { classifyProject, PROJECT_CATEGORIES, type ProjectCategory } from "../../lib/projects/classification";
+import { buildWhatsAppHref } from "../../lib/contact/config";
 
 interface Props {
   projectData: any[];
+  templatesData?: any[];
 }
 
-const { projectData = [] } = Astro.props;
+const { projectData = [], templatesData = [] } = Astro.props;
 
-// Extract unique tech/domain filter tags dynamically from Sanity projects
-const tagCounts = new Map<string, number>();
-for (const proj of projectData) {
-  const tags = Array.isArray(proj?.tags) && proj.tags.length > 0 ? proj.tags : ["Full-Stack", "SaaS"];
-  for (const t of tags) {
-    const clean = String(t).trim();
-    if (!clean) continue;
-    tagCounts.set(clean, (tagCounts.get(clean) || 0) + 1);
-  }
+// Combine canonical Sanity projects & templates without duplicating slugs
+const seenSlugs = new Set<string>();
+const combinedItems: Array<{ raw: any; classified: ReturnType<typeof classifyProject> }> = [];
+
+for (const doc of [...projectData, ...templatesData]) {
+  const classified = classifyProject(doc);
+  if (!classified.showOnPortfolio) continue;
+  const dedupKey = classified.slug || classified.id;
+  if (seenSlugs.has(dedupKey)) continue;
+  seenSlugs.add(dedupKey);
+  combinedItems.push({ raw: doc, classified });
 }
-const topFilters = Array.from(tagCounts.entries())
-  .sort((a, b) => b[1] - a[1])
-  .slice(0, 6)
-  .map(([label, count]) => ({ label, key: label.toLowerCase(), count }));
+
+const PORTFOLIO_GROUPS: Array<{
+  id: ProjectCategory;
+  title: string;
+  description: string;
+}> = [
+  {
+    id: "professional_case_study",
+    title: PROJECT_CATEGORIES.professional_case_study.pluralLabel,
+    description:
+      "Production systems and SaaS platforms I contributed to in previous professional engineering roles, with clear ownership attribution.",
+  },
+  {
+    id: "independent_product",
+    title: PROJECT_CATEGORIES.independent_product.pluralLabel,
+    description:
+      "Software products and multi-tenant SaaS applications independently designed and built.",
+  },
+  {
+    id: "personal_project",
+    title: PROJECT_CATEGORIES.personal_project.pluralLabel,
+    description:
+      "Personal web platforms and technical builds exploring performance, headless CMS, and modern frontend architecture.",
+  },
+  {
+    id: "website_template",
+    title: PROJECT_CATEGORIES.website_template.pluralLabel,
+    description:
+      "Production-ready Next.js and React website templates built for conversion and rapid customization.",
+  },
+];
+
+const groupedSections = PORTFOLIO_GROUPS.map((group) => ({
+  ...group,
+  items: combinedItems.filter((entry) => entry.classified.category === group.id),
+})).filter((g) => g.items.length > 0);
+
+const filterOptions = groupedSections.map((g) => ({
+  id: g.id,
+  label: g.title,
+  count: g.items.length,
+}));
+
+const totalCount = combinedItems.length;
+const whatsappHref = buildWhatsAppHref(
+  "Hi Tanuj, I was browsing your projects and would like to discuss a build."
+);
 ---
 
 <div class="relative min-h-screen selection:bg-accent-primary/30 overflow-x-clip bg-canvas">
@@ -36,16 +86,16 @@ const topFilters = Array.from(tagCounts.entries())
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-white/[0.08]" data-gsap-hero="wordmark">
         <div>
           <span class="block text-xs font-mono uppercase tracking-[0.2em] text-[#828FFF] mb-3">
-            CASE STUDY INDEX // 01 — {String(projectData.length).padStart(2, "0")}
+            ENGINEERING ARCHIVE // {String(totalCount).padStart(2, "0")} CLASSIFIED WORKS
           </span>
-          <h1 class="font-grotesk font-extrabold text-[3rem] sm:text-[5rem] md:text-[6.5rem] lg:text-[7.5rem] text-white tracking-[-0.055em] leading-[0.88] select-none">
-            Shipped<br />Work
+          <h1 class="font-grotesk font-extrabold text-[3rem] sm:text-[4.5rem] md:text-[6rem] text-white tracking-[-0.045em] leading-[0.92] select-none">
+            Projects &amp;<br />Case Studies
           </h1>
         </div>
 
         <div class="max-w-md space-y-5">
           <p class="text-sm sm:text-base text-slate-300 font-sans leading-relaxed">
-            Production SaaS platforms, multi-LLM AI applications, real-time CRM systems, and high-throughput web architectures engineered end to end.
+            Organized clearly across professional engineering contributions, independently developed products, personal projects, and commercial templates.
           </p>
           <div class="flex flex-wrap items-center gap-3">
             <a
@@ -58,9 +108,11 @@ const topFilters = Array.from(tagCounts.entries())
               <span class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
             </a>
             <a
-              href="https://wa.me/919557321978?text=Hi%20Tanuj%2C%20I%20was%20browsing%20your%20projects%20and%20would%20like%20to%20discuss%20a%20build."
+              href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
+              data-track-event="whatsapp_click"
+              data-track-location="projects_hero"
               class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/[0.08] border border-white/15 text-white hover:bg-white/15 font-grotesk font-semibold text-xs uppercase tracking-wider transition-all"
             >
               <span>WhatsApp ↗</span>
@@ -69,140 +121,110 @@ const topFilters = Array.from(tagCounts.entries())
         </div>
       </div>
 
-      <!-- Interactive Stack Filter Bar -->
-      {topFilters.length > 0 && (
-        <div class="pt-6 flex flex-wrap items-center justify-between gap-4">
-          <div class="flex flex-wrap items-center gap-2" id="projects-filter-bar">
-            <button
-              type="button"
-              data-proj-filter="all"
-              class="proj-filter-btn active px-4 py-1.5 rounded-full text-xs font-mono font-bold bg-white text-[#0A0B0E] transition-all cursor-pointer"
-            >
-              All ({projectData.length})
-            </button>
-            {topFilters.map((f) => (
-              <button
-                type="button"
-                data-proj-filter={f.key}
-                class="proj-filter-btn px-4 py-1.5 rounded-full text-xs font-mono bg-white/[0.06] border border-white/10 text-slate-300 hover:bg-white/15 hover:text-white transition-all cursor-pointer"
-              >
-                {f.label} ({f.count})
-              </button>
-            ))}
-          </div>
-          <span id="projects-count-label" class="text-xs font-mono text-slate-400">
-            Showing {projectData.length} builds
-          </span>
+      <!-- Client-Side Category Filter Bar (Zero URL Query Variations) -->
+      {filterOptions.length > 0 && (
+        <div class="pt-6">
+          <ProjectFilters
+            options={filterOptions}
+            totalCount={totalCount}
+            barId="portfolio-category-filters"
+            countLabelId="portfolio-projects-count"
+            theme="dark"
+          />
         </div>
       )}
     </div>
   </section>
 
-  <!-- ACT 2: GALLERY WHITE FULL-WIDTH 3D HARDWARE SHOWCASES -->
-  <main class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24 md:py-28 relative z-10">
-    <div id="projects-showcase-list" class="flex flex-col gap-16 sm:gap-24 md:gap-32">
-      {projectData.map((project: any, index: number) => {
-        const rawTags = Array.isArray(project?.tags) && project.tags.length > 0 ? project.tags : ["Full-Stack", "SaaS"];
-        const tagData = rawTags.map((t: string) => String(t).trim().toLowerCase()).join("|");
-        return (
-          <div class="project-filter-item" data-proj-tags={tagData}>
-            <ProjectItem project={project} index={index} />
+  <!-- ACT 2: CLASSIFIED PORTFOLIO SECTIONS -->
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative z-10 space-y-16 sm:space-y-20">
+    {groupedSections.map((group) => (
+      <section
+        class="portfolio-category-group space-y-6"
+        data-category-group={group.id}
+      >
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-slate-200">
+          <div class="space-y-1.5 max-w-2xl">
+            <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+              {group.title}
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              {group.description}
+            </p>
           </div>
-        );
-      })}
-    </div>
-
-    <!-- Empty Filter Fallback -->
-    <div id="projects-empty-state" class="hidden text-center py-20 px-6 rounded-3xl bg-white border border-black/[0.08] shadow-sm my-8">
-      <p class="font-grotesk font-bold text-xl text-[#0F172A] mb-2">No builds matching this filter</p>
-      <button type="button" id="reset-proj-filter" class="mt-2 px-5 py-2.5 rounded-full bg-[#0F172A] text-white text-xs font-mono font-bold cursor-pointer">
-        Show All Projects
-      </button>
-    </div>
-
-    <!-- ACT 3: HIGH-CONVERTING CLOSING BANNER -->
-    <section class="mt-24 sm:mt-32 rounded-[28px] sm:rounded-[36px] bg-[#0A0B0E] text-white p-8 sm:p-12 md:p-16 border border-white/10 relative overflow-hidden">
-      <div class="absolute top-0 right-0 w-96 h-96 bg-[radial-gradient(circle,rgba(94,106,210,0.28)_0%,transparent_70%)] pointer-events-none"></div>
-      <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-        <div class="space-y-3 max-w-2xl">
-          <span class="text-xs font-mono uppercase tracking-[0.18em] text-[#828FFF] block">
-            {projectData.length} PRODUCTION BUILDS · ZERO TO ONE
+          <span class="text-xs font-mono text-slate-500 shrink-0">
+            {group.items.length} {group.items.length === 1 ? "item" : "items"}
           </span>
-          <h2 class="font-grotesk font-extrabold text-3xl sm:text-4xl md:text-5xl text-white tracking-tight">
-            Want to build your next flagship product?
-          </h2>
-          <p class="text-sm sm:text-base text-slate-300 font-sans">
-            Available for custom SaaS builds, AI system engineering, and senior full-stack roles. Typically replies within 1 business day.
-          </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-3 shrink-0">
-          <a
-            href="/contact?intent=project&source=projects"
-            data-track-event="project_cta_click"
-            data-track-location="projects_footer_cta"
-            class="magnetic-btn px-7 py-3.5 rounded-full bg-white text-[#0A0B0E] hover:bg-slate-200 font-grotesk font-bold text-xs uppercase tracking-wider transition-all active:scale-95"
-          >
-            Get in Touch ↗
-          </a>
-          <a
-            href="https://wa.me/919557321978"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="px-6 py-3.5 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 text-white font-grotesk font-semibold text-xs uppercase tracking-wider transition-all"
-          >
-            WhatsApp ↗
-          </a>
-        </div>
-      </div>
-    </section>
-  </main>
+        <ProjectGrid
+          projects={group.items.map((e) => e.raw)}
+          context="portfolio"
+          columns={3}
+        />
+      </section>
+    ))}
+  </div>
+
+  <!-- ACT 3: UNIFIED CONTACT CTA -->
+  <ContactCTA
+    eyebrow="Work Together"
+    heading="Have a product or engineering challenge in mind?"
+    description="Share your goals, technical stack, or open role to discuss how we can work together."
+    primaryLabel="Get in Touch"
+    secondaryType="whatsapp"
+    intent="project"
+    source="projects"
+    trackLocation="projects_footer_cta"
+  />
 </div>
 
 <script>
-  const setupProjectFilters = () => {
-    const filterBtns = document.querySelectorAll<HTMLButtonElement>('.proj-filter-btn');
-    const items = document.querySelectorAll<HTMLElement>('.project-filter-item');
-    const emptyState = document.getElementById('projects-empty-state');
-    const countLabel = document.getElementById('projects-count-label');
-    const resetBtn = document.getElementById('reset-proj-filter');
+  function initPortfolioCategoryFilters() {
+    const bar = document.getElementById("portfolio-category-filters");
+    const countLabel = document.getElementById("portfolio-projects-count");
+    if (!bar || bar.dataset.bound === "true") return;
+    bar.dataset.bound = "true";
 
-    if (!filterBtns.length || !items.length) return;
+    const buttons = Array.from(bar.querySelectorAll<HTMLButtonElement>("[data-category-filter]"));
+    const groups = Array.from(document.querySelectorAll<HTMLElement>("[data-category-group]"));
 
-    const applyFilter = (key: string) => {
+    const applyFilter = (selected: string) => {
       let visibleCount = 0;
-      items.forEach((item) => {
-        const tags = (item.getAttribute('data-proj-tags') || '').split('|');
-        const matches = key === 'all' || tags.includes(key);
-        item.style.display = matches ? '' : 'none';
-        if (matches) visibleCount++;
+
+      groups.forEach((group) => {
+        const groupId = group.dataset.categoryGroup || "";
+        const match = selected === "all" || groupId === selected;
+        group.classList.toggle("hidden", !match);
+        if (match) {
+          visibleCount += group.querySelectorAll(".project-card-item").length;
+        }
       });
 
-      if (emptyState) emptyState.classList.toggle('hidden', visibleCount > 0);
-      if (countLabel) countLabel.textContent = `Showing ${visibleCount} build${visibleCount === 1 ? '' : 's'}`;
-
-      filterBtns.forEach((btn) => {
-        const active = btn.getAttribute('data-proj-filter') === key;
-        btn.classList.toggle('active', active);
-        btn.classList.toggle('bg-white', active);
-        btn.classList.toggle('text-[#0A0B0E]', active);
-        btn.classList.toggle('font-bold', active);
-        btn.classList.toggle('bg-white/[0.06]', !active);
-        btn.classList.toggle('text-slate-300', !active);
+      buttons.forEach((btn) => {
+        const isActive = btn.dataset.categoryFilter === selected;
+        btn.setAttribute("aria-pressed", String(isActive));
+        if (isActive) {
+          btn.classList.add("bg-white", "text-[#0A0B0E]", "font-semibold");
+          btn.classList.remove("bg-white/[0.06]", "border", "border-white/15", "text-slate-200");
+        } else {
+          btn.classList.remove("bg-white", "text-[#0A0B0E]", "font-semibold");
+          btn.classList.add("bg-white/[0.06]", "border", "border-white/15", "text-slate-200");
+        }
       });
+
+      if (countLabel) {
+        countLabel.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? "item" : "items"}`;
+      }
     };
 
-    filterBtns.forEach((btn) => {
-      if (btn.hasAttribute('data-bound')) return;
-      btn.setAttribute('data-bound', 'true');
-      btn.addEventListener('click', () => {
-        applyFilter(btn.getAttribute('data-proj-filter') || 'all');
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyFilter(btn.dataset.categoryFilter || "all");
       });
     });
+  }
 
-    resetBtn?.addEventListener('click', () => applyFilter('all'));
-  };
-
-  setupProjectFilters();
-  document.addEventListener('astro:page-load', setupProjectFilters);
+  initPortfolioCategoryFilters();
+  document.addEventListener("astro:page-load", initPortfolioCategoryFilters);
 </script>

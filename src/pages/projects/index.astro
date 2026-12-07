@@ -3,6 +3,7 @@ import { useSanityClient, groq } from "astro-sanity";
 import { fallbackSanityClient } from "../../lib/sanityClient.js";
 import Layout from "../../layouts/Layout.astro";
 import ProjectLayouts from "../../components/ProjectsLayout/ProjectLayouts.astro";
+import { fetchAllTemplates } from "../../lib/templates";
 
 const query = groq`*[_type == "projects" && !defined(gumroadLink) && !(slug.current in [
   "lumina-dental-premium-dental-website-template",
@@ -35,6 +36,8 @@ try {
   }
 }
 
+const templatesData = await fetchAllTemplates();
+
 const siteUrl = "https://tanujbuilds.site";
 const itemList = {
   "@type": "ItemList",
@@ -52,11 +55,11 @@ const itemList = {
 ---
 
 <Layout
-  title="Projects | Tanuj Pandey"
-  description="Explore my portfolio of professional web development projects, SaaS builds, and frontend case studies."
+  title="Projects & Case Studies | Tanuj Pandey"
+  description="Explore Tanuj Pandey's professional engineering case studies, independent SaaS products, personal projects, and production website templates."
   schemaType="CollectionPage"
   jsonLd={itemList}
   breadcrumbs={[{ name: "Home", path: "/" }, { name: "Projects", path: "/projects" }]}
 >
-  <ProjectLayouts projectData={projectData} />
+  <ProjectLayouts projectData={projectData} templatesData={templatesData} />
 </Layout>

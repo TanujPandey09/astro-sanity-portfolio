@@ -5,6 +5,7 @@ import { useSanityClient, groq } from "astro-sanity";
 import { fallbackSanityClient } from "../../lib/sanityClient.js";
 import BlogDetails from "../../components/BlogLayout/BlogDetails.astro";
 import Layout from "../../layouts/Layout.astro";
+import { SEO_GROQ_PROJECTION } from "../../lib/seo/resolveSeo";
 
 export async function getStaticPaths() {
   const query = groq`*[_type == "blogs" && defined(slug.current)] | order(_createdAt desc) {
@@ -54,8 +55,9 @@ export async function getStaticPaths() {
 const rawSlug = Astro.params.slug || "";
 const cleanSlug = rawSlug.replace(/^\/+|\/+$/g, "");
 
-const allBlogsQuery = groq`*[_type == "blogs"] | order(_createdAt desc) {
+const allBlogsQuery = groq`*[_type == "blogs" && !(_id in path("drafts.**"))] | order(_createdAt desc) {
   ...,
+  ${SEO_GROQ_PROJECTION},
   image{
     asset->{
       url
@@ -152,6 +154,7 @@ const breadcrumbs = [
   title={`${detailsData?.projectName || "Blog Article"} | Tanuj Pandey`}
   description={blogDescription}
   image={ogImage}
+  seo={detailsData?.seo}
   type="article"
   article={{
     publishedTime,

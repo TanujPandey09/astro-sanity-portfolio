@@ -3,6 +3,12 @@
 // Restores the 3D Tilted-to-Straight Scroll Perspective Project Showcase styled with the current NovaStack Design Tokens & Geist Sans/Mono scale
 import { optimizeSanityImage } from "../../lib/optimizeImage";
 import { resolveDemoMedia } from "../../lib/videoEmbed";
+import {
+  AGENCY_GROUP_META,
+  classifyProject,
+  type AgencyWorkGroup,
+} from "../../lib/projects/classification";
+import ProjectCard from "../ProjectCard.astro";
 
 interface Props {
   sanityProjects?: any[];
@@ -133,16 +139,14 @@ const mapSanityDocToShowcaseCard = (doc: any, override?: any): ShowcaseCard | nu
     ? liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
     : slug || title;
 
+  const classified = classifyProject(doc);
   const tag =
     normalizeText(override?.customTag) ||
-    normalizeText(doc?.agencyHeroTag) ||
-    formatCategory(doc?.category) ||
-    (Array.isArray(doc?.tags) && normalizeText(doc.tags[0])) ||
-    (isTemplate ? "Commercial Template" : "Production Build");
+    classified.categoryLabel;
 
-  const badge = isTemplate
-    ? normalizeText(doc?.badge, "Commercial Template")
-    : normalizeText(doc?.role, "Production Project");
+  const badge = classified.isThirdPartyProduct
+    ? "Founder Contribution"
+    : classified.categoryLabel;
 
   return {
     key: String(doc?._id || override?._key || slug || title),
@@ -150,7 +154,7 @@ const mapSanityDocToShowcaseCard = (doc: any, override?: any): ShowcaseCard | nu
     tag,
     badge,
     liveUrl,
-    detailUrl,
+    detailUrl: classified.detailUrl,
     displayUrlLabel,
     img: optimizeSanityImage(rawImg, 1400, 92),
     demoMedia: resolveDemoMedia(doc?.demoVideo?.asset?.url, normalizeUrl(doc?.demoVideoUrl)),
@@ -198,56 +202,31 @@ const baseRow2 = ensureMinRowLength(rawRow2.length ? rawRow2 : [...showcasePool]
 const fullRow1Items = [...baseRow1, ...baseRow1];
 const fullRow2Items = [...baseRow2, ...baseRow2];
 
-// 2. Build 100% Sanity-Driven Editorial Case Studies Grid
-const autoProjects = (sanityProjects || []).filter(
-  (doc) =>
-    doc?._type === "projects" &&
-    !doc?.gumroadLink &&
-    Boolean(doc?.projectName) &&
-    Boolean(getProjectImage(doc))
-);
+// 2. Build 100% Sanity-Driven Classified Agency Sections (Zero Misleading Client Claims)
+const agencyEligibleDocs: any[] = [];
+const seenAgencyIds = new Set<string>();
 
-const caseStudySource =
-  featuredCaseStudies.length > 0 ? featuredCaseStudies : autoProjects;
+for (const doc of [...featuredCaseStudies, ...sanityProjects]) {
+  if (!doc) continue;
+  const classified = classifyProject(doc);
+  if (!classified.showOnAgency) continue;
+  const dedupKey = classified.slug || classified.id;
+  if (seenAgencyIds.has(dedupKey)) continue;
+  seenAgencyIds.add(dedupKey);
+  agencyEligibleDocs.push(doc);
+}
 
-const caseStudies = caseStudySource.map((doc, idx) => {
-  const slug =
-    typeof doc?.slug === "string"
-      ? doc.slug.trim()
-      : normalizeText(doc?.slug?.current);
-  const rawImg = getProjectImage(doc);
-  const name = normalizeText(doc?.projectName) || normalizeText(doc?.templateName) || "Case Study";
-  const stack = Array.isArray(doc?.tags)
-    ? doc.tags.filter((t: any) => typeof t === "string" && t.trim()).slice(0, 5)
-    : [];
-  const demoUrl = normalizeUrl(doc?.demoLink);
-  let displayHost = slug ? `novastaq.studio/projects/${slug}` : "novastaq.studio/projects";
-  if (demoUrl) {
-    try {
-      displayHost = new URL(demoUrl).hostname.replace(/^www\./, "");
-    } catch {
-      // keep fallback displayHost
-    }
-  }
+const AGENCY_GROUP_ORDER: AgencyWorkGroup[] = [
+  "client_projects", // Shown ONLY when verified Novastaq client engagements exist
+  "engineering_case_studies",
+  "independent_products",
+  "design_development_showcase",
+];
 
-  return {
-    num: String(idx + 1).padStart(2, "0"),
-    name,
-    role: normalizeText(doc?.role, "Full-Stack Engineering"),
-    category: formatCategory(doc?.category) || stack[0] || "Full-Stack Engineering",
-    summary: extractSummary(doc?.excerpt, normalizeText(doc?.tagline)),
-    stack,
-    demoUrl,
-    displayHost,
-    caseStudyUrl: slug ? `/projects/${slug}` : "/projects",
-    posterUrl: rawImg ? optimizeSanityImage(rawImg, 1800, 95) : "",
-    demoMedia: resolveDemoMedia(doc?.demoVideo?.asset?.url, normalizeUrl(doc?.demoVideoUrl)),
-    accentHex: resolveProjectAccent(name, idx),
-  };
-});
-
-const flagshipCase = caseStudies[0] || null;
-const ledgerCases = caseStudies.slice(1);
+const agencyWorkGroups = AGENCY_GROUP_ORDER.map((groupId) => ({
+  ...AGENCY_GROUP_META[groupId],
+  items: agencyEligibleDocs.filter((doc) => classifyProject(doc).agencyGroup === groupId),
+})).filter((g) => g.items.length > 0);
 ---
 
 <!-- DARK SECTION 1 OF 2: SELECTED WORK (3D TILTED-TO-STRAIGHT SCROLL SHOWCASE ON --ink #0B111A) -->
@@ -258,14 +237,14 @@ const ledgerCases = caseStudies.slice(1);
         <div class="flex items-center gap-2.5 mb-2.5">
           <span class="w-5 h-px bg-[var(--sky-400)]" aria-hidden="true"></span>
           <span class="ns-mono-label text-[var(--sky-400)] font-medium">
-            02 / Selected Work
+            02 / Selected Engineering Work
           </span>
         </div>
         <h2 class="ns-h2 text-white">
-          Shipped <span class="text-[var(--sky-400)]">Production</span> Systems.
+          Selected Engineering Work
         </h2>
-        <p class="text-base leading-[1.6] text-[var(--dark-muted)] mt-3 max-w-xl">
-          Live client applications, full-stack web platforms, and commercial architectures synced directly from Sanity CMS.
+        <p class="text-base leading-[1.6] text-[var(--dark-muted)] mt-3 max-w-2xl">
+          Explore selected professional contributions, independently developed products, and digital experiences that demonstrate the engineering capabilities behind Novastaq.
         </p>
       </div>
 
@@ -481,417 +460,60 @@ const ledgerCases = caseStudies.slice(1);
   )}
 </section>
 
-<!-- LIGHT ARCHITECTURAL SHOWCASE: CASE STUDIES (--surface #FFFFFF) -->
-  {caseStudies.length > 0 && (
+<!-- LIGHT ARCHITECTURAL SHOWCASE: CLASSIFIED ENGINEERING WORK (--surface #FFFFFF) -->
+{agencyWorkGroups.length > 0 && (
   <section id="case-studies" class="ns-section bg-[var(--surface)] text-[var(--ink)] border-b border-[var(--border)]">
-    <div class="ns-container">
+    <div class="ns-container space-y-14 sm:space-y-16">
       <!-- Section Header -->
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8 lg:mb-10">
-        <div class="max-w-2xl">
-          <div class="flex items-center gap-2.5 mb-2.5">
-            <span class="w-5 h-px bg-[var(--blue-600)]" aria-hidden="true"></span>
-            <span class="ns-mono-label text-[var(--blue-600)] font-medium">
-              Case Studies · {String(caseStudies.length).padStart(2, "0")} Shipped
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[var(--border)]">
+        <div class="max-w-2xl space-y-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
+            <span class="ns-mono-label text-[#5E6AD2] font-medium">
+              Selected Engineering Work · {String(agencyEligibleDocs.length).padStart(2, "0")} Verified
             </span>
           </div>
           <h2 class="ns-h2 text-[var(--ink)]">
-            Selected <span class="text-[var(--blue-600)]">Case Studies.</span>
+            Selected Engineering Work
           </h2>
+          <p class="text-base text-[var(--muted)] leading-[1.65]">
+            Explore selected professional contributions, independently developed products, and digital experiences that demonstrate the engineering capabilities behind Novastaq.
+          </p>
         </div>
 
         <a
           href="/projects"
-          class="ns-link-arrow inline-flex items-center gap-2 text-base font-medium text-[var(--ink)] hover:text-[var(--blue-600)] transition-colors self-start lg:self-auto"
+          class="ns-link-arrow inline-flex items-center gap-2 text-sm font-mono font-semibold text-[var(--ink)] hover:text-[#5E6AD2] transition-colors self-start lg:self-auto shrink-0"
         >
           <span>Browse Full Archive</span>
-          <span class="ns-arrow text-[var(--blue-600)]" aria-hidden="true">→</span>
+          <span class="ns-arrow text-[#5E6AD2]" aria-hidden="true">→</span>
         </a>
       </div>
 
-      <!-- TIER 1: FLAGSHIP FEATURE DOSSIER (caseStudies[0]) -->
-      {flagshipCase && (
-        <article class="ns-case-card group rounded-[16px] bg-[var(--surface)] border border-[var(--border)] overflow-hidden transition-colors duration-200 hover:border-[var(--blue-600)]">
-          <!-- Per-Project Accent Top Hairline -->
-          <div
-            class="h-[2px] w-full"
-            style={`background-color: ${flagshipCase.accentHex};`}
-            aria-hidden="true"
-          ></div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.38fr)_minmax(0,1fr)]">
-            <!-- Left Visual Browser Stage -->
-            <div class="p-3 sm:p-4 lg:p-5 bg-[var(--bg)] flex flex-col justify-center">
-              <a
-                href={flagshipCase.caseStudyUrl}
-                class="block rounded-[12px] bg-[var(--surface)] border border-[var(--border)] overflow-hidden shadow-[0_8px_24px_-12px_rgba(11,17,26,0.12)]"
-              >
-                <!-- Minimal Browser Chrome -->
-                <div class="px-3.5 py-2.5 border-b border-[var(--border)] bg-[var(--surface)] flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-                    <span class="w-2 h-2 rounded-full bg-[#CBD5E1]"></span>
-                    <span class="w-2 h-2 rounded-full bg-[#CBD5E1]"></span>
-                    <span class="w-2 h-2 rounded-full bg-[#CBD5E1]"></span>
-                  </div>
-                  <span class="text-[11px] font-mono text-[var(--muted)] truncate">
-                    {flagshipCase.displayHost}
-                  </span>
-                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--blue-50)] text-[10px] font-mono font-medium uppercase tracking-[0.08em] text-[var(--blue-600)] shrink-0">
-                    <span class="w-1.5 h-1.5 rounded-full bg-[var(--blue-600)]" aria-hidden="true"></span>
-                    Featured
-                  </span>
-                </div>
-
-                <!-- 16:10 Lossless Preview -->
-                <div class="relative aspect-[16/10] w-full overflow-hidden bg-[var(--bg)]">
-                  <img
-                    src={flagshipCase.posterUrl}
-                    alt={flagshipCase.name}
-                    loading="lazy"
-                    decoding="async"
-                    class="w-full h-full object-cover object-top ns-shot-pan"
-                  />
-                  <span
-                    class="pointer-events-none absolute bottom-3.5 right-3.5 w-9 h-9 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[var(--ink)] group-hover:bg-[var(--blue-600)] group-hover:border-[var(--blue-600)] group-hover:text-white flex items-center justify-center text-sm font-medium opacity-0 translate-y-1.5 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 ease-out"
-                    aria-hidden="true"
-                  >
-                    ↗
-                  </span>
-                </div>
-              </a>
+      <!-- Classified Groups (Client Projects rendered ONLY when genuine Novastaq client engagements exist) -->
+      {agencyWorkGroups.map((group) => (
+        <div class="space-y-6" data-agency-work-group={group.id}>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div class="space-y-1 max-w-2xl">
+              <h3 class="font-grotesk font-bold text-xl sm:text-2xl text-[var(--ink)] tracking-[-0.02em]">
+                {group.label}
+              </h3>
+              <p class="text-sm text-[var(--muted)] leading-relaxed">
+                {group.description}
+              </p>
             </div>
-
-            <!-- Right Editorial Dossier -->
-            <div class="p-6 sm:p-7 lg:p-8 border-t lg:border-t-0 lg:border-l border-[var(--border)] flex flex-col justify-between gap-6 bg-[var(--surface)]">
-              <div class="space-y-4">
-                <div class="flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="font-mono text-2xl sm:text-[26px] font-semibold leading-none tracking-[-0.03em] text-[var(--blue-600)]">
-                      {flagshipCase.num}
-                    </span>
-                    <span class="h-4 w-px bg-[var(--border)]" aria-hidden="true"></span>
-                    <span class="ns-mono-label text-[var(--muted)] font-medium truncate">
-                      {flagshipCase.category}
-                    </span>
-                  </div>
-                  <span class="text-xs font-mono text-[var(--muted)] shrink-0">
-                    {flagshipCase.role}
-                  </span>
-                </div>
-
-                <h3 class="text-2xl sm:text-[28px] lg:text-[32px] font-semibold tracking-[-0.025em] leading-[1.15] text-[var(--ink)]">
-                  <a
-                    href={flagshipCase.caseStudyUrl}
-                    class="hover:text-[var(--blue-600)] transition-colors"
-                  >
-                    {flagshipCase.name}
-                  </a>
-                </h3>
-
-                <p class="text-[15px] sm:text-base leading-[1.68] text-[var(--muted)]">
-                  {flagshipCase.summary}
-                </p>
-
-                {flagshipCase.stack.length > 0 && (
-                  <div class="pt-1 flex flex-wrap gap-1.5">
-                    {flagshipCase.stack.slice(0, 4).map((tech) => (
-                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg)] border border-[var(--border)] text-xs font-mono text-[var(--muted)]">
-                        <span
-                          class="w-1.5 h-1.5 rounded-full shrink-0"
-                          style={`background-color: ${flagshipCase.accentHex};`}
-                          aria-hidden="true"
-                        ></span>
-                        <span>{tech}</span>
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div class="pt-5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
-                <a
-                  href={flagshipCase.caseStudyUrl}
-                  class="ns-btn-primary !h-10 !px-4 !text-sm !rounded-[10px]"
-                >
-                  <span>Read Case Study</span>
-                  <span aria-hidden="true">→</span>
-                </a>
-
-                <div class="flex items-center gap-4">
-                  {flagshipCase.demoMedia && (
-                    <button
-                      type="button"
-                      data-open-showreel
-                      data-showreel-kind={flagshipCase.demoMedia.kind}
-                      data-showreel-src={flagshipCase.demoMedia.src}
-                      data-showreel-title={flagshipCase.name}
-                      class="text-xs font-mono font-medium text-[var(--blue-600)] hover:text-[var(--blue-700)] transition-colors cursor-pointer"
-                    >
-                      Watch Demo
-                    </button>
-                  )}
-                  {flagshipCase.demoUrl && (
-                    <a
-                      href={flagshipCase.demoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="text-xs font-mono font-medium text-[var(--muted)] hover:text-[var(--blue-600)] transition-colors"
-                    >
-                      Live Site ↗
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
+            <span class="text-xs font-mono text-[var(--muted)] shrink-0">
+              {group.items.length} {group.items.length === 1 ? "project" : "projects"}
+            </span>
           </div>
-        </article>
-      )}
 
-      <!-- TIER 2: INTERACTIVE INDEX LEDGER + STICKY BROWSER PREVIEW STAGE -->
-      {ledgerCases.length > 0 && (
-        <div
-          id="ns-case-ledger-stage"
-          class="mt-8 lg:mt-10 grid grid-cols-1 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,0.94fr)] gap-7 lg:gap-9 items-start"
-        >
-          <!-- Left: Architectural Interactive Case Study Ledger -->
-          <div class="border-t border-[var(--border)]">
-            {ledgerCases.map((item, idx) => (
-              <article
-                class="ns-case-card ns-ledger-row group relative border-b border-[var(--border)] transition-colors duration-200"
-                data-ledger-index={idx}
-                data-active={idx === 0 ? "true" : "false"}
-                data-case-name={item.name}
-                data-case-num={item.num}
-                data-case-role={item.role}
-                data-case-host={item.displayHost}
-                data-case-url={item.caseStudyUrl}
-                data-case-live={item.demoUrl || ""}
-                data-case-accent={item.accentHex}
-                data-case-demo-kind={item.demoMedia?.kind || ""}
-                data-case-demo-src={item.demoMedia?.src || ""}
-              >
-                <!-- Left Active Accent Indicator (Desktop) -->
-                <span
-                  class="ns-ledger-bar hidden lg:block absolute left-0 top-0 bottom-0 w-[3px] transition-opacity duration-200"
-                  style={`background-color: ${item.accentHex};`}
-                  aria-hidden="true"
-                ></span>
-
-                <div class="py-5 sm:py-6 lg:px-5 flex flex-col gap-3.5">
-                  <!-- Top Metadata Line -->
-                  <div class="flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                      <span class="ns-ledger-num font-mono text-xs font-semibold tracking-[0.06em] text-[var(--muted)] transition-colors">
-                        {item.num}
-                      </span>
-                      <span
-                        class="w-1.5 h-1.5 rounded-full shrink-0"
-                        style={`background-color: ${item.accentHex};`}
-                        aria-hidden="true"
-                      ></span>
-                      <span class="text-[11px] font-mono uppercase tracking-[0.12em] text-[var(--muted)] truncate">
-                        {item.category}
-                      </span>
-                    </div>
-                    <span class="text-xs font-mono text-[var(--muted)] shrink-0">
-                      {item.role}
-                    </span>
-                  </div>
-
-                  <!-- Title + Summary -->
-                  <div class="space-y-1.5">
-                    <h3 class="text-xl sm:text-[22px] font-semibold tracking-[-0.02em] leading-[1.22] text-[var(--ink)]">
-                      <a
-                        href={item.caseStudyUrl}
-                        class="ns-ledger-title inline-flex items-center gap-2 hover:text-[var(--blue-600)] transition-colors"
-                      >
-                        <span>{item.name}</span>
-                        <span class="text-sm font-normal text-[var(--blue-600)] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 hidden lg:inline" aria-hidden="true">
-                          →
-                        </span>
-                      </a>
-                    </h3>
-                    <p class="text-[15px] leading-[1.6] text-[var(--muted)] line-clamp-2">
-                      {item.summary}
-                    </p>
-                  </div>
-
-                  <!-- Mobile & Tablet Inline Browser Preview (< lg) -->
-                  <a
-                    href={item.caseStudyUrl}
-                    class="lg:hidden block rounded-[12px] bg-[var(--bg)] border border-[var(--border)] overflow-hidden mt-1"
-                  >
-                    <div class="px-3 py-2 border-b border-[var(--border)] bg-[var(--surface)] flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-1" aria-hidden="true">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#CBD5E1]"></span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#CBD5E1]"></span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#CBD5E1]"></span>
-                      </div>
-                      <span class="text-[11px] font-mono text-[var(--muted)] truncate">
-                        {item.displayHost}
-                      </span>
-                      <span class="text-[11px] font-mono text-[var(--blue-600)] shrink-0">
-                        {item.num}
-                      </span>
-                    </div>
-                    <div class="aspect-[16/10] w-full overflow-hidden bg-[var(--bg)]">
-                      <img
-                        src={item.posterUrl}
-                        alt={item.name}
-                        loading="lazy"
-                        decoding="async"
-                        class="w-full h-full object-cover object-top"
-                      />
-                    </div>
-                  </a>
-
-                  <!-- Bottom Stack Pills + Actions -->
-                  <div class="pt-1 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex flex-wrap gap-1.5">
-                      {item.stack.slice(0, 3).map((tech) => (
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--bg)] border border-[var(--border)] text-[11px] font-mono text-[var(--muted)]">
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div class="flex items-center gap-4 shrink-0">
-                      {item.demoMedia && (
-                        <button
-                          type="button"
-                          data-open-showreel
-                          data-showreel-kind={item.demoMedia.kind}
-                          data-showreel-src={item.demoMedia.src}
-                          data-showreel-title={item.name}
-                          class="text-xs font-mono font-medium text-[var(--blue-600)] hover:text-[var(--blue-700)] transition-colors cursor-pointer"
-                        >
-                          Demo
-                        </button>
-                      )}
-                      {item.demoUrl && (
-                        <a
-                          href={item.demoUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="text-xs font-mono font-medium text-[var(--muted)] hover:text-[var(--blue-600)] transition-colors"
-                        >
-                          Live ↗
-                        </a>
-                      )}
-                      <a
-                        href={item.caseStudyUrl}
-                        class="ns-link-arrow inline-flex items-center gap-1 text-sm font-medium text-[var(--blue-600)]"
-                      >
-                        <span>Details</span>
-                        <span class="ns-arrow" aria-hidden="true">→</span>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </article>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {group.items.map((doc, idx) => (
+              <ProjectCard project={doc} index={idx} context="agency" />
             ))}
           </div>
-
-          <!-- Right: Sticky Browser Preview Stage (Desktop lg+) -->
-          <div class="hidden lg:block lg:sticky lg:top-24">
-            <div class="rounded-[16px] bg-[var(--bg)] border border-[var(--border)] p-3">
-              <div class="rounded-[12px] bg-[var(--surface)] border border-[var(--border)] overflow-hidden">
-                <!-- Dynamic Browser Top Bar -->
-                <div class="px-4 py-2.5 border-b border-[var(--border)] bg-[var(--surface)] flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-                    <span class="w-2 h-2 rounded-full bg-[#CBD5E1]"></span>
-                    <span class="w-2 h-2 rounded-full bg-[#CBD5E1]"></span>
-                    <span class="w-2 h-2 rounded-full bg-[#CBD5E1]"></span>
-                  </div>
-                  <span
-                    id="ns-preview-host"
-                    class="text-[11px] font-mono text-[var(--muted)] truncate"
-                  >
-                    {ledgerCases[0].displayHost}
-                  </span>
-                  <span class="inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-[var(--ink)] shrink-0">
-                    <span
-                      id="ns-preview-dot"
-                      class="w-1.5 h-1.5 rounded-full"
-                      style={`background-color: ${ledgerCases[0].accentHex};`}
-                      aria-hidden="true"
-                    ></span>
-                    <span id="ns-preview-num">{ledgerCases[0].num}</span>
-                    <span class="text-[var(--muted)]">/ {String(caseStudies.length).padStart(2, "0")}</span>
-                  </span>
-                </div>
-
-                <!-- Cross-Fading Stacked 16:10 Preview Canvas -->
-                <a
-                  id="ns-preview-image-link"
-                  href={ledgerCases[0].caseStudyUrl}
-                  class="block relative aspect-[16/10] w-full overflow-hidden bg-[var(--bg)] group/stage"
-                >
-                  {ledgerCases.map((item, idx) => (
-                    <img
-                      src={item.posterUrl}
-                      alt={item.name}
-                      loading="lazy"
-                      decoding="async"
-                      data-preview-img={idx}
-                      class={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-300 ease-out ${
-                        idx === 0 ? "opacity-100 scale-100" : "opacity-0 scale-[1.015] pointer-events-none"
-                      }`}
-                    />
-                  ))}
-                  <span
-                    class="pointer-events-none absolute bottom-3.5 right-3.5 w-9 h-9 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[var(--ink)] group-hover/stage:bg-[var(--blue-600)] group-hover/stage:border-[var(--blue-600)] group-hover/stage:text-white flex items-center justify-center text-sm font-medium opacity-0 translate-y-1.5 group-hover/stage:opacity-100 group-hover/stage:translate-y-0 transition-all duration-200 ease-out"
-                    aria-hidden="true"
-                  >
-                    ↗
-                  </span>
-                </a>
-
-                <!-- Dynamic Stage Caption & Actions -->
-                <div class="px-5 py-4 border-t border-[var(--border)] bg-[var(--surface)] flex items-center justify-between gap-4">
-                  <div class="min-w-0">
-                    <p
-                      id="ns-preview-title"
-                      class="text-base font-semibold tracking-[-0.015em] text-[var(--ink)] truncate"
-                    >
-                      {ledgerCases[0].name}
-                    </p>
-                    <p
-                      id="ns-preview-role"
-                      class="text-xs font-mono text-[var(--muted)] truncate mt-0.5"
-                    >
-                      {ledgerCases[0].role}
-                    </p>
-                  </div>
-
-                  <div class="flex items-center gap-3 shrink-0">
-                    <button
-                      type="button"
-                      id="ns-preview-demo-btn"
-                      data-open-showreel
-                      data-showreel-kind={ledgerCases[0].demoMedia?.kind || ""}
-                      data-showreel-src={ledgerCases[0].demoMedia?.src || ""}
-                      data-showreel-title={ledgerCases[0].name}
-                      class={`text-xs font-mono font-medium text-[var(--blue-600)] hover:text-[var(--blue-700)] transition-colors cursor-pointer ${
-                        ledgerCases[0].demoMedia ? "" : "hidden"
-                      }`}
-                    >
-                      Demo
-                    </button>
-                    <a
-                      id="ns-preview-cta"
-                      href={ledgerCases[0].caseStudyUrl}
-                      class="ns-link-arrow inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[var(--ink)] hover:bg-[var(--blue-600)] text-white text-xs font-medium transition-colors"
-                    >
-                      <span>Case Study</span>
-                      <span class="ns-arrow" aria-hidden="true">→</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
-      )}
+      ))}
     </div>
   </section>
 )}

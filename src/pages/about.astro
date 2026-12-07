@@ -3,9 +3,11 @@ import { useSanityClient, groq } from "astro-sanity";
 import { fallbackSanityClient } from "../lib/sanityClient.js";
 import AboutLayout from "../components/About/AboutLayout.astro";
 import Layout from "../layouts/Layout.astro";
+import { SEO_GROQ_PROJECTION } from "../lib/seo/resolveSeo";
 
-const query = groq`*[_type == "about"] | order(_updatedAt desc) {
+const query = groq`*[_type == "about" && !(_id in path("drafts.**"))] | order(_updatedAt desc) {
   ...,
+  ${SEO_GROQ_PROJECTION},
   heroImage{
     asset->{
       url
@@ -58,6 +60,7 @@ try {
 <Layout
   title="About | Tanuj Pandey"
   description="Learn more about Tanuj Pandey's professional journey, technical expertise, and passion for building scalable web applications."
+  seo={aboutData?.[0]?.seo}
   schemaType="AboutPage"
   breadcrumbs={[{ name: "Home", path: "/" }, { name: "About", path: "/about" }]}
 >

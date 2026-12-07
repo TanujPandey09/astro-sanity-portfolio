@@ -1,5 +1,6 @@
 import { useSanityClient, groq } from "astro-sanity";
 import { client as fallbackSanityClient } from "./sanityClient.js";
+import { SEO_GROQ_PROJECTION, type SanitySeoData } from "./seo/resolveSeo";
 
 export interface TemplateItem {
   _id: string;
@@ -21,6 +22,7 @@ export interface TemplateItem {
   included?: string[];
   excerpt?: any;
   content?: any;
+  seo?: SanitySeoData | null;
   _createdAt?: string;
   _updatedAt?: string;
 }
@@ -131,6 +133,7 @@ export const normalizeTemplate = (item: any): TemplateItem => {
     included: item.included?.length ? item.included : defaultIncluded,
     excerpt: item.excerpt,
     content: item.templateContent || item.projectcontent,
+    seo: item.seo || null,
     _createdAt: item._createdAt,
     _updatedAt: item._updatedAt,
   };
@@ -141,8 +144,9 @@ export async function fetchAllTemplates(): Promise<TemplateItem[]> {
     const client = useSanityClient() || fallbackSanityClient;
 
     // 1. Fetch any newly created templates from `templates` schema
-    const newTemplatesQuery = groq`*[_type == "templates"] | order(_createdAt desc){
+    const newTemplatesQuery = groq`*[_type == "templates" && !(_id in path("drafts.**"))] | order(_createdAt desc){
       ...,
+      ${SEO_GROQ_PROJECTION},
       thumbnailImage{ asset->{ url } },
       BackgroundImage{ asset->{ url } },
       demoVideo{ asset->{ url } },
@@ -152,11 +156,12 @@ export async function fetchAllTemplates(): Promise<TemplateItem[]> {
     let templates = await client.fetch(newTemplatesQuery);
 
     // 2. Fetch existing templates stored in `projects` (those with gumroadLink or known slugs)
-    const legacyTemplatesQuery = groq`*[_type == "projects" && (defined(gumroadLink) || slug.current in [
+    const legacyTemplatesQuery = groq`*[_type == "projects" && !(_id in path("drafts.**")) && (defined(gumroadLink) || slug.current in [
       "lumina-dental-premium-dental-website-template",
       "apex-luxury-ultra-luxury-real-estate-and-architectural-web-template"
     ])]{
       ...,
+      ${SEO_GROQ_PROJECTION},
       BackgroundImage{ asset->{ url } },
       demoVideo{ asset->{ url } }
     }`;
@@ -181,16 +186,18 @@ export async function fetchAllTemplates(): Promise<TemplateItem[]> {
 }
 
 export async function fetchTemplateBySlug(slug: string): Promise<TemplateItem | null> {
-  const templateQuery = groq`*[_type == "templates" && slug.current == $slug][0]{
+  const templateQuery = groq`*[_type == "templates" && !(_id in path("drafts.**")) && slug.current == $slug][0]{
     ...,
+    ${SEO_GROQ_PROJECTION},
     thumbnailImage{ asset->{ url } },
     BackgroundImage{ asset->{ url } },
     demoVideo{ asset->{ url } },
     gallery[]{ asset->{ url } }
   }`;
 
-  const projectQuery = groq`*[_type == "projects" && slug.current == $slug][0]{
+  const projectQuery = groq`*[_type == "projects" && !(_id in path("drafts.**")) && slug.current == $slug][0]{
     ...,
+    ${SEO_GROQ_PROJECTION},
     BackgroundImage{ asset->{ url } },
     demoVideo{ asset->{ url } }
   }`;

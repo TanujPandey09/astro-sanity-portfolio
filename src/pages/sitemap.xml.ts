@@ -23,7 +23,7 @@ export const GET: APIRoute = async () => {
 
   try {
     projects = await fetchSafe(
-      groq`*[_type == "projects" && !(_id in path("drafts.**")) && defined(slug.current) && !defined(gumroadLink) && !(slug.current in [
+      groq`*[_type == "projects" && !(_id in path("drafts.**")) && seo.noIndex != true && defined(slug.current) && !defined(gumroadLink) && !(slug.current in [
         "lumina-dental-premium-dental-website-template",
         "apex-luxury-ultra-luxury-real-estate-and-architectural-web-template"
       ])]{ slug, _updatedAt }`
@@ -33,15 +33,15 @@ export const GET: APIRoute = async () => {
   }
 
   try {
-    blogs = await fetchSafe(groq`*[_type == "blogs" && !(_id in path("drafts.**")) && defined(slug.current)]{ slug, _updatedAt }`);
+    blogs = await fetchSafe(groq`*[_type == "blogs" && !(_id in path("drafts.**")) && seo.noIndex != true && defined(slug.current)]{ slug, _updatedAt }`);
   } catch (e) {
     console.error('Sitemap fetch blogs error:', e);
   }
 
   try {
-    const newTemplates = await fetchSafe(groq`*[_type == "templates" && !(_id in path("drafts.**")) && defined(slug.current)]{ slug, _updatedAt }`);
+    const newTemplates = await fetchSafe(groq`*[_type == "templates" && !(_id in path("drafts.**")) && seo.noIndex != true && defined(slug.current)]{ slug, _updatedAt }`);
     const legacyTemplates = await fetchSafe(
-      groq`*[_type == "projects" && !(_id in path("drafts.**")) && (defined(gumroadLink) || slug.current in [
+      groq`*[_type == "projects" && !(_id in path("drafts.**")) && seo.noIndex != true && (defined(gumroadLink) || slug.current in [
         "lumina-dental-premium-dental-website-template",
         "apex-luxury-ultra-luxury-real-estate-and-architectural-web-template"
       ])]{ slug, _updatedAt }`
