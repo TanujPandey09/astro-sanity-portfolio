@@ -1,6 +1,5 @@
 ---
 import Header from "../components/Header.astro";
-import Loader from "../components/Loader.astro";
 import Footer from "../components/Footer.astro";
 import QuickContactDrawer from "../components/QuickContactDrawer.astro";
 import { ClientRouter } from 'astro:transitions';
@@ -272,10 +271,10 @@ const structuredData = {
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     
-    <!-- Google Fonts Preconnect & Stylesheet (Geist, Plus Jakarta Sans, Space Grotesk, Geist Mono, Great Vibes) -->
+    <!-- Google Fonts Preconnect & Trimmed Stylesheet (Active Families Only, display=swap) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" />
     <meta name="generator" content={Astro.generator} />
     <ClientRouter />
 
@@ -403,14 +402,6 @@ const structuredData = {
 `}
       ></script>
     )}
-    <!-- Prevent Loader flash on repeat visits / navigation -->
-    <script is:inline>
-      try {
-        if (sessionStorage.getItem('tp_intro_loaded')) {
-          document.documentElement.classList.add('preloader-done');
-        }
-      } catch (e) {}
-    </script>
   </head>
 
   <body>
@@ -430,9 +421,6 @@ const structuredData = {
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:font-bold focus:rounded-full focus:shadow-xl">
       Skip to main content
     </a>
-
-    <!-- Magnificent Lightweight Intro Loader (Home page only) -->
-    {isHome && <Loader />}
 
     <!-- Top Navigation Header -->
     {!hideDefaultHeader && <Header />}

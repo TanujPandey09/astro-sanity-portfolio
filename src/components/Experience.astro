@@ -152,15 +152,17 @@ const experienceData: ExperienceItem[] = [
     <div id="exp-dossier-stage" class="hidden lg:grid lg:grid-cols-12 gap-6 items-stretch">
       
       <!-- Left Rail (5 Cols): Interactive Company Selector Cards -->
-      <div class="lg:col-span-5 flex flex-col justify-between gap-3" role="tablist" aria-label="Work Experience Roles">
-        <div class="space-y-2.5">
+      <div class="lg:col-span-5 flex flex-col justify-between gap-3">
+        <div class="space-y-2.5" role="tablist" aria-label="Work Experience Roles" aria-orientation="vertical">
           {experienceData.map((exp, idx) => {
             const isInitial = idx === 0;
             return (
               <button
                 type="button"
+                id={`exp-tab-${exp.id}`}
                 role="tab"
                 aria-selected={isInitial ? "true" : "false"}
+                aria-controls={`exp-panel-${exp.id}`}
                 tabindex={isInitial ? "0" : "-1"}
                 data-exp-tab={exp.id}
                 data-active={isInitial ? "true" : "false"}
@@ -203,17 +205,17 @@ const experienceData: ExperienceItem[] = [
                           </span>
                         )}
                       </div>
-                      <span class="text-xs font-medium text-slate-600 block truncate mt-0.5">
+                      <span class="text-xs font-medium text-slate-700 block truncate mt-0.5">
                         {exp.role}
                       </span>
-                      <span class="text-[11px] font-mono text-slate-500 block mt-0.5">
+                      <span class="text-[11px] font-mono text-slate-600 block mt-0.5">
                         {exp.duration} · {exp.type}
                       </span>
                     </div>
                   </div>
 
                   <div class="flex flex-col items-end gap-1 shrink-0">
-                    <span class="exp-tab-num text-xs font-mono font-semibold text-slate-400">
+                    <span class="exp-tab-num text-xs font-mono font-semibold text-slate-600">
                       {exp.num}
                     </span>
                     <span class="exp-tab-arrow text-sm text-[#5E6AD2] transition-transform duration-200" aria-hidden="true">
@@ -254,7 +256,10 @@ const experienceData: ExperienceItem[] = [
           const isInitial = idx === 0;
           return (
             <article
+              id={`exp-panel-${exp.id}`}
               role="tabpanel"
+              aria-labelledby={`exp-tab-${exp.id}`}
+              tabindex={isInitial ? "0" : "-1"}
               data-exp-panel={exp.id}
               data-active={isInitial ? "true" : "false"}
               aria-hidden={isInitial ? "false" : "true"}
@@ -534,6 +539,7 @@ const experienceData: ExperienceItem[] = [
         const isMatch = panel.getAttribute("data-exp-panel") === targetId;
         panel.setAttribute("data-active", isMatch ? "true" : "false");
         panel.setAttribute("aria-hidden", isMatch ? "false" : "true");
+        panel.setAttribute("tabindex", isMatch ? "0" : "-1");
         panel.classList.toggle("flex", isMatch);
         panel.classList.toggle("hidden", !isMatch);
       });
@@ -548,21 +554,22 @@ const experienceData: ExperienceItem[] = [
 
       tab.addEventListener("click", () => activate(id));
       tab.addEventListener("keydown", (e) => {
+        let targetTab: HTMLButtonElement | undefined;
         if (e.key === "ArrowDown" || e.key === "ArrowRight") {
-          e.preventDefault();
-          const next = tabs[(index + 1) % tabs.length];
-          const nextId = next?.getAttribute("data-exp-tab");
-          if (next && nextId) {
-            activate(nextId);
-            next.focus();
-          }
+          targetTab = tabs[(index + 1) % tabs.length];
         } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+          targetTab = tabs[(index - 1 + tabs.length) % tabs.length];
+        } else if (e.key === "Home") {
+          targetTab = tabs[0];
+        } else if (e.key === "End") {
+          targetTab = tabs[tabs.length - 1];
+        }
+        if (targetTab) {
           e.preventDefault();
-          const prev = tabs[(index - 1 + tabs.length) % tabs.length];
-          const prevId = prev?.getAttribute("data-exp-tab");
-          if (prev && prevId) {
-            activate(prevId);
-            prev.focus();
+          const nextId = targetTab.getAttribute("data-exp-tab");
+          if (nextId) {
+            activate(nextId);
+            targetTab.focus();
           }
         }
       });

@@ -1,5 +1,5 @@
 ---
-import { optimizeSanityImage } from "../lib/optimizeImage";
+import { optimizeSanityImage, buildSanitySrcSet } from "../lib/optimizeImage";
 import { resolveDemoMedia } from "../lib/videoEmbed";
 import { PiArrowUpRightBold, PiPlayCircleDuotone } from "react-icons/pi";
 
@@ -41,7 +41,15 @@ const rawImageUrl =
   project?.BackgroundImage?.asset?.url ||
   project?.FeatureImage?.asset?.url ||
   "/img/custom-project.webp";
-const imageUrl = optimizeSanityImage(rawImageUrl, 2000, 100);
+const imageUrl = optimizeSanityImage(rawImageUrl, compact ? 960 : 1440, compact ? 84 : 88);
+const imageSrcSet = buildSanitySrcSet(
+  rawImageUrl,
+  compact ? [480, 720, 960] : [640, 1024, 1440, 1800],
+  compact ? 84 : 88
+);
+const imageSizes = compact
+  ? "(max-width: 1024px) 92vw, 560px"
+  : "(max-width: 768px) 92vw, (max-width: 1280px) 88vw, 1180px";
 
 const rawTags = project?.tags || project?.techStack || [];
 const tags = Array.isArray(rawTags) && rawTags.length > 0 ? rawTags : ["Full-Stack", "TypeScript", "SaaS"];
@@ -115,8 +123,10 @@ const isDarkStage = index % 2 === 1;
               {imageUrl && (
                 <img
                   src={imageUrl}
+                  srcset={imageSrcSet || undefined}
+                  sizes={imageSrcSet ? imageSizes : undefined}
                   alt={projectName}
-                  loading={index === 0 ? "eager" : "lazy"}
+                  loading="lazy"
                   decoding="async"
                   class="w-full h-auto block"
                 />

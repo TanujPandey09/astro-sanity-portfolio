@@ -1,14 +1,24 @@
-export function optimizeSanityImage(url?: string, width = 1200, quality = 80): string {
+export function optimizeSanityImage(url?: string, width = 1200, quality = 85): string {
   if (!url) return "";
   if (!url.includes("cdn.sanity.io")) return url;
-  // Guard against accidental height or invalid quality values (> 100)
-  const validQuality = typeof quality === "number" && quality >= 1 && quality <= 100 ? quality : 85;
+  // Cap quality to 90 so Sanity serves crisp AVIF/WebP via auto=format instead of uncompressed JPEGs/PNGs
+  const validQuality =
+    typeof quality === "number" && quality >= 1 && quality <= 100
+      ? Math.min(quality, 90)
+      : 85;
   const baseUrl = url.split("?")[0];
-  // For crisp UI mockups (quality === 100), avoid lossy WebP text ringing/blur
-  if (validQuality === 100) {
-    return `${baseUrl}?fit=max&w=${width}&q=100`;
-  }
-  return `${baseUrl}?fm=webp&auto=format&fit=max&w=${width}&q=${validQuality}`;
+  return `${baseUrl}?auto=format&fit=max&w=${width}&q=${validQuality}`;
+}
+
+export function buildSanitySrcSet(
+  url?: string,
+  widths: number[] = [480, 768, 1200],
+  quality = 85
+): string {
+  if (!url || !url.includes("cdn.sanity.io")) return "";
+  return widths
+    .map((w) => `${optimizeSanityImage(url, w, quality)} ${w}w`)
+    .join(", ");
 }
 
 export function optimizePortraitImage(
@@ -24,13 +34,13 @@ export function optimizePortraitImage(
 
   // Fallback crop when the default archive mountain asset is rendered
   if (target.includes("adbbc35d9515fd0de64f9ceebd01bdff0965fe38")) {
-    return `${target.split("?")[0]}?rect=720,180,1800,2250&w=900&h=1125&fm=webp&auto=format&q=90`;
+    return `${target.split("?")[0]}?rect=720,180,1800,2250&w=660&h=825&auto=format&q=85`;
   }
 
-  const width = preset === "about" ? 1000 : 900;
-  const height = preset === "about" ? 1250 : 1125;
+  const width = preset === "about" ? 800 : 660;
+  const height = preset === "about" ? 1000 : 825;
   const fpX = typeof hotspot?.x === "number" ? hotspot.x.toFixed(2) : "0.50";
   const fpY = typeof hotspot?.y === "number" ? hotspot.y.toFixed(2) : "0.28";
   const baseUrl = target.split("?")[0];
-  return `${baseUrl}?fm=webp&auto=format&fit=crop&crop=focalpoint&fp-x=${fpX}&fp-y=${fpY}&w=${width}&h=${height}&q=90`;
+  return `${baseUrl}?auto=format&fit=crop&crop=focalpoint&fp-x=${fpX}&fp-y=${fpY}&w=${width}&h=${height}&q=85`;
 }

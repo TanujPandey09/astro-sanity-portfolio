@@ -17,7 +17,7 @@ export default defineConfig({
     sanity({
       projectId: 'fqd3bez7',
       dataset: 'production',
-      useCdn: false
+      useCdn: true
     }),
     tailwind(),
     react(),

@@ -177,6 +177,7 @@ const totalServicesFormatted = String(servicesData.length).padStart(2, "0");
 
           return (
             <div
+              id={`ns-svc-tab-${service.id}`}
               data-service-item={service.id}
               data-active={isInitialActive ? "true" : "false"}
               data-service-num={service.num}
@@ -185,6 +186,7 @@ const totalServicesFormatted = String(servicesData.length).padStart(2, "0");
               data-service-title={service.title}
               role="tab"
               aria-selected={isInitialActive ? "true" : "false"}
+              aria-controls={`ns-svc-panel-${service.id}`}
               tabindex={isInitialActive ? "0" : "-1"}
               class="ns-service-tab relative overflow-hidden rounded-[16px] border cursor-pointer select-none transition-colors duration-200"
             >
@@ -303,13 +305,9 @@ const totalServicesFormatted = String(servicesData.length).padStart(2, "0");
                               <span class="px-2 py-0.5 rounded-full bg-[var(--blue-50)] text-[var(--blue-700)] text-[10px] font-mono font-medium shrink-0">
                                 {service.customMockupBadge}
                               </span>
-                              <a
-                                href="#contact"
-                                class="ns-link-arrow inline-flex items-center gap-1 text-xs font-medium text-[var(--blue-600)]"
-                              >
-                                <span>Discuss this service</span>
-                                <span class="ns-arrow" aria-hidden="true">→</span>
-                              </a>
+                              <span class="text-[11px] font-mono text-[var(--muted)]">
+                                {service.num} / {totalServicesFormatted}
+                              </span>
                             </div>
                           </div>
                         </div>
@@ -354,9 +352,11 @@ const totalServicesFormatted = String(servicesData.length).padStart(2, "0");
 
                 return (
                   <div
+                    id={`ns-svc-panel-${service.id}`}
                     data-mockup-panel={service.id}
                     data-active={isInitialActive ? "true" : "false"}
                     role="tabpanel"
+                    aria-labelledby={`ns-svc-tab-${service.id}`}
                     aria-hidden={isInitialActive ? "false" : "true"}
                     class={`ns-mockup-panel absolute inset-0 flex flex-col select-none transition-all duration-300 ease-out ${
                       isInitialActive

@@ -14,11 +14,36 @@ import TemplateCard from "./TemplateCard.astro";
 
 import { fetchAllTemplates } from "../lib/templates";
 
-const query = groq`*[_type == "projects" && !defined(gumroadLink) && !(slug.current in [
+const query = groq`*[_type == "projects" && !(_id in path("drafts.**")) && !defined(gumroadLink) && !(slug.current in [
   "lumina-dental-premium-dental-website-template",
   "apex-luxury-ultra-luxury-real-estate-and-architectural-web-template"
-])]{...,BackgroundImage{asset->{url}},demoVideo{asset->{url}}}`;
-const blogquery = groq`*[_type == "blogs"] | order(_createdAt desc) {...,FeatureImage{asset->{url}},BackgroundImage{asset->{url}}}`;
+])]{
+  _id,
+  projectName,
+  slug,
+  excerpt,
+  category,
+  role,
+  tags,
+  techStack,
+  demoLink,
+  gitHubLink,
+  gumroadLink,
+  demoVideoUrl,
+  BackgroundImage{asset->{url}},
+  FeatureImage{asset->{url}},
+  demoVideo{asset->{url}}
+}`;
+const blogquery = groq`*[_type == "blogs" && !(_id in path("drafts.**"))] | order(_createdAt desc)[0...6] {
+  _id,
+  projectName,
+  slug,
+  excerpt,
+  Category,
+  _createdAt,
+  FeatureImage{asset->{url}},
+  BackgroundImage{asset->{url}}
+}`;
 const bannerQuery = groq`*[_type == "herobanner"] | order(_updatedAt desc)[0]{_updatedAt, BackgroundImage{asset->{url}}}`;
 const aboutPortraitQuery = groq`*[_type == "about"] | order(_updatedAt desc)[0]{_updatedAt, heroImage{asset->{url}}}`;
 
@@ -258,7 +283,7 @@ const extraProjects = projectData.slice(4);
   <Contact />
 </div>
 
-<AiChatbot client:load />
+<AiChatbot client:idle />
 
 <script>
   const setupRepoExpand = () => {
