@@ -1,28 +1,40 @@
 ---
-// Shared Service-Aware & Industry-Aware Commercial Inquiry Section
-// Preselects the relevant service/context, appends UTM attribution, and fires documented GA4 events (zero PII).
+// Unified Novastaq Commercial Inquiry Section (used on /agency, /services/*, and /industries/*)
+// Preselects the relevant service/context, appends UTM attribution, and fires documented GTM/GA4 events (zero PII).
 import {
   PiEnvelopeSimpleDuotone,
   PiWhatsappLogoDuotone,
+  PiCopyDuotone,
   PiClockDuotone,
+  PiListChecksDuotone,
   PiShieldCheckDuotone,
 } from "react-icons/pi";
 
 interface Props {
+  sectionId?: string;
+  eyebrow?: string;
   contextLabel: string;
   sourceKey: string;
+  methodName?: string;
   preselectedService?: string;
   heading?: string;
   subcopy?: string;
+  showNextSteps?: boolean;
 }
 
 const {
+  sectionId = "inquiry",
+  eyebrow = "Start a Conversation · Novastaq Studio",
   contextLabel,
   sourceKey,
+  methodName,
   preselectedService = "Custom Marketing Website",
-  heading = "Request a Written Scope & Estimate",
-  subcopy = "Share your goals, timeline, and links. Founder Tanuj Pandey reviews every inquiry personally and replies within 24 hours.",
+  heading = "Get a Written Scope & Fixed Quote in 24h.",
+  subcopy = "Share your goals, timeline, and links. Founder Tanuj Pandey reviews every brief personally and replies with clear architecture notes and an estimate.",
+  showNextSteps = false,
 } = Astro.props;
+
+const analyticsMethod = methodName || sourceKey;
 
 const serviceOptions = [
   "Custom Marketing Website",
@@ -37,16 +49,16 @@ const serviceOptions = [
 const formUid = `ci-${sourceKey.replace(/[^a-z0-9]/gi, "-")}`;
 ---
 
-<section id="inquiry" class="py-16 sm:py-20 bg-[#F8FAFC] border-t border-black/[0.08] text-[#0F172A]">
+<section id={sectionId} class="py-16 sm:py-20 bg-[#F8FAFC] border-t border-black/[0.08] text-[#0F172A]">
   <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-      <!-- Left: Context & Direct Channels -->
+      <!-- Left: Context, Direct Channels & Reassurance -->
       <div class="lg:col-span-5 space-y-6">
         <div class="space-y-3">
           <div class="flex items-center gap-2.5">
             <span class="w-5 h-px bg-[#2563EB]" aria-hidden="true"></span>
             <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#2563EB] font-semibold">
-              Start a Conversation · Novastaq Studio
+              {eyebrow}
             </span>
           </div>
           <h2 class="font-grotesk font-bold text-3xl sm:text-4xl text-[#0F172A] tracking-[-0.03em] leading-[1.1]">
@@ -58,61 +70,126 @@ const formUid = `ci-${sourceKey.replace(/[^a-z0-9]/gi, "-")}`;
         </div>
 
         <div class="space-y-3">
-          <a
-            href="mailto:tanujp09@gmail.com"
-            data-track-event="email_click"
-            data-track-location={sourceKey}
-            class="flex items-center gap-3.5 p-4 rounded-2xl bg-white border border-black/[0.08] hover:border-[#2563EB] transition-colors"
-          >
-            <div class="w-10 h-10 rounded-xl bg-[#EAF1FE] text-[#2563EB] flex items-center justify-center shrink-0">
-              <PiEnvelopeSimpleDuotone className="w-5 h-5" />
+          <div class="rounded-2xl bg-white border border-black/[0.08] p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-[#EAF1FE] text-[#2563EB] flex items-center justify-center shrink-0">
+                <PiEnvelopeSimpleDuotone className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div class="min-w-0">
+                <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-600">Direct Email</span>
+                <a
+                  href="mailto:tanujp09@gmail.com"
+                  data-track-event="email_click"
+                  data-track-location={sourceKey}
+                  class="font-mono text-sm font-semibold text-[#0F172A] hover:text-[#2563EB] transition-colors truncate block"
+                >
+                  tanujp09@gmail.com
+                </a>
+              </div>
             </div>
-            <div class="min-w-0">
-              <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-500">Direct Email</span>
-              <span class="font-mono text-sm font-semibold text-[#0F172A] truncate block">tanujp09@gmail.com</span>
-            </div>
-          </a>
+            <button
+              type="button"
+              data-copy-email="tanujp09@gmail.com"
+              data-copy-location={sourceKey}
+              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F8FAFC] border border-black/[0.08] hover:border-[#2563EB] hover:text-[#2563EB] text-xs font-mono font-medium text-[#0F172A] transition-colors cursor-pointer"
+            >
+              <PiCopyDuotone className="w-3.5 h-3.5" aria-hidden="true" />
+              <span data-copy-label>Copy</span>
+            </button>
+          </div>
 
-          <a
-            href={`https://wa.me/919557321978?text=${encodeURIComponent(`Hi Tanuj, I'm interested in ${contextLabel} via Novastaq Studio.`)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-track-event="whatsapp_click"
-            data-track-location={sourceKey}
-            class="flex items-center gap-3.5 p-4 rounded-2xl bg-white border border-black/[0.08] hover:border-emerald-500 transition-colors"
-          >
-            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-              <PiWhatsappLogoDuotone className="w-5 h-5" />
+          <div class="rounded-2xl bg-white border border-black/[0.08] p-4 sm:p-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <PiWhatsappLogoDuotone className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div>
+                <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-600">Phone / WhatsApp</span>
+                <a
+                  href="tel:+919557321978"
+                  class="font-mono text-sm font-semibold text-[#0F172A] hover:text-[#2563EB] transition-colors tabular-nums"
+                >
+                  +91 9557321978
+                </a>
+              </div>
             </div>
-            <div>
-              <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-500">WhatsApp Direct</span>
-              <span class="font-mono text-sm font-semibold text-[#0F172A]">+91 9557321978 ↗</span>
-            </div>
-          </a>
+            <a
+              href={`https://wa.me/919557321978?text=${encodeURIComponent(`Hi Tanuj, I'm interested in ${contextLabel} via Novastaq Studio.`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track-event="whatsapp_click"
+              data-track-location={sourceKey}
+              class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EAF1FE] text-[#1D4ED8] hover:bg-[#2563EB] hover:text-white text-xs font-mono font-medium transition-colors"
+            >
+              <span>WhatsApp ↗</span>
+            </a>
+          </div>
         </div>
 
-        <div class="rounded-2xl bg-white border border-black/[0.08] p-5 flex items-start gap-3">
-          <PiShieldCheckDuotone className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" />
-          <p class="text-xs text-slate-600 leading-relaxed">
-            <strong class="text-[#0F172A]">Privacy &amp; Confidentiality:</strong> Your project details are reviewed only by Tanuj Pandey to prepare your scope estimate and are never shared with third parties.
-          </p>
-        </div>
+        {showNextSteps ? (
+          <div class="rounded-2xl bg-white border border-black/[0.08] p-6 space-y-3">
+            <div class="flex items-center gap-2">
+              <PiListChecksDuotone className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
+              <span class="text-xs font-mono uppercase tracking-[0.12em] text-[#2563EB] font-semibold">
+                What Happens Next
+              </span>
+            </div>
+            <ol class="space-y-2.5 text-sm leading-[1.6] text-slate-600">
+              <li>
+                <strong class="text-[#0F172A] font-semibold">1. Direct Review:</strong> Tanuj inspects your brief, Figma, or existing codebase personally.
+              </li>
+              <li>
+                <strong class="text-[#0F172A] font-semibold">2. Written Scope:</strong> Architecture plan, milestones, and estimate delivered within 24 hours.
+              </li>
+              <li>
+                <strong class="text-[#0F172A] font-semibold">3. Optional Call:</strong> A focused 15-minute alignment call if helpful—no sales pitch.
+              </li>
+            </ol>
+            <div class="pt-3 border-t border-black/[0.06]">
+              <a
+                href="https://wa.me/919557321978?text=Hi%20Tanuj%2C%20I%27d%20like%20to%20schedule%20a%20quick%2015-minute%20intro%20call%20about%20a%20project."
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track-event="book_call_click"
+                data-track-location={`${sourceKey}_next_steps`}
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#EAF1FE] text-[#1D4ED8] hover:bg-[#2563EB] hover:text-white text-xs font-mono font-medium transition-colors"
+              >
+                <PiWhatsappLogoDuotone className="w-4 h-4" aria-hidden="true" />
+                <span>Book 15-Min Call on WhatsApp ↗</span>
+              </a>
+            </div>
+          </div>
+        ) : (
+          <div class="rounded-2xl bg-white border border-black/[0.08] p-5 flex items-start gap-3">
+            <PiShieldCheckDuotone className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
+            <p class="text-xs text-slate-600 leading-relaxed">
+              <strong class="text-[#0F172A]">Privacy &amp; Confidentiality:</strong> Your project details are reviewed only by Tanuj Pandey to prepare your scope estimate and are never shared with third parties.
+            </p>
+          </div>
+        )}
       </div>
 
-      <!-- Right: Simplified High-Conversion Proposal Form -->
+      <!-- Right: Single Unified Commercial Proposal Form -->
       <div class="lg:col-span-7 rounded-2xl bg-white border border-black/[0.08] p-6 sm:p-8 shadow-xs">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-black/[0.08]">
           <div>
-            <h3 class="font-grotesk text-xl font-bold text-[#0F172A]">Get a Project Proposal</h3>
-            <p class="text-xs font-mono text-slate-500 mt-0.5">Context: {contextLabel}</p>
+            <h3 class="font-grotesk text-xl sm:text-2xl font-bold text-[#0F172A]">Project Inquiry</h3>
+            <p class="text-xs font-mono text-slate-600 mt-0.5">Context: {contextLabel}</p>
           </div>
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAF1FE] text-[#1D4ED8] text-xs font-mono font-medium">
-            <PiClockDuotone className="w-3.5 h-3.5" />
+            <PiClockDuotone className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Reply &lt; 24h</span>
           </span>
         </div>
 
-        <form id={formUid} data-commercial-inquiry-form data-source-key={sourceKey} class="space-y-4" novalidate>
+        <form
+          id={formUid}
+          data-commercial-inquiry-form
+          data-source-key={sourceKey}
+          data-analytics-method={analyticsMethod}
+          class="space-y-4"
+          novalidate
+        >
           <input type="hidden" name="source" value={sourceKey} />
           <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
             <label for={`${formUid}-hp`}>Website</label>
@@ -130,7 +207,7 @@ const formUid = `ci-${sourceKey.replace(/[^a-z0-9]/gi, "-")}`;
                 type="text"
                 required
                 placeholder="Rohan Mehta"
-                class="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
+                class="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-500 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
               />
             </div>
 
@@ -144,7 +221,7 @@ const formUid = `ci-${sourceKey.replace(/[^a-z0-9]/gi, "-")}`;
                 type="email"
                 required
                 placeholder="rohan@kestrelhq.com"
-                class="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
+                class="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-500 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
               />
             </div>
           </div>
@@ -152,14 +229,14 @@ const formUid = `ci-${sourceKey.replace(/[^a-z0-9]/gi, "-")}`;
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="space-y-1.5">
               <label for={`${formUid}-company`} class="block text-sm font-medium text-[#0F172A]">
-                Company / Website <span class="text-slate-400 font-normal">(Optional)</span>
+                Company / Website <span class="text-slate-600 font-normal">(Optional)</span>
               </label>
               <input
                 id={`${formUid}-company`}
                 name="company_name"
                 type="text"
                 placeholder="Kestrel Labs"
-                class="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
+                class="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-500 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
               />
             </div>
 
@@ -179,22 +256,41 @@ const formUid = `ci-${sourceKey.replace(/[^a-z0-9]/gi, "-")}`;
             </div>
           </div>
 
-          <div class="space-y-1.5">
-            <label for={`${formUid}-budget`} class="block text-sm font-medium text-[#0F172A]">
-              Estimated Budget <span class="text-slate-400 font-normal">(Optional)</span>
-            </label>
-            <select
-              id={`${formUid}-budget`}
-              name="budget"
-              class="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
-            >
-              <option value="">Select estimated budget...</option>
-              <option value="$500 – $1,500 USD">$500 – $1,500 USD</option>
-              <option value="$1,500 – $3,500 USD">$1,500 – $3,500 USD</option>
-              <option value="$3,500 – $6,000 USD">$3,500 – $6,000 USD</option>
-              <option value="$6,000 – $15,000+ USD">$6,000 – $15,000+ USD</option>
-              <option value="Monthly Retainer / Sprint">Monthly Retainer / Weekly Sprint</option>
-            </select>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for={`${formUid}-budget`} class="block text-sm font-medium text-[#0F172A]">
+                Estimated Budget <span class="text-slate-600 font-normal">(Optional)</span>
+              </label>
+              <select
+                id={`${formUid}-budget`}
+                name="budget"
+                class="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
+              >
+                <option value="">Select estimated budget...</option>
+                <option value="$500 – $1,500 USD">$500 – $1,500 USD</option>
+                <option value="$1,500 – $3,500 USD">$1,500 – $3,500 USD</option>
+                <option value="$3,500 – $6,000 USD">$3,500 – $6,000 USD</option>
+                <option value="$6,000 – $15,000+ USD">$6,000 – $15,000+ USD</option>
+                <option value="Monthly Retainer / Sprint">Monthly Retainer / Weekly Sprint</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for={`${formUid}-timeline`} class="block text-sm font-medium text-[#0F172A]">
+                Target Timeline <span class="text-slate-600 font-normal">(Optional)</span>
+              </label>
+              <select
+                id={`${formUid}-timeline`}
+                name="timeline"
+                class="w-full min-h-[46px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none"
+              >
+                <option value="">Select target timeline...</option>
+                <option value="Immediate (This Week)">Immediate (This Week)</option>
+                <option value="2–4 Weeks">2–4 Weeks</option>
+                <option value="1–2 Months">1–2 Months</option>
+                <option value="Flexible / Exploring">Flexible / Exploring</option>
+              </select>
+            </div>
           </div>
 
           <div class="space-y-1.5">
@@ -207,7 +303,7 @@ const formUid = `ci-${sourceKey.replace(/[^a-z0-9]/gi, "-")}`;
               rows="4"
               required
               placeholder="Share your goals, key features, reference links, and target launch window..."
-              class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none resize-y"
+              class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-500 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 focus:outline-none resize-y"
             ></textarea>
           </div>
 
@@ -231,11 +327,35 @@ const formUid = `ci-${sourceKey.replace(/[^a-z0-9]/gi, "-")}`;
 
   const bindCommercialForms = () => {
     captureAttribution();
+
+    // Copy email buttons
+    document.querySelectorAll<HTMLButtonElement>("[data-copy-email]").forEach((btn) => {
+      if (btn.dataset.bound === "true") return;
+      btn.dataset.bound = "true";
+      btn.addEventListener("click", async () => {
+        const email = btn.getAttribute("data-copy-email") || "tanujp09@gmail.com";
+        const loc = btn.getAttribute("data-copy-location") || "commercial_copy_button";
+        const lbl = btn.querySelector("[data-copy-label]");
+        trackEvent("email_click", { location: `${loc}_copy` });
+        try {
+          await navigator.clipboard.writeText(email);
+          if (lbl) {
+            lbl.textContent = "Copied ✓";
+            setTimeout(() => { lbl.textContent = "Copy"; }, 2000);
+          }
+        } catch {
+          window.location.href = `mailto:${email}`;
+        }
+      });
+    });
+
+    // Unified proposal inquiry forms
     document.querySelectorAll<HTMLFormElement>("[data-commercial-inquiry-form]").forEach((form) => {
       if (form.dataset.bound === "true") return;
       form.dataset.bound = "true";
 
       const sourceKey = form.dataset.sourceKey || "commercial";
+      const method = form.dataset.analyticsMethod || sourceKey;
       const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
       const submitLabel = form.querySelector<HTMLElement>("[data-submit-label]");
       const statusBox = form.querySelector<HTMLElement>("[data-form-status]");
@@ -245,7 +365,7 @@ const formUid = `ci-${sourceKey.replace(/[^a-z0-9]/gi, "-")}`;
       form.addEventListener("input", () => {
         if (started) return;
         started = true;
-        trackEvent("contact_form_start", { form_id: sourceKey });
+        trackEvent("contact_form_start", { form_id: method });
       });
 
       form.addEventListener("submit", async (e) => {
@@ -257,7 +377,7 @@ const formUid = `ci-${sourceKey.replace(/[^a-z0-9]/gi, "-")}`;
         const message = (form.elements.namedItem("message") as HTMLTextAreaElement)?.value.trim() || "";
 
         if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || message.length < 8) {
-          trackEvent("contact_form_error", { form_id: sourceKey, error_type: "validation" });
+          trackEvent("contact_form_error", { form_id: method, error_type: "validation" });
           if (statusBox) {
             statusBox.className = "p-3.5 rounded-xl text-xs font-mono font-medium bg-red-50 text-red-700 border border-red-200";
             statusBox.textContent = "Please enter your name, a valid email address, and a brief project description.";
@@ -275,13 +395,18 @@ const formUid = `ci-${sourceKey.replace(/[^a-z0-9]/gi, "-")}`;
           const formData = new FormData(form);
           appendAttributionToFormData(formData);
           const selectedService = String(formData.get("service") || "unspecified");
+          const selectedBudget = String(formData.get("budget") || "unspecified");
 
           const res = await fetch("/api/contact", { method: "POST", body: formData });
           const data = await res.json().catch(() => ({}));
 
           if (res.ok) {
             if (!data.duplicate) {
-              trackEvent("generate_lead", { method: sourceKey, service: selectedService });
+              trackEvent("generate_lead", {
+                method,
+                service: selectedService,
+                budget_tier: selectedBudget,
+              });
             }
             form.reset();
             started = false;
@@ -295,7 +420,7 @@ const formUid = `ci-${sourceKey.replace(/[^a-z0-9]/gi, "-")}`;
             throw new Error(data.message || "Failed to submit inquiry.");
           }
         } catch (err: any) {
-          trackEvent("contact_form_error", { form_id: sourceKey, error_type: "server" });
+          trackEvent("contact_form_error", { form_id: method, error_type: "server" });
           if (statusBox) {
             statusBox.className = "p-3.5 rounded-xl text-xs font-mono font-medium bg-red-50 text-red-700 border border-red-200";
             statusBox.textContent = err?.message || "Could not submit right now. Please email tanujp09@gmail.com directly.";
