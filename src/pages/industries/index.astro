@@ -3,7 +3,7 @@ export const prerender = false;
 
 import Layout from "../../layouts/Layout.astro";
 import { INDUSTRY_SOLUTIONS } from "../../data/industries";
-import CommercialInquirySection from "../../components/Commercial/CommercialInquirySection.astro";
+import ContactCTA from "../../components/Contact/ContactCTA.astro";
 import { PiArrowUpRightBold, PiCheckCircleDuotone } from "react-icons/pi";
 
 const breadcrumbs = [
@@ -85,10 +85,15 @@ const breadcrumbs = [
       </div>
     </section>
 
-    <CommercialInquirySection
-      contextLabel="Industry Solutions Inquiry"
-      sourceKey="industry:overview"
-      preselectedService="Custom Marketing Website"
+    <ContactCTA
+      eyebrow="Industry Solutions"
+      heading="Building for a specialized market?"
+      description="Tell us about your industry workflow and customer journey to plan a fast, conversion-ready web or SaaS build."
+      primaryLabel="Discuss Your Project"
+      secondaryType="whatsapp"
+      intent="project"
+      source="industries"
+      trackLocation="industries_index_cta"
     />
   </div>
 </Layout>

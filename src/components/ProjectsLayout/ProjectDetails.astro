@@ -220,14 +220,15 @@ const demoMedia = resolveDemoMedia(detailsData?.demoVideo?.asset?.url, detailsDa
                </div>
 
                <div class="pt-4 border-t border-black/[0.08] space-y-2.5">
-                 <button
-                   type="button"
-                   data-open-contact
-                   data-contact-subject={`Similar Build Inquiry: ${detailsData?.projectName || "Case Study"}`}
-                   class="w-full py-3 px-4 rounded-xl bg-[#0F172A] hover:bg-[#5E6AD2] text-white font-grotesk font-semibold text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                 <a
+                   href={`/contact?intent=project&project=${encodeURIComponent(detailsData?.slug?.current || "")}&source=project`}
+                   data-track-event="project_cta_click"
+                   data-track-location="project_detail_sidebar"
+                   data-track-label={detailsData?.projectName || "Case Study"}
+                   class="w-full py-3 px-4 rounded-xl bg-[#5E6AD2] hover:bg-[#4854B8] text-white font-grotesk font-semibold text-xs uppercase tracking-wider text-center block transition-colors"
                  >
                    Build Something Similar ↗
-                 </button>
+                 </a>
                  <a
                    href="https://wa.me/919557321978"
                    target="_blank"
@@ -270,16 +271,17 @@ const demoMedia = resolveDemoMedia(detailsData?.demoVideo?.asset?.url, detailsDa
                    <span class="text-[11px] font-mono uppercase tracking-[0.16em] text-[#828FFF] font-medium">Next Step</span>
                  </div>
                  <h3 class="font-grotesk font-bold text-xl sm:text-2xl text-white tracking-tight">Want a system like {detailsData?.projectName}?</h3>
-                 <p class="text-xs sm:text-sm text-slate-400 mt-1">Direct engineering delivery &amp; reply within 2 hours.</p>
+                 <p class="text-xs sm:text-sm text-slate-300 mt-1">Direct founder-led engineering &mdash; typically replies within 1 business day.</p>
                </div>
-               <button
-                 type="button"
-                 data-open-contact
-                 data-contact-subject={`Project Inquiry: ${detailsData?.projectName || "Custom Build"}`}
-                 class="shrink-0 px-6 py-3 rounded-full bg-white text-[#0F172A] hover:bg-[#5E6AD2] hover:text-white font-grotesk font-semibold text-xs uppercase tracking-wider transition-colors cursor-pointer"
+               <a
+                 href={`/contact?intent=project&project=${encodeURIComponent(detailsData?.slug?.current || "")}&source=project`}
+                 data-track-event="project_cta_click"
+                 data-track-location="project_detail_banner"
+                 data-track-label={detailsData?.projectName || "Case Study"}
+                 class="shrink-0 px-6 py-3 rounded-lg bg-[#5E6AD2] hover:bg-[#4854B8] text-white font-grotesk font-semibold text-xs uppercase tracking-wider transition-colors text-center"
                >
-                 Contact Now ↗
-               </button>
+                 Build Something Similar &rarr;
+               </a>
              </div>
           </div>
        </div>

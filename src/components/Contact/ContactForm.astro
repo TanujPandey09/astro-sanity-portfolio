@@ -1,0 +1,619 @@
+---
+import {
+  BUDGET_OPTIONS,
+  CONSULTATION_AREAS,
+  CONTACT_INFO,
+  INQUIRY_TYPES,
+  SERVICE_OPTIONS,
+  TIMELINE_OPTIONS,
+} from "../../lib/contact/config";
+---
+
+<div class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+  <!-- Context Banner (populated safely via textContent on client when validated URL params are present) -->
+  <div
+    id="contact-context-banner"
+    class="hidden mb-6 rounded-xl border border-[#5E6AD2]/25 bg-[#5E6AD2]/[0.05] px-4 py-3 text-sm text-[#0F172A]"
+    role="status"
+    aria-live="polite"
+  >
+    <span class="font-medium text-[#5E6AD2]">Context preselected: </span>
+    <span id="contact-context-text"></span>
+  </div>
+
+  <!-- Success State (shown only after backend 200 confirmation) -->
+  <div
+    id="contact-success-panel"
+    class="hidden space-y-5 py-6"
+    role="status"
+    aria-live="polite"
+    tabindex="-1"
+  >
+    <div class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+    </div>
+    <div class="space-y-2">
+      <h2 class="font-grotesk font-bold text-2xl text-[#0F172A]">
+        Message received
+      </h2>
+      <p id="contact-success-message" class="text-sm sm:text-base text-slate-600 leading-relaxed"></p>
+      <p id="contact-success-ref" class="text-xs font-mono text-slate-500 hidden"></p>
+    </div>
+    <div class="pt-2 flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        id="contact-send-another"
+        class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg border border-slate-300 bg-white hover:border-[#5E6AD2] hover:text-[#5E6AD2] text-sm font-medium text-[#0F172A] transition-colors cursor-pointer"
+      >
+        Send another message
+      </button>
+      <a
+        href="/"
+        class="inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-[#0F172A] transition-colors"
+      >
+        Return to homepage &rarr;
+      </a>
+    </div>
+  </div>
+
+  <!-- Unified Contact Form -->
+  <form
+    id="unified-contact-form"
+    novalidate
+    class="space-y-6"
+    data-clarity-mask="true"
+  >
+    <!-- Honeypot (never visible to real users) -->
+    <div class="hidden" aria-hidden="true">
+      <label for="contact-company-website">Website</label>
+      <input
+        id="contact-company-website"
+        name="company_website"
+        type="text"
+        tabindex="-1"
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- Hidden attribution & context inputs -->
+    <input type="hidden" id="contact-source" name="source" value="direct" />
+    <input type="hidden" id="contact-industry" name="industry" value="" />
+    <input type="hidden" id="contact-project-ref" name="project_ref" value="" />
+
+    <!-- Inquiry Type Selector -->
+    <fieldset class="space-y-2.5">
+      <legend class="block text-sm font-medium text-[#0F172A]">
+        What can I help you with? <span class="text-[#5E6AD2]" aria-hidden="true">*</span>
+      </legend>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        {INQUIRY_TYPES.map((type, idx) => (
+          <label
+            class="contact-intent-option relative flex items-start gap-3 rounded-xl border border-slate-200 bg-[#FAFAFB] px-3.5 py-3 cursor-pointer transition-colors hover:border-slate-300 has-[:checked]:border-[#5E6AD2] has-[:checked]:bg-[#5E6AD2]/[0.05]"
+          >
+            <input
+              type="radio"
+              name="intent"
+              value={type.value}
+              checked={idx === 0}
+              class="mt-0.5 h-4 w-4 accent-[#5E6AD2] shrink-0"
+            />
+            <span class="min-w-0">
+              <span class="block text-sm font-medium text-[#0F172A]">{type.label}</span>
+              <span class="block text-xs text-slate-600 mt-0.5 leading-snug">{type.description}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <!-- Common Required Fields: Name & Email -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="space-y-1.5">
+        <label for="contact-name" class="block text-sm font-medium text-[#0F172A]">
+          Full name <span class="text-[#5E6AD2]" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="contact-name"
+          name="from_name"
+          type="text"
+          required
+          autocomplete="name"
+          maxlength="120"
+          placeholder="Your full name"
+          aria-describedby="contact-name-error"
+          class="w-full h-11 rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/20 transition-colors"
+        />
+        <p id="contact-name-error" class="hidden text-xs text-red-600" role="alert"></p>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="contact-email" class="block text-sm font-medium text-[#0F172A]">
+          Email address <span class="text-[#5E6AD2]" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="contact-email"
+          name="from_email"
+          type="email"
+          required
+          autocomplete="email"
+          maxlength="200"
+          placeholder="you@company.com"
+          aria-describedby="contact-email-error"
+          class="w-full h-11 rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/20 transition-colors"
+        />
+        <p id="contact-email-error" class="hidden text-xs text-red-600" role="alert"></p>
+      </div>
+    </div>
+
+    <!-- Conditional Group: Company Name (shown for Project [optional] and Employment [required]) -->
+    <div id="group-company" class="space-y-1.5">
+      <label for="contact-company" class="block text-sm font-medium text-[#0F172A]">
+        <span id="contact-company-label">Company name</span>
+        <span id="contact-company-optional" class="text-xs font-normal text-slate-500"> (optional)</span>
+        <span id="contact-company-required" class="hidden text-[#5E6AD2]" aria-hidden="true"> *</span>
+      </label>
+      <input
+        id="contact-company"
+        name="company_name"
+        type="text"
+        autocomplete="organization"
+        maxlength="140"
+        placeholder="Your company or organization"
+        aria-describedby="contact-company-error"
+        class="w-full h-11 rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/20 transition-colors"
+      />
+      <p id="contact-company-error" class="hidden text-xs text-red-600" role="alert"></p>
+    </div>
+
+    <!-- Conditional Group: Project Fields -->
+    <div id="group-project" class="space-y-4">
+      <div class="space-y-1.5">
+        <label for="contact-service" class="block text-sm font-medium text-[#0F172A]">
+          Service required
+        </label>
+        <select
+          id="contact-service"
+          name="service"
+          class="w-full h-11 rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-[#0F172A] focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/20 transition-colors"
+        >
+          <option value="">Select a service (optional)</option>
+          {SERVICE_OPTIONS.map((svc) => (
+            <option value={svc.slug}>{svc.label}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-1.5">
+          <label for="contact-budget" class="block text-sm font-medium text-[#0F172A]">
+            Estimated budget <span class="text-xs font-normal text-slate-500">(optional)</span>
+          </label>
+          <select
+            id="contact-budget"
+            name="budget"
+            class="w-full h-11 rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-[#0F172A] focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/20 transition-colors"
+          >
+            <option value="">Select a range</option>
+            {BUDGET_OPTIONS.map((b) => (
+              <option value={b.value}>{b.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="contact-timeline" class="block text-sm font-medium text-[#0F172A]">
+            Project timeline <span class="text-xs font-normal text-slate-500">(optional)</span>
+          </label>
+          <select
+            id="contact-timeline"
+            name="timeline"
+            class="w-full h-11 rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-[#0F172A] focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/20 transition-colors"
+          >
+            <option value="">Select a timeline</option>
+            {TIMELINE_OPTIONS.map((t) => (
+              <option value={t.value}>{t.label}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Conditional Group: Employment Fields -->
+    <div id="group-employment" class="hidden space-y-1.5">
+      <label for="contact-role-title" class="block text-sm font-medium text-[#0F172A]">
+        Role or opportunity <span class="text-[#5E6AD2]" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="contact-role-title"
+        name="role_title"
+        type="text"
+        maxlength="140"
+        placeholder="e.g., Senior Full-Stack Engineer, Frontend Lead"
+        aria-describedby="contact-role-title-error"
+        class="w-full h-11 rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/20 transition-colors"
+      />
+      <p id="contact-role-title-error" class="hidden text-xs text-red-600" role="alert"></p>
+    </div>
+
+    <!-- Conditional Group: Consultation Fields -->
+    <div id="group-consultation" class="hidden space-y-1.5">
+      <label for="contact-consultation-area" class="block text-sm font-medium text-[#0F172A]">
+        Area of consultation
+      </label>
+      <select
+        id="contact-consultation-area"
+        name="consultation_area"
+        class="w-full h-11 rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-[#0F172A] focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/20 transition-colors"
+      >
+        <option value="">Select a topic (optional)</option>
+        {CONSULTATION_AREAS.map((area) => (
+          <option value={area.value}>{area.label}</option>
+        ))}
+      </select>
+    </div>
+
+    <!-- Common Required Message Field (label & placeholder adapt to intent — zero duplication) -->
+    <div class="space-y-1.5">
+      <label for="contact-message" class="block text-sm font-medium text-[#0F172A]">
+        <span id="contact-message-label">Project details or requirements</span>
+        <span class="text-[#5E6AD2]" aria-hidden="true"> *</span>
+      </label>
+      <textarea
+        id="contact-message"
+        name="message"
+        rows="5"
+        required
+        maxlength="6000"
+        placeholder="Share your goals, key features, or any links (existing site, Figma, doc). Even a rough idea is completely fine."
+        aria-describedby="contact-message-error"
+        class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/20 transition-colors resize-y min-h-[120px]"
+      ></textarea>
+      <p id="contact-message-error" class="hidden text-xs text-red-600" role="alert"></p>
+    </div>
+
+    <!-- Form-Level Error Alert -->
+    <div
+      id="contact-form-alert"
+      class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+      role="alert"
+      aria-live="assertive"
+    ></div>
+
+    <!-- Submit Button & Privacy Note -->
+    <div class="space-y-3 pt-1">
+      <button
+        type="submit"
+        id="contact-submit-btn"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[46px] px-7 py-3 rounded-lg bg-[#5E6AD2] hover:bg-[#4854B8] disabled:opacity-60 disabled:cursor-not-allowed text-white font-grotesk font-semibold text-sm transition-colors cursor-pointer"
+      >
+        <span id="contact-submit-label">Send Message</span>
+        <span id="contact-submit-spinner" class="hidden h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden="true"></span>
+      </button>
+      <p class="text-xs text-slate-500 leading-relaxed">
+        Your details are used solely to respond to your inquiry and are never shared with third parties. Prefer email? Write directly to{" "}
+        <a href={`mailto:${CONTACT_INFO.email}`} class="text-[#0F172A] underline underline-offset-2 hover:text-[#5E6AD2]">
+          {CONTACT_INFO.email}
+        </a>.
+      </p>
+    </div>
+  </form>
+</div>
+
+<script>
+  import { trackEvent } from "../../lib/analytics";
+  import {
+    getIndustryLabel,
+    getServiceLabel,
+    type InquiryIntent,
+  } from "../../lib/contact/config";
+  import { submitContactForm } from "../../lib/contact/submission";
+  import {
+    parseContactQueryParams,
+    validateContactPayload,
+  } from "../../lib/contact/validation";
+
+  const INTENT_MESSAGE_COPY: Record<
+    InquiryIntent,
+    { label: string; placeholder: string }
+  > = {
+    project: {
+      label: "Project details or requirements",
+      placeholder:
+        "Share your goals, key features, or any links (existing site, Figma, doc). Even a rough idea is completely fine.",
+    },
+    employment: {
+      label: "Opportunity details",
+      placeholder:
+        "Share the role summary, team context, location/remote setup, or a link to the job description.",
+    },
+    consultation: {
+      label: "Technical requirements",
+      placeholder:
+        "Describe the architecture challenge, performance bottleneck, or technical question you want to review.",
+    },
+    general: {
+      label: "Message",
+      placeholder: "How can I help? Share as much context as you'd like.",
+    },
+  };
+
+  function initUnifiedContactForm() {
+    const form = document.getElementById("unified-contact-form") as HTMLFormElement | null;
+    if (!form || form.dataset.bound === "true") return;
+    form.dataset.bound = "true";
+
+    const successPanel = document.getElementById("contact-success-panel") as HTMLElement | null;
+    const successMsg = document.getElementById("contact-success-message") as HTMLElement | null;
+    const successRef = document.getElementById("contact-success-ref") as HTMLElement | null;
+    const sendAnotherBtn = document.getElementById("contact-send-another") as HTMLButtonElement | null;
+    const alertBox = document.getElementById("contact-form-alert") as HTMLElement | null;
+
+    const contextBanner = document.getElementById("contact-context-banner") as HTMLElement | null;
+    const contextText = document.getElementById("contact-context-text") as HTMLElement | null;
+
+    const sourceInput = document.getElementById("contact-source") as HTMLInputElement | null;
+    const industryInput = document.getElementById("contact-industry") as HTMLInputElement | null;
+    const projectRefInput = document.getElementById("contact-project-ref") as HTMLInputElement | null;
+
+    const companyGroup = document.getElementById("group-company") as HTMLElement | null;
+    const companyInput = document.getElementById("contact-company") as HTMLInputElement | null;
+    const companyOptional = document.getElementById("contact-company-optional") as HTMLElement | null;
+    const companyRequired = document.getElementById("contact-company-required") as HTMLElement | null;
+
+    const projectGroup = document.getElementById("group-project") as HTMLElement | null;
+    const serviceSelect = document.getElementById("contact-service") as HTMLSelectElement | null;
+
+    const employmentGroup = document.getElementById("group-employment") as HTMLElement | null;
+    const roleTitleInput = document.getElementById("contact-role-title") as HTMLInputElement | null;
+
+    const consultationGroup = document.getElementById("group-consultation") as HTMLElement | null;
+
+    const messageLabel = document.getElementById("contact-message-label") as HTMLElement | null;
+    const messageInput = document.getElementById("contact-message") as HTMLTextAreaElement | null;
+
+    const submitBtn = document.getElementById("contact-submit-btn") as HTMLButtonElement | null;
+    const submitLabel = document.getElementById("contact-submit-label") as HTMLElement | null;
+    const submitSpinner = document.getElementById("contact-submit-spinner") as HTMLElement | null;
+
+    const intentRadios = Array.from(
+      form.querySelectorAll<HTMLInputElement>('input[name="intent"]')
+    );
+
+    const dirtyFields = new Set<string>();
+    let formStartTracked = false;
+    let isSubmitting = false;
+
+    const getSelectedIntent = (): InquiryIntent => {
+      const checked = intentRadios.find((r) => r.checked);
+      return (checked?.value as InquiryIntent) || "project";
+    };
+
+    const setFieldError = (fieldName: string, message: string) => {
+      const idMap: Record<string, { input: string; err: string }> = {
+        from_name: { input: "contact-name", err: "contact-name-error" },
+        from_email: { input: "contact-email", err: "contact-email-error" },
+        company_name: { input: "contact-company", err: "contact-company-error" },
+        role_title: { input: "contact-role-title", err: "contact-role-title-error" },
+        message: { input: "contact-message", err: "contact-message-error" },
+      };
+      const entry = idMap[fieldName];
+      if (!entry) return;
+      const inputEl = document.getElementById(entry.input);
+      const errEl = document.getElementById(entry.err);
+      if (inputEl) {
+        if (message) {
+          inputEl.setAttribute("aria-invalid", "true");
+          inputEl.classList.add("border-red-500");
+        } else {
+          inputEl.removeAttribute("aria-invalid");
+          inputEl.classList.remove("border-red-500");
+        }
+      }
+      if (errEl) {
+        errEl.textContent = message;
+        errEl.classList.toggle("hidden", !message);
+      }
+    };
+
+    const clearAllErrors = () => {
+      ["from_name", "from_email", "company_name", "role_title", "message"].forEach((k) =>
+        setFieldError(k, "")
+      );
+      if (alertBox) {
+        alertBox.textContent = "";
+        alertBox.classList.add("hidden");
+      }
+    };
+
+    const syncConditionalGroups = (intent: InquiryIntent) => {
+      const showCompany = intent === "project" || intent === "employment";
+      const requireCompany = intent === "employment";
+
+      companyGroup?.classList.toggle("hidden", !showCompany);
+      companyOptional?.classList.toggle("hidden", requireCompany);
+      companyRequired?.classList.toggle("hidden", !requireCompany);
+      if (companyInput) companyInput.required = requireCompany;
+
+      projectGroup?.classList.toggle("hidden", intent !== "project");
+      employmentGroup?.classList.toggle("hidden", intent !== "employment");
+      if (roleTitleInput) roleTitleInput.required = intent === "employment";
+      consultationGroup?.classList.toggle("hidden", intent !== "consultation");
+
+      const copy = INTENT_MESSAGE_COPY[intent] || INTENT_MESSAGE_COPY.general;
+      if (messageLabel) messageLabel.textContent = copy.label;
+      if (messageInput) messageInput.placeholder = copy.placeholder;
+
+      // Clear errors on hidden fields
+      if (intent !== "employment") {
+        setFieldError("company_name", "");
+        setFieldError("role_title", "");
+      }
+    };
+
+    const applyQueryContext = () => {
+      const ctx = parseContactQueryParams(window.location.search);
+
+      if (sourceInput && ctx.source) {
+        sourceInput.value = ctx.source;
+      }
+      if (industryInput) {
+        industryInput.value = ctx.industry || "";
+      }
+      if (projectRefInput) {
+        projectRefInput.value = ctx.project || "";
+      }
+
+      if (ctx.intent && !dirtyFields.has("intent")) {
+        const radio = intentRadios.find((r) => r.value === ctx.intent);
+        if (radio) radio.checked = true;
+      }
+
+      if (ctx.service && serviceSelect && !dirtyFields.has("service")) {
+        serviceSelect.value = ctx.service;
+      }
+
+      syncConditionalGroups(getSelectedIntent());
+
+      // Safely display context banner using textContent only (zero HTML injection risk)
+      if (contextBanner && contextText) {
+        const parts: string[] = [];
+        if (ctx.service) parts.push(getServiceLabel(ctx.service));
+        if (ctx.industry) parts.push(`${getIndustryLabel(ctx.industry)} industry`);
+        if (ctx.project) parts.push(`Similar to ${ctx.project.replace(/-/g, " ")}`);
+
+        if (parts.length > 0) {
+          contextText.textContent = parts.join(" · ");
+          contextBanner.classList.remove("hidden");
+        } else {
+          contextBanner.classList.add("hidden");
+        }
+      }
+    };
+
+    // Track first meaningful form interaction once
+    const trackFormStartOnce = () => {
+      if (formStartTracked) return;
+      formStartTracked = true;
+      trackEvent("contact_form_start", {
+        form_id: "unified_contact",
+        method: "unified_contact_form",
+        inquiry_intent: getSelectedIntent(),
+        source: sourceInput?.value || "direct",
+      });
+    };
+
+    form.addEventListener("focusin", trackFormStartOnce, { once: true });
+
+    intentRadios.forEach((radio) => {
+      radio.addEventListener("change", () => {
+        dirtyFields.add("intent");
+        syncConditionalGroups(getSelectedIntent());
+      });
+    });
+
+    form.addEventListener("input", (e) => {
+      const target = e.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+      if (target?.name) {
+        dirtyFields.add(target.name);
+        setFieldError(target.name, "");
+      }
+    });
+
+    const onPopState = () => {
+      if (window.location.pathname.replace(/\/+$/, "") === "/contact") {
+        applyQueryContext();
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+
+    applyQueryContext();
+
+    const setSubmittingState = (loading: boolean) => {
+      isSubmitting = loading;
+      if (submitBtn) {
+        submitBtn.disabled = loading;
+        submitBtn.setAttribute("aria-busy", String(loading));
+      }
+      if (submitLabel) {
+        submitLabel.textContent = loading ? "Sending..." : "Send Message";
+      }
+      submitSpinner?.classList.toggle("hidden", !loading);
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isSubmitting) return;
+
+      clearAllErrors();
+
+      const formData = new FormData(form);
+      const { valid, errors } = validateContactPayload((k) => String(formData.get(k) ?? ""));
+
+      if (!valid) {
+        let firstInvalidEl: HTMLElement | null = null;
+        for (const [field, msg] of Object.entries(errors)) {
+          setFieldError(field, msg);
+          if (!firstInvalidEl) {
+            firstInvalidEl = form.querySelector(`[name="${field}"]`);
+          }
+        }
+        trackEvent("contact_form_error", {
+          form_id: "unified_contact",
+          method: "unified_contact_form",
+          inquiry_intent: getSelectedIntent(),
+          source: sourceInput?.value || "direct",
+          error_type: "client_validation",
+        });
+        firstInvalidEl?.focus();
+        return;
+      }
+
+      setSubmittingState(true);
+      const result = await submitContactForm(form);
+      setSubmittingState(false);
+
+      if (!result.ok) {
+        if (result.fieldErrors) {
+          for (const [field, msg] of Object.entries(result.fieldErrors)) {
+            setFieldError(field, msg);
+          }
+        }
+        if (alertBox) {
+          alertBox.textContent = result.message;
+          alertBox.classList.remove("hidden");
+        }
+        return;
+      }
+
+      // Show confirmation only after backend confirmed 200 OK
+      form.classList.add("hidden");
+      contextBanner?.classList.add("hidden");
+      if (successMsg) successMsg.textContent = result.message;
+      if (successRef) {
+        if (result.referenceId && result.referenceId !== "OK") {
+          successRef.textContent = `Reference ID: ${result.referenceId}`;
+          successRef.classList.remove("hidden");
+        } else {
+          successRef.classList.add("hidden");
+        }
+      }
+      successPanel?.classList.remove("hidden");
+      successPanel?.focus();
+    });
+
+    sendAnotherBtn?.addEventListener("click", () => {
+      form.reset();
+      dirtyFields.clear();
+      clearAllErrors();
+      successPanel?.classList.add("hidden");
+      form.classList.remove("hidden");
+      applyQueryContext();
+      document.getElementById("contact-name")?.focus();
+    });
+  }
+
+  initUnifiedContactForm();
+  document.addEventListener("astro:page-load", initUnifiedContactForm);
+</script>

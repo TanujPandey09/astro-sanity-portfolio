@@ -2,7 +2,8 @@ import { defineMiddleware } from "astro:middleware";
 
 /**
  * Explicitly allowlisted public HTML route prefixes eligible for conservative Netlify Edge caching.
- * Excludes /api/*, /404, redirects (3xx), errors (4xx/5xx), and non-HTML responses.
+ * Excludes /api/*, /contact (query-contextual inquiry destination), /404, redirects (3xx),
+ * errors (4xx/5xx), and non-HTML responses.
  */
 const CACHEABLE_EXACT_ROUTES = new Set([
   "/",
@@ -25,7 +26,9 @@ const CACHEABLE_PREFIXES = [
 
 const isPublicCacheablePath = (pathname: string): boolean => {
   const normalized = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
-  if (normalized.startsWith("/api/") || normalized === "/404") return false;
+  if (normalized.startsWith("/api/") || normalized === "/404" || normalized === "/contact") {
+    return false;
+  }
   if (CACHEABLE_EXACT_ROUTES.has(normalized)) return true;
   return CACHEABLE_PREFIXES.some((prefix) => normalized.startsWith(prefix));
 };

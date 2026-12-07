@@ -3,7 +3,8 @@ export const prerender = false;
 
 import Layout from "../../layouts/Layout.astro";
 import { COMMERCIAL_SERVICES, getServiceBySlug } from "../../data/services";
-import CommercialInquirySection from "../../components/Commercial/CommercialInquirySection.astro";
+import ContactCTA from "../../components/Contact/ContactCTA.astro";
+import { buildContactHref } from "../../lib/contact/config";
 import {
   PiCheckCircleDuotone,
   PiWarningCircleDuotone,
@@ -104,12 +105,12 @@ const processSteps = [
             </p>
             <div class="flex flex-wrap items-center gap-3.5 pt-2">
               <a
-                href="#inquiry"
+                href={buildContactHref({ intent: "project", service: service.slug, source: "service" })}
                 data-track-event="project_cta_click"
                 data-track-location={`service_hero_${service.slug}`}
                 class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-grotesk font-semibold text-sm transition-colors"
               >
-                <span>Get a Project Proposal</span>
+                <span>Request a Quote</span>
                 <span aria-hidden="true">→</span>
               </a>
               <a
@@ -311,11 +312,17 @@ const processSteps = [
       </div>
     </section>
 
-    <!-- 6. Service-Aware Proposal Inquiry -->
-    <CommercialInquirySection
-      contextLabel={service.shortTitle}
-      sourceKey={`service:${service.slug}`}
-      preselectedService={service.formServiceOption}
+    <!-- 6. Service-Aware Contact CTA -->
+    <ContactCTA
+      eyebrow={service.shortTitle}
+      heading={`Planning a ${service.shortTitle.toLowerCase()} project?`}
+      description={`Share your requirements, timeline, and existing setup to get a practical scope and quote for ${service.shortTitle.toLowerCase()}.`}
+      primaryLabel="Request a Quote"
+      secondaryType="whatsapp"
+      intent="project"
+      service={service.slug}
+      source="service"
+      trackLocation={`service_cta_${service.slug}`}
     />
   </div>
 </Layout>

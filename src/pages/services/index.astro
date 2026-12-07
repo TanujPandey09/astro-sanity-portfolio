@@ -3,7 +3,7 @@ export const prerender = false;
 
 import Layout from "../../layouts/Layout.astro";
 import { COMMERCIAL_SERVICES } from "../../data/services";
-import CommercialInquirySection from "../../components/Commercial/CommercialInquirySection.astro";
+import ContactCTA from "../../components/Contact/ContactCTA.astro";
 import { PiArrowUpRightBold, PiCheckCircleDuotone } from "react-icons/pi";
 
 const siteUrl = "https://tanujbuilds.site";
@@ -118,10 +118,15 @@ const catalogJsonLd = {
       </div>
     </section>
 
-    <CommercialInquirySection
-      contextLabel="Commercial Services Overview"
-      sourceKey="service:overview"
-      preselectedService="Custom Marketing Website"
+    <ContactCTA
+      eyebrow="Start a Project"
+      heading="Not sure which service fits your roadmap?"
+      description="Share your goals, technical stack, or product requirements and we'll outline a clear, milestone-based engineering scope."
+      primaryLabel="Discuss Your Requirements"
+      secondaryType="whatsapp"
+      intent="project"
+      source="services"
+      trackLocation="services_index_cta"
     />
   </div>
 </Layout>

@@ -14,7 +14,7 @@ import NovaStackProcess from "../components/Agency/NovaStackProcess.astro";
 import NovaStackModels from "../components/Agency/NovaStackModels.astro";
 import NovaStackFounder from "../components/Agency/NovaStackFounder.astro";
 import NovaStackFAQ from "../components/Agency/NovaStackFAQ.astro";
-import CommercialInquirySection from "../components/Commercial/CommercialInquirySection.astro";
+import ContactCTA from "../components/Contact/ContactCTA.astro";
 import NovaStackFooter from "../components/Agency/NovaStackFooter.astro";
 
 const agencyQuery = groq`*[_type == "agencySettings"] | order(_updatedAt desc)[0]{
@@ -328,14 +328,18 @@ const breadcrumbs = [
       <!-- Section 7: FAQ -->
       <NovaStackFAQ />
 
-      <!-- Section 8: Unified Novastaq Commercial Inquiry Form -->
-      <CommercialInquirySection
+      <!-- Section 8: Unified Novastaq Contact CTA -->
+      <ContactCTA
         sectionId="contact"
         eyebrow="07 / Contact"
-        contextLabel="Novastaq Studio Project"
-        sourceKey="novastaq"
-        methodName="agency_contact_form"
-        showNextSteps={true}
+        heading="Have a project in mind?"
+        description="From initial idea to production, Novastaq helps businesses build reliable websites, SaaS products and AI-powered applications."
+        primaryLabel="Discuss Your Project"
+        secondaryType="whatsapp"
+        secondaryLabel="WhatsApp"
+        intent="project"
+        source="agency"
+        trackLocation="agency_cta"
       />
     </div>
 

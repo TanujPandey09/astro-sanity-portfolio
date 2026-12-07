@@ -1,0 +1,53 @@
+---
+export const prerender = false;
+
+import Layout from "../layouts/Layout.astro";
+import ContactInfo from "../components/Contact/ContactInfo.astro";
+import ContactForm from "../components/Contact/ContactForm.astro";
+
+const pageTitle = "Contact | Tanuj Pandey & Novastaq";
+const pageDescription =
+  "Get in touch with Tanuj Pandey and Novastaq for custom web development, SaaS products, AI integration, technical consultations, or full-time engineering opportunities.";
+
+const breadcrumbs = [
+  { name: "Home", path: "/" },
+  { name: "Contact", path: "/contact" },
+];
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  schemaType="ContactPage"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="bg-[#FAFAFB] text-[#0F172A] min-h-screen">
+    <!-- Top Dark Header Spacer Band (matches fixed obsidian Header.astro cleanly) -->
+    <div class="bg-[#0A0B0E] pt-24 pb-6 border-b border-white/10">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-mono text-slate-400">
+          <a href="/" class="hover:text-white transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-white">Contact</span>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Main Contact Workspace -->
+    <section class="py-12 sm:py-16 lg:py-20">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <!-- Left Column: Intro, Direct Channels, Realistic Expectations -->
+          <div class="lg:col-span-5">
+            <ContactInfo />
+          </div>
+
+          <!-- Right Column: Single Unified Contact Form -->
+          <div class="lg:col-span-7">
+            <ContactForm />
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</Layout>

@@ -1,7 +1,6 @@
 ---
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import QuickContactDrawer from "../components/QuickContactDrawer.astro";
 import { ClientRouter } from 'astro:transitions';
 
 interface Props {
@@ -10,7 +9,7 @@ interface Props {
   image?: string;
   type?: "website" | "article" | "profile";
   noindex?: boolean;
-  schemaType?: "WebPage" | "ProfilePage" | "CollectionPage" | "AboutPage";
+  schemaType?: "WebPage" | "ProfilePage" | "CollectionPage" | "AboutPage" | "ContactPage";
   keywords?: string | string[];
   article?: {
     publishedTime?: string;
@@ -430,7 +429,6 @@ const structuredData = {
     </main>
 
     {!hideDefaultFooter && <Footer />}
-    {!isAgency && <QuickContactDrawer />}
 
     <!-- Global Demo Video Lightbox Modal (On-Demand Video Playback, Zero Autoplay/Refresh Conflict) -->
     <div
@@ -938,21 +936,19 @@ const structuredData = {
 
   gsap.ticker.lagSmoothing(0);
 
-  // Intercept anchor clicks for #contact and /#contact for smooth local scroll
+  // Smooth local scroll only when an in-page #contact anchor exists on the current page
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
     const link = target.closest('a');
     if (!link) return;
 
     const href = link.getAttribute('href');
-    if (!href) return;
-
-    if (href === '#contact' || (href === '/#contact' && (window.location.pathname === '/' || window.location.pathname === ''))) {
+    if (href === '#contact') {
       const contactSection = document.getElementById('contact');
       if (contactSection) {
         e.preventDefault();
         lenis.scrollTo(contactSection, {
-          duration: 1.5,
+          duration: 1.2,
           offset: -50,
           easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
         });

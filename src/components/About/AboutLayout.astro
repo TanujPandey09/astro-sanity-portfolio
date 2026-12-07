@@ -131,16 +131,15 @@ const chapters = [
 
           <!-- Primary CTA Strip placed high for immediate conversion above the fold -->
           <div class="flex flex-wrap items-center gap-3 pt-1 pb-2 border-b border-white/[0.08]">
-            <button
-              type="button"
-              data-open-contact
-              data-contact-subject="Inquiry from About Page"
-              class="magnetic-btn group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-white text-[#0A0B0E] hover:bg-slate-200 font-grotesk font-bold text-xs uppercase tracking-wider transition-all cursor-pointer active:scale-95"
+            <a
+              href="/contact?source=about"
+              data-track-event="project_cta_click"
+              data-track-location="about_hero"
+              class="magnetic-btn group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-white text-[#0A0B0E] hover:bg-slate-200 font-grotesk font-bold text-xs uppercase tracking-wider transition-all active:scale-95"
             >
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span>Contact Tanuj Now</span>
+              <span>Let&rsquo;s Connect</span>
               <span>↗</span>
-            </button>
+            </a>
 
             <a
               href="https://wa.me/919557321978"
@@ -247,15 +246,15 @@ const chapters = [
 
                <div class="pt-4 sm:pt-5 border-t border-black/[0.08] mt-5 sm:mt-6 flex flex-col xs:flex-row sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
                   <span class="text-xs font-mono text-slate-600 text-center sm:text-left">Ready for senior roles &amp; contracts</span>
-                  <button 
-                    type="button"
-                    data-open-contact
-                    data-contact-subject="Hiring / Collaboration Inquiry"
-                    class="group inline-flex items-center justify-center gap-2.5 px-5 py-2.5 bg-[#0F172A] hover:bg-black text-white font-bold text-xs uppercase tracking-wider rounded-full transition-all duration-300 cursor-pointer shadow-sm"
+                  <a
+                    href="/contact?intent=employment&source=about"
+                    data-track-event="project_cta_click"
+                    data-track-location="about_profile_card"
+                    class="group inline-flex items-center justify-center gap-2.5 px-5 py-2.5 bg-[#0F172A] hover:bg-black text-white font-bold text-xs uppercase tracking-wider rounded-full transition-all duration-300 shadow-sm"
                   >
-                     <span>Message Tanuj</span>
+                     <span>Let&rsquo;s Connect</span>
                      <span>↗</span>
-                  </button>
+                  </a>
                </div>
             </div>
          </div>
@@ -443,16 +442,15 @@ const chapters = [
       </div>
 
       <div class="flex flex-wrap items-center gap-3 shrink-0">
-        <button
-          type="button"
-          data-open-contact
-          data-contact-subject="Direct Inquiry from About Footer"
-          class="magnetic-btn inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#0A0B0E] hover:bg-slate-200 font-grotesk font-bold text-xs uppercase tracking-wider transition-all cursor-pointer active:scale-95"
+        <a
+          href="/contact?source=about"
+          data-track-event="project_cta_click"
+          data-track-location="about_footer_cta"
+          class="magnetic-btn inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#0A0B0E] hover:bg-slate-200 font-grotesk font-bold text-xs uppercase tracking-wider transition-all active:scale-95"
         >
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>Start a Project</span>
+          <span>Let&rsquo;s Connect</span>
           <span>↗</span>
-        </button>
+        </a>
 
         <a
           href="/projects"

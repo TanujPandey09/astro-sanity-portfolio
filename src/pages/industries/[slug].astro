@@ -4,7 +4,8 @@ export const prerender = false;
 import Layout from "../../layouts/Layout.astro";
 import { INDUSTRY_SOLUTIONS, getIndustryBySlug } from "../../data/industries";
 import { getServiceBySlug } from "../../data/services";
-import CommercialInquirySection from "../../components/Commercial/CommercialInquirySection.astro";
+import ContactCTA from "../../components/Contact/ContactCTA.astro";
+import { buildContactHref } from "../../lib/contact/config";
 import { PiArrowUpRightBold, PiCheckCircleDuotone } from "react-icons/pi";
 
 const slug = String(Astro.params.slug || "").replace(/^\/+|\/+$/g, "");
@@ -88,12 +89,17 @@ const industryJsonLd = [
             </p>
             <div class="flex flex-wrap items-center gap-3.5 pt-2">
               <a
-                href="#inquiry"
+                href={buildContactHref({
+                  intent: "project",
+                  industry: industry.slug,
+                  service: industry.recommendedServiceSlug,
+                  source: "industry",
+                })}
                 data-track-event="project_cta_click"
                 data-track-location={`industry_hero_${industry.slug}`}
                 class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-grotesk font-semibold text-sm transition-colors"
               >
-                <span>Request a Custom Build</span>
+                <span>Discuss Your Requirements</span>
                 <span aria-hidden="true">→</span>
               </a>
               <a
@@ -237,10 +243,17 @@ const industryJsonLd = [
       </div>
     </section>
 
-    <CommercialInquirySection
-      contextLabel={`${industry.shortTitle} Solution`}
-      sourceKey={`industry:${industry.slug}`}
-      preselectedService={recommendedService?.formServiceOption || "Custom Marketing Website"}
+    <ContactCTA
+      eyebrow={industry.shortTitle}
+      heading={`Building for ${industry.shortTitle.toLowerCase()}?`}
+      description={`Share your business goals and workflow to discuss a tailored ${industry.shortTitle.toLowerCase()} website or application.`}
+      primaryLabel="Discuss Your Requirements"
+      secondaryType="whatsapp"
+      intent="project"
+      industry={industry.slug}
+      service={industry.recommendedServiceSlug}
+      source="industry"
+      trackLocation={`industry_cta_${industry.slug}`}
     />
   </div>
 </Layout>

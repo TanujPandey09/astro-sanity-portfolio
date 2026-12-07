@@ -142,14 +142,14 @@ const dynamicCategories = Array.from(categoryMap.values()).sort((a, b) => b.coun
                 <span>Browse Catalog ({templates.length})</span>
                 <span>↓</span>
               </a>
-              <button
-                type="button"
-                data-open-contact
-                data-contact-subject="Template Customization / Bespoke Build"
-                class="magnetic-btn inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#5E6AD2]/15 border border-[#828FFF]/35 text-white hover:bg-[#5E6AD2]/25 font-grotesk font-semibold text-xs uppercase tracking-wider transition-all cursor-pointer"
+              <a
+                href="/contact?intent=project&service=web-development&source=templates"
+                data-track-event="project_cta_click"
+                data-track-location="templates_hero"
+                class="magnetic-btn inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#5E6AD2]/15 border border-[#828FFF]/35 text-white hover:bg-[#5E6AD2]/25 font-grotesk font-semibold text-xs uppercase tracking-wider transition-all"
               >
                 <span>Hire to Customize ↗</span>
-              </button>
+              </a>
               <a
                 href="https://wa.me/919557321978?text=Hi%20Tanuj%2C%20I%20have%20a%20question%20about%20your%20website%20templates."
                 target="_blank"
@@ -482,10 +482,10 @@ const dynamicCategories = Array.from(categoryMap.values()).sort((a, b) => b.coun
               <span>Explore Novastaq Studio</span>
               <span>→</span>
             </a>
-            <button type="button" data-open-contact data-contact-subject="Bespoke Customization & Engineering" class="group inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 text-xs font-mono uppercase tracking-wider text-white transition-all cursor-pointer">
+            <a href="/contact?intent=project&service=web-development&source=templates" data-track-event="project_cta_click" data-track-location="templates_footer" class="group inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 text-xs font-mono uppercase tracking-wider text-white transition-all">
               <span>Direct Inquire</span>
               <span>↗</span>
-            </button>
+            </a>
           </div>
         </div>
       </section>

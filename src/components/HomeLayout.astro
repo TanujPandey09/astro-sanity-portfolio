@@ -7,7 +7,7 @@ import AiChatbot from "./AiChatbot";
 import Hero from "./Hero.astro";
 import Services from "./Services.astro";
 import Experience from "./Experience.astro";
-import Contact from "./Contact.astro";
+import ContactCTA from "./Contact/ContactCTA.astro";
 import SectionHeader from "./SectionHeader.astro";
 import ProjectCard from "./ProjectCard.astro";
 import TemplateCard from "./TemplateCard.astro";
@@ -279,8 +279,17 @@ const extraProjects = projectData.slice(4);
     </div>
   </section>
 
-  <!-- 6. DIRECT CONTACT (#FFFFFF Band) -->
-  <Contact />
+  <!-- 6. UNIFIED CONTACT CTA -->
+  <ContactCTA
+    sectionId="contact"
+    eyebrow="06 / Contact"
+    heading="Let's build something together."
+    description="Have a project, technical challenge, or new opportunity in mind? Let's discuss how I can help."
+    primaryLabel="Get in Touch"
+    secondaryType="whatsapp"
+    source="homepage"
+    trackLocation="homepage_cta"
+  />
 </div>
 
 <AiChatbot client:idle />

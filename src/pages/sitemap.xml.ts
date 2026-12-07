@@ -68,6 +68,7 @@ export const GET: APIRoute = async () => {
     { url: `${siteUrl}/projects`, changefreq: 'weekly', priority: '0.9' },
     { url: `${siteUrl}/templates`, changefreq: 'weekly', priority: '0.9' },
     { url: `${siteUrl}/about`, changefreq: 'monthly', priority: '0.8' },
+    { url: `${siteUrl}/contact`, changefreq: 'monthly', priority: '0.85' },
     { url: `${siteUrl}/blogs`, changefreq: 'weekly', priority: '0.8' },
   ];
 

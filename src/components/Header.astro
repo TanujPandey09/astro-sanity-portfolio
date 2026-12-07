@@ -109,9 +109,10 @@ const menuItems = rawMenus;
     <!-- RIGHT: Primary Pill CTA (Desktop) & Minimalist 2-Bar Toggle (Mobile) -->
     <div class="shrink-0 flex justify-end items-center gap-3">
       <a
-        href="/#contact"
-        data-open-contact
+        href="/contact"
         aria-label="Get in touch with Tanuj Pandey"
+        data-track-event="project_cta_click"
+        data-track-location="navbar_desktop"
         class="magnetic-btn hidden md:inline-flex items-center justify-center gap-2 px-4 py-2 bg-white hover:bg-slate-200 text-[#090A0F] font-grotesk font-bold text-xs uppercase tracking-[0.04em] rounded-full transition-all duration-300 group shadow-sm cursor-pointer"
       >
         <span class="rushes-roll">
@@ -165,7 +166,7 @@ const menuItems = rawMenus;
     </div>
 
     <div class="flex flex-col gap-4 pt-4 border-t border-white/15">
-      <a href="/#contact" data-open-contact aria-label="Get in touch with Tanuj Pandey" class="w-full py-3.5 bg-[#5E6AD2] hover:bg-[#828FFF] text-white rounded-full font-grotesk font-semibold text-xs uppercase tracking-[0.06em] text-center transition-all">
+      <a href="/contact" aria-label="Get in touch with Tanuj Pandey" data-track-event="project_cta_click" data-track-location="navbar_mobile" class="w-full py-3.5 bg-[#5E6AD2] hover:bg-[#828FFF] text-white rounded-full font-grotesk font-semibold text-xs uppercase tracking-[0.06em] text-center transition-all">
         Get In Touch
       </a>
       <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">

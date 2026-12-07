@@ -14,7 +14,7 @@ const colTwo = [
   { label: "ABOUT", href: "/about" },
   { label: "BLOG", href: "/blogs" },
   { label: "PROCESS", href: "/#process" },
-  { label: "CONTACT", href: "/#contact" },
+  { label: "CONTACT", href: "/contact" },
 ];
 ---
 
@@ -58,8 +58,9 @@ const colTwo = [
         </div>
 
         <a
-          href="/#contact"
-          data-open-contact
+          href="/contact"
+          data-track-event="project_cta_click"
+          data-track-location="footer_cta"
           class="magnetic-btn group inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full bg-white text-[#0A0B0E] font-grotesk font-bold text-xs uppercase tracking-wider hover:bg-slate-200 transition-all duration-300 shadow-lg active:scale-95"
         >
           <span>Get In Touch</span>

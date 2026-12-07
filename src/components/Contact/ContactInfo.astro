@@ -1,0 +1,137 @@
+---
+import {
+  CONTACT_INFO,
+  buildWhatsAppHref,
+} from "../../lib/contact/config";
+
+const whatsappHref = buildWhatsAppHref(
+  "Hi Tanuj, I'd like to discuss a project or opportunity."
+);
+---
+
+<aside class="space-y-8" aria-label="Direct contact information">
+  <div class="space-y-4">
+    <p class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2]">
+      Contact · Tanuj Pandey &amp; Novastaq
+    </p>
+    <h1 class="font-grotesk font-bold text-3xl sm:text-4xl lg:text-[44px] tracking-[-0.03em] leading-[1.08] text-[#0F172A]">
+      Let&rsquo;s start a conversation.
+    </h1>
+    <p class="text-base text-slate-600 leading-[1.65] max-w-lg">
+      Whether you&rsquo;re planning a new web or SaaS product with Novastaq, exploring a full-time engineering role, or looking for a technical consultation, your message goes directly to Tanuj Pandey.
+    </p>
+  </div>
+
+  <!-- Direct Channels -->
+  <div class="space-y-3 border-t border-slate-200 pt-6">
+    <h2 class="text-sm font-grotesk font-semibold text-[#0F172A]">
+      Direct channels
+    </h2>
+
+    <div class="grid grid-cols-1 gap-3">
+      <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3.5">
+        <div class="min-w-0">
+          <span class="block text-xs text-slate-500">Email</span>
+          <a
+            href={`mailto:${CONTACT_INFO.email}`}
+            data-track-event="email_click"
+            data-track-location="contact_page_info"
+            class="font-sans font-medium text-sm sm:text-base text-[#0F172A] hover:text-[#5E6AD2] transition-colors break-all"
+          >
+            {CONTACT_INFO.email}
+          </a>
+        </div>
+        <button
+          type="button"
+          id="copy-contact-email-btn"
+          data-email={CONTACT_INFO.email}
+          class="shrink-0 inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-200 bg-[#FAFAFB] hover:border-[#5E6AD2] hover:text-[#5E6AD2] text-xs font-medium text-slate-700 transition-colors cursor-pointer"
+        >
+          Copy
+        </button>
+      </div>
+
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track-event="whatsapp_click"
+        data-track-location="contact_page_info"
+        class="group flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white hover:border-[#5E6AD2] px-4 py-3.5 transition-colors"
+      >
+        <div>
+          <span class="block text-xs text-slate-500">WhatsApp</span>
+          <span class="font-sans font-medium text-sm sm:text-base text-[#0F172A] group-hover:text-[#5E6AD2] transition-colors">
+            {CONTACT_INFO.whatsappNumber}
+          </span>
+        </div>
+        <span class="text-xs font-medium text-slate-600 group-hover:text-[#5E6AD2] transition-colors">
+          Message &rarr;
+        </span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Availability & Expectations -->
+  <div class="space-y-4 border-t border-slate-200 pt-6">
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+      <div>
+        <dt class="text-xs text-slate-500">Response time</dt>
+        <dd class="mt-0.5 font-medium text-[#0F172A]">{CONTACT_INFO.responseTime}</dd>
+      </div>
+      <div>
+        <dt class="text-xs text-slate-500">Location &amp; timezone</dt>
+        <dd class="mt-0.5 font-medium text-[#0F172A]">{CONTACT_INFO.location} ({CONTACT_INFO.timezone})</dd>
+      </div>
+    </dl>
+
+    <div class="rounded-xl border border-slate-200/90 bg-[#FAFAFB] p-4 sm:p-5 space-y-2.5">
+      <h2 class="text-sm font-grotesk font-semibold text-[#0F172A]">
+        What to expect
+      </h2>
+      <ul class="space-y-2 text-sm text-slate-600 leading-relaxed">
+        <li class="flex items-start gap-2.5">
+          <span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#5E6AD2] shrink-0" aria-hidden="true"></span>
+          <span>Every inquiry is read and answered directly by Tanuj Pandey &mdash; no sales handoffs.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#5E6AD2] shrink-0" aria-hidden="true"></span>
+          <span>Not sure about scope or budget yet? Share your goal in plain language and we&rsquo;ll figure out next steps together.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#5E6AD2] shrink-0" aria-hidden="true"></span>
+          <span>For commercial builds, all repositories and hosting accounts remain 100% under your ownership.</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</aside>
+
+<script>
+  import { trackEvent } from "../../lib/analytics";
+
+  function initCopyEmail() {
+    const btn = document.getElementById("copy-contact-email-btn") as HTMLButtonElement | null;
+    if (!btn || btn.dataset.bound === "true") return;
+    btn.dataset.bound = "true";
+
+    btn.addEventListener("click", async () => {
+      const email = btn.dataset.email || "";
+      if (!email) return;
+      try {
+        await navigator.clipboard.writeText(email);
+        trackEvent("email_click", { location: "contact_page_copy", label: "copy_email" });
+        const prev = btn.textContent;
+        btn.textContent = "Copied";
+        window.setTimeout(() => {
+          btn.textContent = prev || "Copy";
+        }, 2000);
+      } catch {
+        window.location.href = `mailto:${email}`;
+      }
+    });
+  }
+
+  initCopyEmail();
+  document.addEventListener("astro:page-load", initCopyEmail);
+</script>
