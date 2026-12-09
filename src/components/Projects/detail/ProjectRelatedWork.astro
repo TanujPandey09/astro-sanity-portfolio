@@ -1,0 +1,38 @@
+---
+import ProjectCard from "../../ProjectCard.astro";
+import type { SanityProjectDocument } from "../../../lib/projects/classification";
+
+interface Props {
+  projects?: SanityProjectDocument[];
+}
+
+const { projects = [] } = Astro.props;
+const valid = (projects || []).filter((p) => p?.slug);
+---
+
+{valid.length > 0 && (
+  <section aria-label="Related projects" class="max-w-6xl mx-auto mt-14 pt-12 border-t border-slate-200/80 space-y-6">
+    <div class="flex items-end justify-between gap-4">
+      <div class="space-y-1">
+        <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold block">
+          Continue Exploring
+        </span>
+        <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+          Related Projects
+        </h2>
+      </div>
+      <a
+        href="/projects"
+        class="text-xs font-mono font-semibold text-[#0F172A] hover:text-[#5E6AD2] transition-colors shrink-0"
+      >
+        All Projects &rarr;
+      </a>
+    </div>
+
+    <div class={`grid grid-cols-1 ${valid.length === 1 ? "max-w-2xl" : "md:grid-cols-2"} gap-7`}>
+      {valid.slice(0, 2).map((proj, idx) => (
+        <ProjectCard project={proj} index={idx} context="portfolio" />
+      ))}
+    </div>
+  </section>
+)}

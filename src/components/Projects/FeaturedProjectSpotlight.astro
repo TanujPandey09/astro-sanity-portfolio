@@ -1,0 +1,136 @@
+---
+import { optimizeSanityImage, buildSanitySrcSet } from "../../lib/optimizeImage";
+import { classifyProject, type SanityProjectDocument } from "../../lib/projects/classification";
+import ProjectCategoryLabel from "./ProjectCategoryLabel.astro";
+
+interface Props {
+  project?: SanityProjectDocument | null;
+}
+
+const { project } = Astro.props;
+const classified = project ? classifyProject(project) : null;
+
+const rawImg =
+  classified?.galleryImages[0]?.url ||
+  project?.BackgroundImage?.asset?.url ||
+  project?.FeatureImage?.asset?.url ||
+  "";
+const coverUrl = rawImg ? optimizeSanityImage(rawImg, 1280, 88) : "";
+const coverSrcSet = rawImg ? buildSanitySrcSet(rawImg, [640, 960, 1280, 1600], 88) : "";
+const coverSizes = "(max-width: 1024px) 94vw, 680px";
+---
+
+{classified && (
+  <section aria-label="Featured engineering work" class="py-10 sm:py-14 bg-white border-b border-slate-200/80">
+    <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mb-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-4 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
+          <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2]">
+            Featured Engineering Work
+          </span>
+        </div>
+        <ProjectCategoryLabel category={classified.category} theme="light" />
+      </div>
+
+      <article class="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <!-- Large Dark-Framed Editorial Media Stage (7 Cols) -->
+        <a
+          href={classified.detailUrl}
+          data-track-event="view_case_study"
+          data-track-label={classified.displayTitle}
+          data-motion="stage-scrub"
+          class="lg:col-span-7 block rounded-2xl bg-[#0A0B0E] p-3 sm:p-4 border border-slate-900/10 shadow-lg overflow-hidden"
+        >
+          <div class="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#11141E]">
+            {coverUrl && (
+              <img
+                src={coverUrl}
+                srcset={coverSrcSet || undefined}
+                sizes={coverSrcSet ? coverSizes : undefined}
+                alt={`${classified.displayTitle} interface showcase`}
+                loading="eager"
+                decoding="async"
+                class="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:transform-none"
+              />
+            )}
+          </div>
+        </a>
+
+        <!-- Editorial Summary (5 Cols — Open Typography, Zero Card Box) -->
+        <div class="lg:col-span-5 flex flex-col justify-between gap-6">
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span class="font-medium text-[#0F172A]">{classified.role}</span>
+              <span aria-hidden="true">&middot;</span>
+              <span>{classified.domainLabel}</span>
+            </div>
+
+            <div class="space-y-1.5">
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em] leading-tight">
+                <a
+                  href={classified.detailUrl}
+                  data-track-event="view_case_study"
+                  data-track-label={classified.displayTitle}
+                  class="hover:text-[#5E6AD2] transition-colors"
+                >
+                  {classified.displayTitle}
+                </a>
+              </h2>
+              {classified.subtitle && (
+                <p class="text-sm font-medium text-slate-600 leading-snug">
+                  {classified.subtitle}
+                </p>
+              )}
+            </div>
+
+            {classified.contributionSummary && (
+              <p class="text-sm sm:text-[15px] text-slate-700 leading-[1.68]">
+                {classified.contributionSummary}
+              </p>
+            )}
+
+            {classified.techStack.length > 0 && (
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                {classified.techStack.slice(0, 4).map((tech) => (
+                  <span class="px-2.5 py-1 rounded-lg bg-[#FAFAFB] border border-slate-200 text-xs font-mono text-slate-700">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            <p class="text-xs text-slate-500 border-l-2 border-[#5E6AD2]/60 pl-3">
+              {classified.shortCardAttribution}
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <a
+              href={classified.detailUrl}
+              data-track-event="view_case_study"
+              data-track-label={classified.displayTitle}
+              class="inline-flex items-center justify-center gap-2 min-h-[42px] px-5 py-2.5 rounded-xl bg-[#0F172A] hover:bg-[#5E6AD2] text-white font-grotesk font-semibold text-xs transition-colors"
+            >
+              <span>{classified.primaryCtaLabel}</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+
+            {classified.publicProductUrl && (
+              <a
+                href={classified.publicProductUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track-event="demo_click"
+                data-track-label={classified.displayTitle}
+                class="text-xs font-medium text-slate-600 hover:text-[#5E6AD2] transition-colors"
+              >
+                {classified.actionKind === "corporate_website" ? "Visit Website ↗" : "Explore Product ↗"}
+              </a>
+            )}
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+)}

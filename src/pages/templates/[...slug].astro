@@ -2,28 +2,17 @@
 export const prerender = false;
 
 import Layout from "../../layouts/Layout.astro";
-import PremiumBackground from "../../components/PremiumBackground.astro";
-import PortableTextImage from "../../components/BlogLayout/PortableTextImage.astro";
+import TemplateGallery from "../../components/Templates/TemplateGallery.astro";
+import TemplatePurchasePanel from "../../components/Templates/TemplatePurchasePanel.astro";
+import TemplateDetailSections from "../../components/Templates/TemplateDetailSections.astro";
 import TemplateCard from "../../components/TemplateCard.astro";
-import { PortableText } from "astro-portabletext";
-import { fetchAllTemplates, fetchTemplateBySlug, type TemplateItem } from "../../lib/templates";
-import { optimizeSanityImage } from "../../lib/optimizeImage";
-import { resolveDemoMedia } from "../../lib/videoEmbed";
-
-export async function getStaticPaths() {
-  const templates = await fetchAllTemplates();
-  return (templates || [])
-    .filter((t) => t?.slug?.current)
-    .map((template) => ({
-      params: { slug: String(template.slug.current).replace(/^\/+|\/+$/g, "") },
-      props: { template },
-    }));
-}
+import ContactCTA from "../../components/Contact/ContactCTA.astro";
+import { fetchAllTemplates, fetchTemplateBySlug, type TemplateFaqItem, type TemplateItem } from "../../lib/templates";
+import { resolvePageSeo } from "../../lib/seo/resolveSeo";
 
 const rawSlug = Astro.params.slug || "";
 const cleanSlug = rawSlug.replace(/^\/+|\/+$/g, "");
-const template: TemplateItem | null =
-  Astro.props?.template || (await fetchTemplateBySlug(cleanSlug));
+const template: TemplateItem | null = await fetchTemplateBySlug(cleanSlug);
 
 if (!template) {
   Astro.response.status = 404;
@@ -31,716 +20,293 @@ if (!template) {
 }
 
 const allTemplates = await fetchAllTemplates();
-const otherTemplates = (allTemplates || []).filter((t) => t.slug?.current !== template.slug?.current);
+const relatedTemplates = allTemplates
+  .filter((t) => t.slug.current !== template.slug.current)
+  .slice(0, 3);
 
 const siteUrl = "https://tanujbuilds.site";
 const slug = template.slug.current;
-const canonicalURL = `${siteUrl}/templates/${slug}`;
 
-const rawImageUrl = template.imageUrl || "/og-image-dark.png";
-const ogImage = rawImageUrl.includes("cdn.sanity.io")
-  ? optimizeSanityImage(rawImageUrl, 1200, 80)
-  : rawImageUrl;
-const demoMedia = resolveDemoMedia(template.demoVideoUrl);
+const fallbackTitle = `${template.displayName} — ${template.categoryLabel} Website Template | Novastaq`;
+const fallbackDescription =
+  template.tagline ||
+  `${template.displayName} is a responsive React and Next.js website template with clean TypeScript source code and setup documentation.`;
 
-const priceNumeric = template.price?.replace(/[^0-9.]/g, "") || "49";
+const resolvedSeo = resolvePageSeo({
+  pathname: `/templates/${slug}`,
+  seo: template.seo,
+  documentTitle: fallbackTitle,
+  documentExcerpt: template.excerpt,
+  documentImage: template.imageUrl,
+  routeDescription: fallbackDescription,
+});
 
-const resolvedProductImage = ogImage.startsWith("http") ? ogImage : `${siteUrl}${ogImage.startsWith("/") ? "" : "/"}${ogImage}`;
+const canonicalURL = resolvedSeo.canonicalUrl;
 
-const sanitizePurchaseUrl = (raw?: string): string => {
-  if (!raw) return "";
-  try {
-    const parsed = new URL(raw);
-    for (const key of [...parsed.searchParams.keys()]) {
-      if (key === "_gl" || key.startsWith("_ga") || key.startsWith("utm_")) {
-        parsed.searchParams.delete(key);
-      }
-    }
-    return parsed.toString();
-  } catch {
-    return raw;
-  }
-};
-const cleanGumroadUrl = sanitizePurchaseUrl(template.gumroadLink);
+const defaultFaqs: TemplateFaqItem[] = [
+  {
+    question: `Can I use ${template.displayName} for commercial projects?`,
+    answer:
+      "Yes. Commercial usage is covered according to the license terms included on the Gumroad product listing.",
+  },
+  {
+    question: `How are updates delivered for ${template.displayName}?`,
+    answer:
+      "When package updates or fixes are published, Gumroad notifies buyers with access to the latest download in their library.",
+  },
+  {
+    question: "Can Novastaq customize this template or integrate a CMS/backend?",
+    answer:
+      "Yes. Reach out through our contact page to scope brand customization, Sanity CMS setup, or custom integrations.",
+  },
+];
+
+const activeFaqs = template.faqs.length > 0 ? template.faqs : defaultFaqs;
 
 const productJsonLd = {
   "@type": "Product",
   "@id": `${canonicalURL}#product`,
-  name: template.templateName,
-  description: template.tagline || "Production-ready website template engineered with modern web architecture.",
-  image: [resolvedProductImage],
+  name: template.displayName,
+  description: resolvedSeo.description,
+  image: [resolvedSeo.ogImage],
   url: canonicalURL,
   sku: slug,
   category: "SoftwareApplication",
   brand: {
     "@type": "Brand",
-    name: "Tanuj Builds",
+    name: "Novastaq",
   },
-  offers: {
-    "@type": "Offer",
-    price: priceNumeric,
-    priceCurrency: "USD",
-    availability: "https://schema.org/InStock",
-    url: cleanGumroadUrl || canonicalURL,
-    seller: {
-      "@type": "Organization",
-      name: "Tanuj Builds",
-    },
-  },
-  ...(template.tags?.length ? { keywords: template.tags.join(", ") } : {}),
+  ...(template.priceNumeric
+    ? {
+        offers: {
+          "@type": "Offer",
+          price: template.priceNumeric,
+          priceCurrency: template.currency || "USD",
+          availability: "https://schema.org/InStock",
+          url: template.gumroadLink || canonicalURL,
+          seller: {
+            "@type": "Organization",
+            name: "Novastaq",
+          },
+        },
+      }
+    : {}),
+  ...(template.tags.length ? { keywords: template.tags.join(", ") } : {}),
   ...(template._createdAt ? { releaseDate: template._createdAt } : {}),
 };
 
 const faqJsonLd = {
   "@type": "FAQPage",
   "@id": `${canonicalURL}#faq`,
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: `Can I use ${template.templateName} for commercial client projects?`,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Yes, the included commercial license grants full rights to build and deploy unlimited websites for both personal usage and paying client projects."
-      }
+  mainEntity: activeFaqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: faq.answer,
     },
-    {
-      "@type": "Question",
-      name: `How do I receive updates for ${template.templateName}?`,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "When updates, dependency upgrades, or bug fixes are published, Gumroad automatically emails you with instant access to the updated source code bundle."
-      }
-    },
-    {
-      "@type": "Question",
-      name: "Can I hire Tanuj Pandey for custom setup or feature integration?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Yes, you can contact Tanuj Pandey directly at tanujp09@gmail.com for installation assistance, custom backend/CMS integration, or bespoke full-stack development."
-      }
-    }
-  ]
+  })),
 };
-
-const pageKeywords = [
-  template.templateName,
-  `${template.category || "Website"} Next.js Template`,
-  `${template.category || "Modern"} React Template`,
-  ...(template.tags || ["Next.js", "React", "TypeScript", "Tailwind CSS"]),
-  "Commercial Website Template",
-  "Tanuj Pandey"
-];
 
 const breadcrumbs = [
   { name: "Home", path: "/" },
   { name: "Templates", path: "/templates" },
-  { name: template.templateName, path: `/templates/${slug}` },
+  { name: template.displayName, path: `/templates/${slug}` },
 ];
-
-const portableTextComponents = {
-  type: {
-    image: PortableTextImage,
-  },
-};
 ---
 
 <Layout
-  title={`${template.templateName} — ${template.category || "Next.js & React"} Website Template | Tanuj Pandey`}
-  description={template.tagline || `Download ${template.templateName}, a production-ready Next.js & React website template by Tanuj Pandey with 99+ Lighthouse performance and commercial license.`}
-  image={ogImage}
+  title={fallbackTitle}
+  description={fallbackDescription}
+  image={template.imageUrl}
   seo={template.seo}
   breadcrumbs={breadcrumbs}
   jsonLd={[productJsonLd, faqJsonLd]}
 >
-  <div class="relative min-h-screen selection:bg-accent-primary/30 overflow-x-clip bg-canvas">
-    <PremiumBackground />
+  <div class="min-h-screen bg-white text-[#0F172A] selection:bg-[#5E6AD2]/20 overflow-x-clip pb-20 lg:pb-0">
+    <!-- Top Dark Header Spacer Band (matches fixed obsidian Header.astro cleanly) -->
+    <div class="bg-[#0A0B0E] pt-24 pb-5 border-b border-white/10">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400">
+          <a href="/" class="hover:text-white transition-colors">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/templates" class="hover:text-white transition-colors">Templates</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-white truncate">{template.displayName}</span>
+        </nav>
+      </div>
+    </div>
 
-    <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 md:pt-32 pb-16 md:pb-24 relative z-10">
-      
-      <!-- Top Navigation & Breadcrumb -->
-      <div class="mb-8 sm:mb-10 flex flex-wrap items-center justify-between gap-4">
-        <a 
-          href="/templates" 
-          class="group inline-flex items-center gap-2 text-xs font-mono text-slate-600 hover:text-[#0F172A] transition-colors"
-        >
-          <span class="w-6 h-6 rounded-full bg-white border border-black/10 flex items-center justify-center group-hover:border-accent-primary transition-colors text-xs text-[#0F172A]">
-            ←
-          </span>
-          <span>Back to All Templates</span>
-        </a>
-
-        <div class="flex items-center gap-2 text-xs font-mono">
-          <span class="px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wider bg-white border border-black/10 text-slate-700 font-semibold">
-            Commercial License Included
+    <!-- Main Storefront Product Workspace -->
+    <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-16 sm:pb-20">
+      <!-- Concise Product Header -->
+      <header class="max-w-4xl mb-8 sm:mb-10 space-y-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#5E6AD2]/[0.08] border border-[#5E6AD2]/25 text-xs font-medium text-[#434EB5]">
+            {template.categoryLabel}
           </span>
           {template.badge && (
-            <span class="px-2.5 py-1 rounded-full text-[10px] uppercase tracking-wider bg-accent-primary/10 border border-accent-primary/30 text-accent-primary font-bold">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-700">
               {template.badge}
             </span>
           )}
         </div>
-      </div>
 
-      <!-- Hero Header Section -->
-      <section class="max-w-5xl mb-10 sm:mb-14">
-        <div class="flex items-center gap-2.5 mb-3.5">
-          <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
-          <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold">
-            Commercial Codebase · {template.category || "Web Platform"}
-          </span>
-        </div>
-
-        <h1 class="font-grotesk font-bold text-3xl sm:text-5xl lg:text-[56px] text-[#0F172A] tracking-[-0.03em] leading-[1.08] mb-4">
-          {template.templateName}
+        <h1 class="font-grotesk font-bold text-3xl sm:text-4xl lg:text-[48px] text-[#0F172A] tracking-[-0.03em] leading-[1.08]">
+          {template.displayName}
         </h1>
 
-        <p class="text-base sm:text-lg text-slate-600 font-normal leading-[1.7] max-w-3xl mb-6 font-sans">
-          {template.tagline}
-        </p>
+        {template.tagline && (
+          <p class="text-base sm:text-lg text-slate-600 leading-[1.68] max-w-3xl">
+            {template.tagline}
+          </p>
+        )}
 
-        <!-- Tech Stack Pills -->
-        <div class="flex flex-wrap gap-2 mb-7">
-          {template.tags?.map((tag: string) => (
-            <span class="px-3 py-1 rounded-full text-xs font-mono bg-white border border-black/[0.08] text-slate-700">
+        <div class="flex flex-wrap gap-2 pt-1">
+          {template.tags.slice(0, 5).map((tag) => (
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-mono text-slate-700">
               {tag}
             </span>
           ))}
         </div>
+      </header>
 
-        <!-- Hero Actions Bar -->
-        <div class="flex flex-wrap items-center gap-3.5 pt-5 border-t border-black/[0.08]">
-          <!-- Pricing -->
-          <div class="flex items-baseline gap-2 mr-3 font-mono">
-            <span class="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight">{template.price}</span>
-            {template.originalPrice && (
-              <span class="text-sm line-through text-slate-400">{template.originalPrice}</span>
-            )}
-          </div>
-
-          <!-- Gumroad Button -->
-          {template.gumroadLink && (
-            <a 
-              href={template.gumroadLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="group/btn inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-grotesk font-semibold uppercase tracking-wider bg-[#0F172A] hover:bg-[#5E6AD2] text-white transition-colors duration-200"
-            >
-              <span>Get on Gumroad</span>
-              <span class="text-xs transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5">↗</span>
-            </a>
-          )}
-
-          <!-- Live Interactive Preview Button -->
-          {template.demoLink && (
-            <a 
-              href={template.demoLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs font-grotesk font-semibold uppercase tracking-wider bg-white hover:border-[#5E6AD2] hover:text-[#5E6AD2] text-[#0F172A] border border-black/10 transition-colors"
-            >
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span>Live Interactive Preview</span>
-              <span class="text-xs">↗</span>
-            </a>
-          )}
-
-          <!-- Get a Similar Custom Website CTA -->
-          <a
-            href="/services/web-development#inquiry"
-            data-track-event="project_cta_click"
-            data-track-location="template_detail_custom"
-            data-track-label={template.templateName}
-            class="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs font-grotesk font-semibold uppercase tracking-wider bg-[#5E6AD2]/10 border border-[#5E6AD2]/30 text-[#5E6AD2] hover:bg-[#5E6AD2] hover:text-white transition-colors"
-          >
-            <span>Get a Similar Website</span>
-            <span>→</span>
-          </a>
-
-          <!-- GitHub Source Code Button -->
-          {template.gitHubLink && (
-            <a 
-              href={template.gitHubLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs font-mono uppercase tracking-wider bg-white border border-black/10 text-slate-700 hover:border-[#5E6AD2] hover:text-[#5E6AD2] transition-colors"
-            >
-              <span>GitHub Preview</span>
-              <span>↗</span>
-            </a>
-          )}
-        </div>
-      </section>
-
-      <!-- Main Showcase Mockup (3D Hardware & Browser Frame in Studio Stage) -->
-      <section class="mb-16 md:mb-24">
-        <div class="laptop-3d-stage rounded-[24px] sm:rounded-[36px] p-5 sm:p-10 md:p-14 bg-gradient-to-b from-[#1C2233] via-[#101422] to-[#0A0D16] border border-black/10 shadow-[0_25px_70px_rgba(0,0,0,0.14)] overflow-hidden relative">
-          <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(94,106,210,0.22)_0%,transparent_65%)] pointer-events-none"></div>
-          <div data-gsap-parallax class="laptop-chassis relative rounded-2xl bg-[#F8FAFC] overflow-hidden border border-white/15 shadow-[0_30px_80px_rgba(0,0,0,0.45)] will-change-transform">
-            
-            <!-- Browser Header Bar -->
-            <div class="px-4 py-3 bg-slate-50 border-b border-black/[0.08] flex items-center justify-between text-xs font-mono">
-              <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-slate-300"></span>
-                <span class="w-3 h-3 rounded-full bg-slate-300"></span>
-                <span class="w-3 h-3 rounded-full bg-slate-300"></span>
-              </div>
-              <div class="flex items-center gap-2 px-4 py-1 rounded-md bg-white border border-black/10 text-[11px] text-slate-600 max-w-sm truncate text-center hidden sm:flex shadow-2xs">
-                <svg class="w-3 h-3 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v2H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1V6a4 4 0 00-4-4zm2 6V6a2 2 0 10-4 0v2h4z" clip-rule="evenodd" />
-                </svg>
-                <span class="truncate">{template.demoLink || `https://tanujbuilds.site/demo/${slug}`}</span>
-              </div>
-              <div class="text-[10px] font-mono text-emerald-800 font-semibold bg-emerald-50 border border-emerald-500/30 px-2 py-0.5 rounded">
-                100% Responsive · 99+ Score
-              </div>
-            </div>
-
-            <!-- Preview Image (Always crisp PNG; Demo Video pops on click) -->
-            <div class="relative w-full aspect-[16/9] md:aspect-[16/9] bg-[#0B0D12] overflow-hidden flex items-center justify-center">
-              {ogImage && (
-                <img 
-                  src={ogImage} 
-                  alt={`${template.templateName} high-resolution preview`}
-                  data-gsap-screen
-                  class="w-full h-full object-cover object-top block"
-                  loading="eager"
-                  decoding="async"
-                />
-              )}
-
-              {demoMedia && (
-                <button
-                  type="button"
-                  data-open-demo-modal
-                  data-demo-kind={demoMedia.kind}
-                  data-demo-src={demoMedia.src}
-                  data-demo-poster={ogImage || ""}
-                  data-demo-title={`${template.templateName} — Demo Walkthrough`}
-                  class="absolute bottom-4 right-4 z-20 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0A0B0E]/85 hover:bg-[#5E6AD2] border border-white/20 text-xs font-mono font-semibold text-white transition-colors cursor-pointer shadow-lg"
-                >
-                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                  <span>▶ Watch Demo Video</span>
-                </button>
-              )}
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      <!-- 2-Column Split: Content & Capabilities vs. Sticky Purchase Card -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        
-        <!-- LEFT: Product Deep Dive (8 Cols) -->
-        <div class="lg:col-span-8 space-y-12">
-          
-          <!-- Key Highlights Grid -->
-          {template.highlights && template.highlights.length > 0 && (
-            <section class="space-y-5">
-              <div class="flex items-center gap-2.5">
-                <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
-                <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold">
-                  Architecture &amp; Capabilities
-                </span>
-              </div>
-              <h2 class="text-2xl sm:text-3xl font-bold font-grotesk text-[#0F172A] tracking-tight">
-                Key Features &amp; Performance Highlights
-              </h2>
-              
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {template.highlights.map((highlight: string) => (
-                  <div class="p-5 rounded-2xl bg-white border border-black/[0.08] hover:border-[#5E6AD2]/40 transition-colors flex items-start gap-3.5 shadow-xs">
-                    <div class="w-6 h-6 rounded-full bg-[#5E6AD2]/10 text-[#5E6AD2] flex items-center justify-center shrink-0 mt-0.5 text-xs font-bold">
-                      ✓
-                    </div>
-                    <p class="text-sm text-slate-600 leading-relaxed font-sans font-normal">
-                      {highlight}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          <!-- Package Contents / What's in the Box -->
-          {template.included && template.included.length > 0 && (
-            <section class="space-y-5 pt-10 border-t border-black/[0.08]">
-              <div class="flex items-center gap-2.5">
-                <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
-                <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold">
-                  Package Contents
-                </span>
-              </div>
-              <h2 class="text-2xl sm:text-3xl font-bold font-grotesk text-[#0F172A] tracking-tight">
-                What's Included in Your Download
-              </h2>
-
-              <div class="rounded-2xl p-6 sm:p-7 bg-white border border-black/[0.08] space-y-3.5 shadow-xs">
-                {template.included.map((item: string) => (
-                  <div class="flex items-center gap-3 text-sm text-[#0F172A] font-sans">
-                    <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                    </svg>
-                    <span>{item}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          <!-- Detailed Template Breakdown / Sanity PortableText -->
-          {template.content && (
-            <section class="space-y-5 pt-10 border-t border-black/[0.08]">
-              <div class="flex items-center gap-2.5">
-                <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
-                <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold">
-                  Detailed Specification
-                </span>
-              </div>
-              <h2 class="text-2xl sm:text-3xl font-bold font-grotesk text-[#0F172A] tracking-tight">
-                Design &amp; Engineering Details
-              </h2>
-              <article class="rounded-2xl bg-white border border-black/[0.08] shadow-xs overflow-hidden">
-                <div class="px-6 sm:px-8 py-3.5 bg-slate-50/80 border-b border-black/[0.08] flex items-center justify-between gap-4">
-                  <span class="text-[11px] font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold">
-                    Technical Documentation
-                  </span>
-                  <span class="text-[11px] font-mono text-slate-500 truncate">
-                    {template.templateName}
-                  </span>
-                </div>
-                <div class="p-6 sm:p-8 lg:p-9">
-                  <div class="template-portable-text">
-                    <PortableText value={template.content} components={portableTextComponents} />
-                  </div>
-                </div>
-              </article>
-            </section>
-          )}
-
-          <!-- FAQ Section for Licensing -->
-          <section class="space-y-5 pt-10 border-t border-black/[0.08]">
-            <div class="flex items-center gap-2.5">
-              <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
-              <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold">
-                Licensing &amp; Support
-              </span>
-            </div>
-            <h2 class="text-2xl sm:text-3xl font-bold font-grotesk text-[#0F172A] tracking-tight">
-              Frequently Asked Questions
-            </h2>
-
-            <div class="rounded-2xl bg-white border border-black/[0.08] divide-y divide-black/[0.08] shadow-xs overflow-hidden">
-              <div class="p-6">
-                <h3 class="text-sm sm:text-base font-bold font-grotesk text-[#0F172A] mb-2">Can I use this template for commercial client projects?</h3>
-                <p class="text-sm text-slate-600 leading-relaxed font-sans">
-                  Yes, absolutely. The included commercial license grants you full rights to build and deploy unlimited websites for both personal usage and paying client projects with zero recurring royalties.
-                </p>
-              </div>
-
-              <div class="p-6">
-                <h3 class="text-sm sm:text-base font-bold font-grotesk text-[#0F172A] mb-2">How do I receive updates?</h3>
-                <p class="text-sm text-slate-600 leading-relaxed font-sans">
-                  When updates, dependency upgrades, or bug fixes are published, Gumroad automatically sends you an email with instant access to the updated zip bundle.
-                </p>
-              </div>
-
-              <div class="p-6">
-                <h3 class="text-sm sm:text-base font-bold font-grotesk text-[#0F172A] mb-2">Need help with setup or custom feature development?</h3>
-                <p class="text-sm text-slate-600 leading-relaxed font-sans">
-                  You can contact me directly at <a href="mailto:tanujp09@gmail.com" class="text-[#5E6AD2] hover:underline font-semibold">tanujp09@gmail.com</a>. I offer support for installation questions and can be hired for custom integrations.
-                </p>
-              </div>
-            </div>
-          </section>
-
+      <!-- Scoped Above-the-Fold Commerce Split: Gallery (8 cols) | Purchase Panel (4 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start pb-14 border-b border-slate-200/90">
+        <div class="lg:col-span-8" data-motion="stage-scrub">
+          <TemplateGallery
+            title={template.displayName}
+            images={template.galleryImages}
+            demoVideoUrl={template.demoVideoUrl}
+          />
         </div>
 
-        <!-- RIGHT: Sticky Purchase Box (4 Cols) -->
-        <div class="lg:col-span-4 lg:sticky lg:top-24">
-          <div class="rounded-2xl p-6 sm:p-7 bg-white border border-black/[0.08] shadow-sm space-y-6">
-            
-            <div class="space-y-2">
-              <div class="flex items-center gap-2">
-                <span class="w-4 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
-                <span class="text-[11px] font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold">Commercial License</span>
-              </div>
-              <div class="flex items-baseline justify-between font-mono">
-                <span class="text-4xl font-extrabold text-[#0F172A]">{template.price}</span>
-                {template.originalPrice && (
-                  <span class="text-sm line-through text-slate-400">{template.originalPrice}</span>
-                )}
-              </div>
-              <p class="text-xs text-emerald-700 font-mono font-medium">One-time payment · Lifetime access</p>
-            </div>
-
-            <div class="pt-4 border-t border-black/[0.08] space-y-3">
-              {template.gumroadLink ? (
-                <a 
-                  href={template.gumroadLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="group/btn w-full py-3.5 px-4 rounded-xl text-xs font-grotesk font-semibold uppercase tracking-wider bg-[#0F172A] hover:bg-[#5E6AD2] text-white transition-colors duration-200 flex items-center justify-center gap-2"
-                >
-                  <span>Buy on Gumroad</span>
-                  <span class="text-xs transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5">↗</span>
-                </a>
-              ) : (
-                <a 
-                  href="/#contact"
-                  class="w-full py-3.5 px-4 rounded-xl text-xs font-grotesk font-semibold uppercase tracking-wider bg-[#0F172A] hover:bg-[#5E6AD2] text-white text-center block transition-colors"
-                >
-                  Contact For Purchase
-                </a>
-              )}
-
-              {template.demoLink && (
-                <a 
-                  href={template.demoLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="w-full py-3 px-4 rounded-xl text-xs font-grotesk font-semibold bg-slate-50 border border-black/10 text-[#0F172A] hover:border-[#5E6AD2] hover:text-[#5E6AD2] transition-colors flex items-center justify-center gap-2"
-                >
-                  <span>Live Interactive Demo</span>
-                  <span class="text-xs">↗</span>
-                </a>
-              )}
-
-              <button
-                type="button"
-                data-open-contact
-                data-contact-subject={`Customize / Deploy ${template.templateName}`}
-                class="w-full py-3 px-4 rounded-xl text-xs font-mono font-semibold bg-[#5E6AD2]/[0.08] hover:bg-[#5E6AD2]/[0.14] border border-[#5E6AD2]/25 text-[#5E6AD2] transition-colors flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>Hire Tanuj to Customize</span>
-                <span class="text-xs">↗</span>
-              </button>
-            </div>
-
-            <!-- Guarantee Checklist -->
-            <div class="pt-5 border-t border-black/[0.08] space-y-2.5 text-xs text-slate-600 font-mono">
-              <div class="flex items-center gap-2.5">
-                <span class="text-emerald-600 font-bold">✓</span>
-                <span>Instant Zip Download after checkout</span>
-              </div>
-              <div class="flex items-center gap-2.5">
-                <span class="text-emerald-600 font-bold">✓</span>
-                <span>Complete TypeScript &amp; React code</span>
-              </div>
-              <div class="flex items-center gap-2.5">
-                <span class="text-emerald-600 font-bold">✓</span>
-                <span>Tailwind CSS design token system</span>
-              </div>
-              <div class="flex items-center gap-2.5">
-                <span class="text-emerald-600 font-bold">✓</span>
-                <span>Quickstart setup guide &amp; documentation</span>
-              </div>
-              <div class="flex items-center gap-2.5">
-                <span class="text-emerald-600 font-bold">✓</span>
-                <span>Direct developer support response</span>
-              </div>
-            </div>
-
-            <!-- Author Signature -->
-            <div class="pt-5 border-t border-black/[0.08] flex items-center gap-3">
-              <div class="w-9 h-9 rounded-full bg-accent-primary/10 border border-accent-primary/30 flex items-center justify-center text-xs font-bold text-accent-primary shrink-0">
-                TP
-              </div>
-              <div>
-                <p class="text-xs font-semibold text-[#0F172A]">Created by Tanuj Pandey</p>
-                <p class="text-[10px] text-slate-500 font-mono">Full Stack Engineer &amp; Template Author</p>
-              </div>
-            </div>
-
-          </div>
+        <div class="lg:col-span-4">
+          <TemplatePurchasePanel template={template} />
         </div>
-
       </div>
 
-      <!-- Other Templates Showcase -->
-      {otherTemplates && otherTemplates.length > 0 && (
-        <section class="mt-20 md:mt-24 pt-12 border-t border-black/[0.08]">
-          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
-            <div>
-              <div class="flex items-center gap-2.5 mb-2">
-                <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
-                <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold">More Digital Assets</span>
-              </div>
-              <h2 class="text-2xl sm:text-3xl font-bold font-grotesk text-[#0F172A] tracking-tight">
-                Explore Other Commercial Templates
+      <!-- Full-Width Editorial Product Breakdown (Zero Empty Right-Column Void) -->
+      <div class="pt-12 sm:pt-16">
+        <TemplateDetailSections template={template} faqs={activeFaqs} />
+      </div>
+
+      <!-- Related Templates -->
+      {relatedTemplates.length > 0 && (
+        <section class="mt-16 sm:mt-20 pt-12 border-t border-slate-200/80 space-y-8">
+          <div class="flex items-end justify-between gap-4">
+            <div class="space-y-1">
+              <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold block">
+                More Releases
+              </span>
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+                Related Templates
               </h2>
             </div>
-            <a href="/templates" class="text-xs font-mono text-slate-600 hover:text-[#5E6AD2] transition-colors">
-              View All Templates ({allTemplates.length}) →
+            <a
+              href="/templates"
+              class="text-xs font-mono font-semibold text-[#0F172A] hover:text-[#5E6AD2] transition-colors shrink-0"
+            >
+              View All &rarr;
             </a>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
-            {otherTemplates.map((other, idx) => (
-              <TemplateCard template={other} index={idx} />
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            {relatedTemplates.map((rel, idx) => (
+              <TemplateCard template={rel} index={idx} />
             ))}
           </div>
         </section>
       )}
-
     </div>
+
+    <!-- Custom Development CTA -->
+    <ContactCTA
+      eyebrow="Customization & Setup"
+      heading={`Want ${template.displayName} tailored to your business?`}
+      description="Novastaq can customize this template with your brand identity, Sanity CMS, and custom workflows for a fixed milestone scope."
+      primaryLabel="Request Customization"
+      secondaryType="whatsapp"
+      intent="project"
+      service={template.recommendedServiceSlug || "web-development"}
+      project={slug}
+      source="template"
+      trackLocation="template_detail_cta"
+    />
   </div>
 </Layout>
 
-<style>
-  .template-portable-text {
-    color: #334155;
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 1.02rem;
-    line-height: 1.8;
-    max-width: 68ch;
-  }
-
-  .template-portable-text > :global(*:first-child) {
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-    border-top: 0 !important;
-  }
-
-  .template-portable-text :global(p) {
-    margin-top: 0;
-    margin-bottom: 1.25rem;
-    color: #334155;
-  }
-
-  .template-portable-text :global(h1),
-  .template-portable-text :global(h2) {
+<style is:global>
+  .prose-template h2,
+  .prose-template h3,
+  .prose-template h4 {
+    font-family: "Space Grotesk", sans-serif;
     color: #0F172A;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.45rem;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.25;
-    margin-top: 2.25rem;
-    margin-bottom: 0.85rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid rgba(15, 23, 42, 0.08);
-  }
-
-  .template-portable-text :global(h3) {
-    color: #0F172A;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.15rem;
     font-weight: 700;
     letter-spacing: -0.02em;
-    line-height: 1.3;
-    margin-top: 1.75rem;
-    margin-bottom: 0.6rem;
-  }
-
-  .template-portable-text :global(h4) {
-    color: #0F172A;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.82rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     margin-top: 1.5rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.6rem;
+    line-height: 1.3;
   }
 
-  .template-portable-text :global(a) {
-    color: #5E6AD2;
-    font-weight: 500;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-color: rgba(94, 106, 210, 0.35);
-    transition: text-decoration-color 180ms ease;
+  .prose-template h2:first-child,
+  .prose-template h3:first-child {
+    margin-top: 0;
   }
 
-  .template-portable-text :global(a:hover) {
-    text-decoration-color: #5E6AD2;
-  }
-
-  .template-portable-text :global(strong) {
-    color: #0F172A;
-    font-weight: 600;
-  }
-
-  .template-portable-text :global(ul) {
-    list-style-type: disc;
-    list-style-position: outside;
-    padding-left: 1.35rem;
-    margin-top: 0.75rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .template-portable-text :global(ol) {
-    list-style-type: decimal;
-    list-style-position: outside;
-    padding-left: 1.35rem;
-    margin-top: 0.75rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .template-portable-text :global(li) {
+  .prose-template p {
+    margin-bottom: 1rem;
     color: #334155;
-    padding-left: 0.25rem;
-    margin-bottom: 0.5rem;
-    line-height: 1.7;
   }
 
-  .template-portable-text :global(li::marker) {
-    color: #5E6AD2;
-    font-weight: 600;
+  .prose-template ul,
+  .prose-template ol {
+    margin-bottom: 1rem;
+    padding-left: 1.3rem;
   }
 
-  .template-portable-text :global(blockquote) {
-    border-left: 3px solid #5E6AD2;
-    background-color: #F8FAFF;
-    padding: 1rem 1.25rem;
-    border-radius: 0 0.75rem 0.75rem 0;
-    color: #1E293B;
-    margin: 1.65rem 0;
+  .prose-template ul {
+    list-style-type: disc;
   }
 
-  .template-portable-text :global(blockquote p:last-child) {
-    margin-bottom: 0;
+  .prose-template ol {
+    list-style-type: decimal;
   }
 
-  .template-portable-text :global(code) {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.84em;
-    padding: 0.18rem 0.45rem;
-    border-radius: 0.375rem;
-    background-color: rgba(94, 106, 210, 0.09);
-    color: #4A55B8;
+  .prose-template li {
+    margin-bottom: 0.4rem;
+    color: #334155;
   }
 
-  .template-portable-text :global(pre) {
-    background-color: #0F172A;
+  .prose-template code {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.85em;
+    background: #F1F5F9;
+    padding: 0.15rem 0.35rem;
+    border-radius: 0.35rem;
+    color: #0F172A;
+  }
+
+  .prose-template pre {
+    background: #0F172A;
     color: #E2E8F0;
-    padding: 1.15rem 1.25rem;
+    padding: 1rem 1.25rem;
     border-radius: 0.75rem;
     overflow-x: auto;
-    margin: 1.65rem 0;
+    margin: 1rem 0;
     font-size: 0.85rem;
-    line-height: 1.65;
+    line-height: 1.6;
   }
 
-  .template-portable-text :global(pre code) {
+  .prose-template pre code {
     background: transparent;
     color: inherit;
     padding: 0;
   }
 
-  .template-portable-text :global(img) {
-    width: 100%;
-    height: auto;
-    border-radius: 0.875rem;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    margin: 1.65rem 0;
-    max-width: 100%;
-  }
-
-  .template-portable-text :global(hr) {
-    border: 0;
-    border-top: 1px solid rgba(15, 23, 42, 0.08);
-    margin: 2rem 0;
+  .prose-template a {
+    color: #5E6AD2;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 </style>

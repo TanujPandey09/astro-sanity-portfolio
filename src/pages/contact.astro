@@ -4,6 +4,9 @@ export const prerender = false;
 import Layout from "../layouts/Layout.astro";
 import ContactInfo from "../components/Contact/ContactInfo.astro";
 import ContactForm from "../components/Contact/ContactForm.astro";
+import { fetchServiceOptionsForContact } from "../lib/services";
+
+const serviceOptions = await fetchServiceOptionsForContact();
 
 const pageTitle = "Contact | Tanuj Pandey & Novastaq";
 const pageDescription =
@@ -44,7 +47,7 @@ const breadcrumbs = [
 
           <!-- Right Column: Single Unified Contact Form -->
           <div class="lg:col-span-7">
-            <ContactForm />
+            <ContactForm serviceOptions={serviceOptions} />
           </div>
         </div>
       </div>

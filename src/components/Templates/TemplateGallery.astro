@@ -1,0 +1,191 @@
+---
+import { optimizeSanityImage, buildSanitySrcSet } from "../../lib/optimizeImage";
+import { resolveDemoMedia } from "../../lib/videoEmbed";
+import type { TemplateGalleryImage } from "../../lib/templates";
+
+interface Props {
+  title: string;
+  images: TemplateGalleryImage[];
+  demoVideoUrl?: string;
+}
+
+const { title, images = [], demoVideoUrl } = Astro.props;
+const demoMedia = resolveDemoMedia(demoVideoUrl);
+
+const prepared = images.map((img) => ({
+  alt: img.alt,
+  mainUrl: optimizeSanityImage(img.url, 1440, 88),
+  mainSrcSet: buildSanitySrcSet(img.url, [640, 960, 1440, 1800], 88),
+  thumbUrl: optimizeSanityImage(img.url, 360, 80),
+  fullUrl: optimizeSanityImage(img.url, 1920, 90),
+}));
+
+const primary = prepared[0];
+const sizes = "(max-width: 1024px) 94vw, 820px";
+---
+
+{primary && (
+  <section aria-label="Product screenshot gallery" class="space-y-4">
+    <!-- Main Unobstructed 16:10 Showcase Frame -->
+    <div class="relative rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/90 group">
+      <div class="relative aspect-[16/10] w-full overflow-hidden">
+        <img
+          id="tpl-gallery-main-img"
+          src={primary.mainUrl}
+          srcset={primary.mainSrcSet || undefined}
+          sizes={primary.mainSrcSet ? sizes : undefined}
+          alt={primary.alt}
+          loading="eager"
+          decoding="async"
+          class="w-full h-full object-cover object-top block transition-opacity duration-200"
+        />
+      </div>
+
+      <!-- Subtle Top-Right Controls: Expand + Optional Demo Video -->
+      <div class="absolute bottom-3 right-3 z-20 flex flex-wrap items-center gap-2">
+        {demoMedia && (
+          <button
+            type="button"
+            data-open-demo-modal
+            data-demo-kind={demoMedia.kind}
+            data-demo-src={demoMedia.src}
+            data-demo-poster={primary.mainUrl}
+            data-demo-title={`${title} — Demo Walkthrough`}
+            class="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#0F172A]/90 hover:bg-[#5E6AD2] text-white text-xs font-medium transition-colors cursor-pointer"
+          >
+            <span aria-hidden="true">&#9654;</span>
+            <span>Watch Walkthrough</span>
+          </button>
+        )}
+        <button
+          type="button"
+          id="tpl-gallery-expand-btn"
+          data-full-src={primary.fullUrl}
+          data-full-alt={primary.alt}
+          aria-label="Enlarge template screenshot"
+          class="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-white/95 hover:bg-white border border-slate-200 text-[#0F172A] hover:text-[#5E6AD2] text-xs font-medium shadow-xs transition-colors cursor-pointer"
+        >
+          <span>Expand</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Accessible Thumbnail Strip (shown only when 2+ real CMS images exist) -->
+    {prepared.length > 1 && (
+      <div
+        class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3"
+        role="group"
+        aria-label="Select template screenshot"
+      >
+        {prepared.map((img, idx) => (
+          <button
+            type="button"
+            data-gallery-thumb
+            data-main-url={img.mainUrl}
+            data-full-url={img.fullUrl}
+            data-alt={img.alt}
+            aria-pressed={idx === 0 ? "true" : "false"}
+            aria-label={`View screenshot ${idx + 1}: ${img.alt}`}
+            class={`relative aspect-[16/10] rounded-xl overflow-hidden border-2 transition-colors cursor-pointer bg-slate-100 ${
+              idx === 0 ? "border-[#5E6AD2]" : "border-slate-200 hover:border-slate-400"
+            }`}
+          >
+            <img
+              src={img.thumbUrl}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              class="w-full h-full object-cover object-top block"
+            />
+          </button>
+        ))}
+      </div>
+    )}
+
+    <!-- Accessible Native Dialog Lightbox for Enlarged Inspection -->
+    <dialog
+      id="tpl-gallery-lightbox"
+      class="backdrop:bg-[#0A0B0E]/85 bg-transparent p-4 max-w-6xl w-full m-auto"
+      aria-label="Enlarged template screenshot"
+    >
+      <div class="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-2xl">
+        <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between gap-4 bg-[#FAFAFB]">
+          <span id="tpl-lightbox-caption" class="text-sm font-medium text-[#0F172A] truncate">
+            {primary.alt}
+          </span>
+          <button
+            type="button"
+            id="tpl-lightbox-close"
+            class="min-h-[36px] px-3 py-1 rounded-lg border border-slate-300 bg-white hover:border-[#5E6AD2] hover:text-[#5E6AD2] text-xs font-medium text-[#0F172A] cursor-pointer"
+          >
+            Close &times;
+          </button>
+        </div>
+        <div class="bg-slate-950 max-h-[82vh] overflow-auto flex items-start justify-center p-2">
+          <img
+            id="tpl-lightbox-img"
+            src={primary.fullUrl}
+            alt={primary.alt}
+            class="w-full h-auto block rounded-lg"
+          />
+        </div>
+      </div>
+    </dialog>
+  </section>
+)}
+
+<script>
+  function initTemplateGallery() {
+    const mainImg = document.getElementById("tpl-gallery-main-img") as HTMLImageElement | null;
+    const expandBtn = document.getElementById("tpl-gallery-expand-btn") as HTMLButtonElement | null;
+    const lightbox = document.getElementById("tpl-gallery-lightbox") as HTMLDialogElement | null;
+    const lightboxImg = document.getElementById("tpl-lightbox-img") as HTMLImageElement | null;
+    const lightboxCaption = document.getElementById("tpl-lightbox-caption");
+    const closeBtn = document.getElementById("tpl-lightbox-close");
+    const thumbs = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-gallery-thumb]"));
+
+    if (!mainImg || mainImg.dataset.bound === "true") return;
+    mainImg.dataset.bound = "true";
+
+    thumbs.forEach((thumb) => {
+      thumb.addEventListener("click", () => {
+        const nextMain = thumb.dataset.mainUrl || "";
+        const nextFull = thumb.dataset.fullUrl || nextMain;
+        const nextAlt = thumb.dataset.alt || "";
+        if (!nextMain) return;
+
+        mainImg.removeAttribute("srcset");
+        mainImg.src = nextMain;
+        mainImg.alt = nextAlt;
+
+        if (expandBtn) {
+          expandBtn.dataset.fullSrc = nextFull;
+          expandBtn.dataset.fullAlt = nextAlt;
+        }
+
+        thumbs.forEach((t) => {
+          const active = t === thumb;
+          t.setAttribute("aria-pressed", String(active));
+          t.classList.toggle("border-[#5E6AD2]", active);
+          t.classList.toggle("border-slate-200", !active);
+        });
+      });
+    });
+
+    expandBtn?.addEventListener("click", () => {
+      if (!lightbox || !lightboxImg) return;
+      lightboxImg.src = expandBtn.dataset.fullSrc || mainImg.src;
+      lightboxImg.alt = expandBtn.dataset.fullAlt || mainImg.alt;
+      if (lightboxCaption) lightboxCaption.textContent = lightboxImg.alt;
+      lightbox.showModal();
+    });
+
+    closeBtn?.addEventListener("click", () => lightbox?.close());
+    lightbox?.addEventListener("click", (e) => {
+      if (e.target === lightbox) lightbox.close();
+    });
+  }
+
+  initTemplateGallery();
+  document.addEventListener("astro:page-load", initTemplateGallery);
+</script>

@@ -2,9 +2,34 @@
 export const prerender = false;
 
 import Layout from "../../layouts/Layout.astro";
-import { COMMERCIAL_SERVICES } from "../../data/services";
 import ContactCTA from "../../components/Contact/ContactCTA.astro";
-import { PiArrowUpRightBold, PiCheckCircleDuotone } from "react-icons/pi";
+import ProjectCard from "../../components/ProjectCard.astro";
+import { fetchAllServices } from "../../lib/services";
+import { useSanityClient, groq } from "astro-sanity";
+import { client as fallbackSanityClient } from "../../lib/sanityClient.js";
+
+const services = await fetchAllServices();
+
+// Fetch up to 3 featured published Sanity projects for real Selected Engineering Work proof
+let featuredProjects: any[] = [];
+const projQuery = groq`*[_type == "projects" && !(_id in path("drafts.**")) && defined(slug.current) && !defined(gumroadLink) && !(slug.current in [
+  "lumina-dental-premium-dental-website-template",
+  "apex-luxury-ultra-luxury-real-estate-and-architectural-web-template"
+])] | order(featured desc, _createdAt desc)[0...3]{
+  _id, _type, projectName, displayTitle, subtitle, "slug": slug.current,
+  excerpt, category, tags, techStack, role, projectCategory, ownershipType,
+  engagementType, individualRole, contributionSummary, attribution, publicProductUrl,
+  projectStatus, BackgroundImage{ asset->{ url } }, FeatureImage{ asset->{ url } },
+  demoVideo{ asset->{ url } }
+}`;
+try {
+  const res = await useSanityClient().fetch(projQuery);
+  featuredProjects = Array.isArray(res) && res.length > 0 ? res : await fallbackSanityClient.fetch(projQuery);
+} catch {
+  try {
+    featuredProjects = await fallbackSanityClient.fetch(projQuery);
+  } catch {}
+}
 
 const siteUrl = "https://tanujbuilds.site";
 const breadcrumbs = [
@@ -16,100 +41,132 @@ const catalogJsonLd = {
   "@type": "OfferCatalog",
   "@id": `${siteUrl}/services#catalog`,
   name: "Novastaq Studio Commercial Engineering Services",
-  itemListElement: COMMERCIAL_SERVICES.map((svc) => ({
+  itemListElement: services.map((svc) => ({
     "@type": "Offer",
     itemOffered: {
       "@type": "Service",
-      name: svc.shortTitle,
-      description: svc.metaDescription,
+      name: svc.displayTitle,
+      description: svc.shortDescription,
       url: `${siteUrl}/services/${svc.slug}`,
       provider: { "@id": `${siteUrl}/agency#organization` },
     },
   })),
 };
+
+const deliverySteps = [
+  { num: "01", title: "Discovery & Scope", detail: "Written requirements, system architecture, and milestone plan before coding." },
+  { num: "02", title: "Design & Modeling", detail: "Responsive UI hierarchy, PostgreSQL/Sanity CMS schema, and API contracts." },
+  { num: "03", title: "Iterative Engineering", detail: "Strict TypeScript builds deployed regularly to private staging links." },
+  { num: "04", title: "QA & Handover", detail: "Accessibility, technical SEO, and production launch with 100% repo ownership." },
+];
 ---
 
 <Layout
   title="Web, SaaS, AI & White-Label Development Services | Novastaq Studio"
-  description="Explore 7 commercial full-stack engineering services by Tanuj Pandey & Novastaq Studio: custom websites, SaaS MVPs, AI integration, white-label development, redesigns, React/Next.js, and maintenance."
+  description="CMS-managed commercial full-stack engineering services by Tanuj Pandey & Novastaq Studio: custom websites, SaaS platforms, AI integration, white-label engineering, redesigns, and support."
   schemaType="CollectionPage"
   breadcrumbs={breadcrumbs}
   jsonLd={catalogJsonLd}
 >
-  <div class="bg-white text-[#0F172A]">
-    <!-- Dark Editorial Hero -->
-    <section class="bg-[#0B111A] text-white pt-28 pb-16 sm:pt-32 sm:pb-20 border-b border-white/10">
+  <div class="min-h-screen bg-white text-[#0F172A] selection:bg-[#5E6AD2]/20 overflow-x-clip">
+    <!-- Top Dark Header Spacer Band -->
+    <div class="bg-[#0A0B0E] pt-24 pb-5 border-b border-white/10">
       <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 text-xs font-mono text-slate-400">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-mono text-slate-400">
           <a href="/" class="hover:text-white transition-colors">Home</a>
           <span aria-hidden="true">/</span>
           <span class="text-white">Services</span>
         </nav>
+      </div>
+    </div>
 
-        <div class="max-w-3xl space-y-4">
-          <span class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#38BDF8] font-semibold">
-            <span class="w-4 h-px bg-[#38BDF8]" aria-hidden="true"></span>
-            Novastaq Studio · Commercial Services
-          </span>
-          <h1 class="font-grotesk font-bold text-4xl sm:text-5xl lg:text-[54px] tracking-[-0.03em] leading-[1.06] text-white">
-            Engineering Services Built for <span class="text-[#38BDF8]">Revenue &amp; Scale.</span>
+    <!-- Editorial Capabilities Hero -->
+    <section class="bg-white border-b border-slate-200/90 py-14 sm:py-20">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl space-y-6" data-motion="mask-reveal">
+          <div class="flex items-center gap-2.5" data-motion-line>
+            <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
+            <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2]">
+              Novastaq Studio · {services.length} Engineering Capabilities
+            </span>
+          </div>
+          <h1 class="font-grotesk font-bold text-4xl sm:text-5xl lg:text-[62px] text-[#0F172A] tracking-[-0.038em] leading-[1.02]" data-motion-line>
+            Engineering capabilities built for production.
           </h1>
-          <p class="text-base sm:text-lg text-slate-300 leading-[1.65]">
-            Direct founder-led execution across websites, SaaS platforms, AI workflows, and white-label agency builds — scoped transparently with 100% repository ownership.
+          <p class="text-base sm:text-lg text-slate-600 leading-[1.68] max-w-2xl" data-motion-line>
+            Direct founder-led execution across custom websites, multi-tenant SaaS products, applied AI workflows, and white-label agency builds — delivered with clean TypeScript and 100% repository ownership.
           </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1" data-motion-line>
+            <a
+              href="/contact?intent=project&source=services"
+              data-track-event="project_cta_click"
+              data-track-location="services_hero"
+              class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-[#0F172A] hover:bg-[#5E6AD2] text-white font-grotesk font-semibold text-sm transition-colors"
+            >
+              <span>Discuss Your Project</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+            <a
+              href="#services-directory"
+              class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-white border border-slate-300 hover:border-[#5E6AD2] hover:text-[#5E6AD2] text-[#0F172A] font-grotesk font-semibold text-sm transition-colors"
+            >
+              <span>Explore Capabilities</span>
+              <span aria-hidden="true">&darr;</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 7 Service Cards Grid -->
-    <section class="py-16 sm:py-20 bg-white">
+    <!-- CMS-Driven Services Editorial Directory -->
+    <section id="services-directory" class="py-14 sm:py-20 bg-white">
       <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {COMMERCIAL_SERVICES.map((service, idx) => (
-            <article class="group rounded-2xl bg-white border border-black/[0.08] hover:border-[#2563EB]/50 p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all duration-200 hover:-translate-y-0.5 shadow-xs">
-              <div class="space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-mono uppercase tracking-[0.12em] text-[#2563EB] font-semibold">
-                    0{idx + 1} · {service.category}
-                  </span>
+        <div class="divide-y divide-slate-200/90 border-t border-b border-slate-200/90" data-motion="stagger-group">
+          {services.map((service, idx) => (
+            <article class="group py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start" data-motion-item>
+              <div class="lg:col-span-4 space-y-2">
+                <div class="flex items-center gap-3 text-xs font-mono text-slate-500">
+                  <span class="text-[#5E6AD2] font-semibold">{String(idx + 1).padStart(2, "0")}</span>
+                  <span>&middot;</span>
+                  <span>{service.categoryLabel}</span>
                 </div>
-
-                <div>
-                  <h2 class="font-grotesk font-bold text-xl sm:text-2xl text-[#0F172A] tracking-[-0.02em] leading-snug">
-                    <a
-                      href={`/services/${service.slug}`}
-                      data-track-event="view_service"
-                      data-track-label={service.slug}
-                      class="hover:text-[#2563EB] transition-colors"
-                    >
-                      {service.shortTitle}
-                    </a>
-                  </h2>
-                  <p class="text-sm text-slate-600 mt-2 leading-relaxed">
-                    {service.valueProp}
-                  </p>
-                </div>
-
-                <ul class="space-y-2 pt-2 border-t border-black/[0.06] text-xs text-slate-700">
-                  {service.deliverables.slice(0, 3).map((item) => (
-                    <li class="flex items-start gap-2">
-                      <PiCheckCircleDuotone className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                <h2 class="font-grotesk font-bold text-2xl sm:text-[26px] text-[#0F172A] tracking-[-0.025em] leading-snug">
+                  <a
+                    href={`/services/${service.slug}`}
+                    data-track-event="view_service"
+                    data-track-label={service.slug}
+                    class="hover:text-[#5E6AD2] transition-colors"
+                  >
+                    {service.displayTitle}
+                  </a>
+                </h2>
               </div>
 
-              <div class="pt-4 border-t border-black/[0.06] flex items-center justify-between gap-3">
-                <span class="text-xs font-mono font-semibold text-[#0F172A]">{service.pricingGuidance}</span>
+              <div class="lg:col-span-5 space-y-4">
+                <p class="text-[15px] sm:text-base text-slate-600 leading-[1.68]">
+                  {service.shortDescription}
+                </p>
+                {service.technologyStack.length > 0 && (
+                  <p class="text-xs font-mono text-slate-500">
+                    {service.technologyStack.slice(0, 5).join(" · ")}
+                  </p>
+                )}
+              </div>
+
+              <div class="lg:col-span-3 flex flex-col lg:items-end justify-between gap-3">
+                {service.pricing?.formattedPrice && (
+                  <span class="text-xs font-mono font-semibold text-[#0F172A]">
+                    {service.pricing.formattedPrice}
+                  </span>
+                )}
                 <a
                   href={`/services/${service.slug}`}
                   data-track-event="view_service"
                   data-track-label={service.slug}
-                  class="inline-flex items-center gap-1 text-xs font-mono font-semibold text-[#2563EB] hover:text-[#1D4ED8] shrink-0"
+                  class="inline-flex items-center gap-1.5 min-h-[42px] px-5 py-2 rounded-xl border border-slate-300 group-hover:border-[#5E6AD2] group-hover:bg-[#5E6AD2] text-[#0F172A] group-hover:text-white font-grotesk font-semibold text-xs transition-colors"
                 >
-                  <span>View Service</span>
-                  <PiArrowUpRightBold className="w-3.5 h-3.5" />
+                  <span>Explore Service</span>
+                  <span aria-hidden="true">&rarr;</span>
                 </a>
               </div>
             </article>
@@ -118,10 +175,61 @@ const catalogJsonLd = {
       </div>
     </section>
 
+    <!-- Concise Delivery Approach -->
+    <section class="py-14 sm:py-20 bg-[#FAFAFB] border-y border-slate-200/90">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-10 space-y-2">
+          <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold block">
+            Execution Rhythm
+          </span>
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+            How engagements move from scope to production.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" data-motion="stagger-group">
+          {deliverySteps.map((step) => (
+            <div class="pt-5 border-t-2 border-[#0F172A] space-y-2" data-motion-item>
+              <span class="text-xs font-mono font-semibold text-[#5E6AD2]">{step.num}</span>
+              <h3 class="font-grotesk font-bold text-lg text-[#0F172A]">{step.title}</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">{step.detail}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Real CMS Selected Engineering Work -->
+    {featuredProjects.length > 0 && (
+      <section class="py-14 sm:py-20 bg-white">
+        <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="space-y-1.5">
+              <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold block">
+                Selected Work
+              </span>
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+                Verified Engineering Case Studies
+              </h2>
+            </div>
+            <a href="/projects" class="text-xs font-mono font-semibold text-[#0F172A] hover:text-[#5E6AD2] transition-colors">
+              View All Projects &rarr;
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7" data-motion="stagger-group">
+            {featuredProjects.map((proj, idx) => (
+              <ProjectCard project={proj} index={idx} context="portfolio" />
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
     <ContactCTA
       eyebrow="Start a Project"
-      heading="Not sure which service fits your roadmap?"
-      description="Share your goals, technical stack, or product requirements and we'll outline a clear, milestone-based engineering scope."
+      heading="Not sure which capability fits your roadmap?"
+      description="Share your goals, technical stack, or product requirements and we'll outline a practical, milestone-based scope."
       primaryLabel="Discuss Your Requirements"
       secondaryType="whatsapp"
       intent="project"

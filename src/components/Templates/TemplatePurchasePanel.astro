@@ -1,0 +1,208 @@
+---
+import { buildContactHref } from "../../lib/contact/config";
+import type { TemplateItem } from "../../lib/templates";
+
+interface Props {
+  template: TemplateItem;
+}
+
+const { template } = Astro.props;
+
+const customizeHref = buildContactHref({
+  intent: "project",
+  service: template.recommendedServiceSlug || "web-development",
+  project: template.slug.current,
+  source: "template",
+});
+---
+
+<!-- Sticky Desktop Commercial Purchase Panel -->
+<aside
+  aria-label="Purchase and license details"
+  class="lg:sticky lg:top-24 rounded-2xl bg-white border border-slate-200/90 p-6 sm:p-7 space-y-6"
+>
+  <!-- Pricing Header -->
+  <div class="space-y-1.5">
+    <span class="text-xs font-medium text-[#5E6AD2] block">
+      {template.categoryLabel} Template
+    </span>
+
+    {template.price ? (
+      <div class="flex items-baseline gap-2.5 font-mono">
+        <span class="text-3xl sm:text-4xl font-bold text-[#0F172A] tracking-tight">
+          {template.price}
+        </span>
+        <span class="text-xs font-medium text-slate-500 uppercase">
+          {template.currency}
+        </span>
+        {template.originalPrice && (
+          <span class="text-sm line-through text-slate-400">
+            {template.originalPrice}
+          </span>
+        )}
+      </div>
+    ) : (
+      <p class="text-lg font-grotesk font-bold text-[#0F172A]">
+        Contact for Pricing
+      </p>
+    )}
+
+    <p class="text-xs text-slate-600 leading-relaxed">
+      One-time purchase &middot; Instant download via Gumroad
+    </p>
+  </div>
+
+  <!-- Primary & Secondary Actions -->
+  <div class="space-y-2.5">
+    {template.gumroadLink ? (
+      <a
+        href={template.gumroadLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track-event="template_purchase_click"
+        data-track-label={template.displayName}
+        class="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-xl bg-[#5E6AD2] hover:bg-[#4854B8] text-white font-grotesk font-semibold text-sm transition-colors"
+      >
+        <span>Buy Template {template.price ? `(${template.price})` : ""}</span>
+        <span aria-hidden="true">&#8599;</span>
+      </a>
+    ) : (
+      <a
+        href={customizeHref}
+        data-track-event="project_cta_click"
+        data-track-location="template_purchase_fallback"
+        data-track-label={template.displayName}
+        class="w-full inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-xl bg-[#5E6AD2] hover:bg-[#4854B8] text-white font-grotesk font-semibold text-sm transition-colors"
+      >
+        <span>Inquire About This Template</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    )}
+
+    {template.demoLink && (
+      <a
+        href={template.demoLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track-event="demo_click"
+        data-track-label={template.displayName}
+        class="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-[#FAFAFB] hover:bg-slate-100 border border-slate-300 hover:border-[#5E6AD2] hover:text-[#5E6AD2] text-[#0F172A] font-grotesk font-semibold text-sm transition-colors"
+      >
+        <span>Live Preview</span>
+        <span aria-hidden="true">&#8599;</span>
+      </a>
+    )}
+
+    {template.gitHubLink && (
+      <a
+        href={template.gitHubLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="w-full inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-white border border-slate-200 hover:border-[#5E6AD2] hover:text-[#5E6AD2] text-xs font-mono font-medium text-slate-700 transition-colors"
+      >
+        <span>View Repository</span>
+        <span aria-hidden="true">&#8599;</span>
+      </a>
+    )}
+  </div>
+
+  <!-- Verified Package & Policy Summary -->
+  <div class="pt-5 border-t border-slate-200/80 space-y-4">
+    {template.included.length > 0 && (
+      <div class="space-y-2.5">
+        <h2 class="text-xs font-mono uppercase tracking-[0.08em] text-slate-500 font-semibold">
+          Included in Download
+        </h2>
+        <ul class="space-y-2 text-sm text-slate-700">
+          {template.included.slice(0, 5).map((item) => (
+            <li class="flex items-start gap-2.5">
+              <span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#5E6AD2] shrink-0" aria-hidden="true"></span>
+              <span class="leading-snug">{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    <dl class="pt-4 border-t border-slate-100 space-y-2.5 text-xs">
+      <div>
+        <dt class="text-slate-500">License</dt>
+        <dd class="text-[#0F172A] font-medium mt-0.5">{template.licenseSummary}</dd>
+      </div>
+      <div>
+        <dt class="text-slate-500">Updates</dt>
+        <dd class="text-[#0F172A] font-medium mt-0.5">{template.updatePolicy}</dd>
+      </div>
+      <div>
+        <dt class="text-slate-500">Support</dt>
+        <dd class="text-[#0F172A] font-medium mt-0.5">{template.supportPolicy}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <!-- Custom Setup Link -->
+  <div class="pt-4 border-t border-slate-200/80 text-xs text-slate-600 flex items-center justify-between gap-2">
+    <span>Need custom branding or CMS setup?</span>
+    <a
+      href={customizeHref}
+      data-track-event="project_cta_click"
+      data-track-location="template_panel_customize"
+      data-track-label={template.displayName}
+      class="font-semibold text-[#5E6AD2] hover:text-[#4854B8] shrink-0"
+    >
+      Hire Novastaq &rarr;
+    </a>
+  </div>
+</aside>
+
+<!-- Compact Mobile Bottom Purchase Bar (< lg only, safe bottom clearance) -->
+<div
+  class="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]"
+  style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));"
+  aria-label="Quick purchase bar"
+>
+  <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
+    <div class="min-w-0">
+      <span class="block text-xs text-slate-500 truncate">{template.displayName}</span>
+      {template.price && (
+        <span class="font-mono font-bold text-base text-[#0F172A]">
+          {template.price} <span class="text-[11px] font-normal text-slate-500">{template.currency}</span>
+        </span>
+      )}
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      {template.demoLink && (
+        <a
+          href={template.demoLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track-event="demo_click"
+          data-track-label={template.displayName}
+          class="inline-flex items-center justify-center min-h-[42px] px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs font-grotesk font-semibold text-[#0F172A]"
+        >
+          Preview
+        </a>
+      )}
+      {template.gumroadLink ? (
+        <a
+          href={template.gumroadLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track-event="template_purchase_click"
+          data-track-label={template.displayName}
+          class="inline-flex items-center justify-center min-h-[42px] px-4 py-2 rounded-lg bg-[#5E6AD2] hover:bg-[#4854B8] text-xs font-grotesk font-semibold text-white"
+        >
+          Buy Template &#8599;
+        </a>
+      ) : (
+        <a
+          href={customizeHref}
+          class="inline-flex items-center justify-center min-h-[42px] px-4 py-2 rounded-lg bg-[#5E6AD2] text-xs font-grotesk font-semibold text-white"
+        >
+          Inquire &rarr;
+        </a>
+      )}
+    </div>
+  </div>
+</div>

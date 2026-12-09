@@ -4,19 +4,24 @@ import ProjectCard from "../ProjectCard.astro";
 export interface Props {
   projects: any[];
   context?: "portfolio" | "agency";
-  columns?: 2 | 3;
+  columns?: 1 | 2 | 3;
 }
 
-const { projects = [], context = "portfolio", columns = 3 } = Astro.props;
+const { projects = [], context = "portfolio", columns } = Astro.props;
+
+// Adaptive grid: eliminates awkward empty 3rd-column voids when a category has 1 or 2 items
+const count = projects.length;
+const resolvedCols = columns ?? (count === 1 ? 1 : count === 2 ? 2 : 3);
 const gridCols =
-  columns === 2
-    ? "grid-cols-1 md:grid-cols-2"
-    : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
+  resolvedCols === 1
+    ? "grid-cols-1 max-w-3xl"
+    : resolvedCols === 2
+      ? "grid-cols-1 md:grid-cols-2"
+      : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
 ---
 
-<div class={`grid ${gridCols} gap-6`}>
+<div class={`grid ${gridCols} gap-7`} data-motion="stagger-group">
   {projects.map((project, index) => (
     <ProjectCard project={project} index={index} context={context} />
   ))}
 </div>
-

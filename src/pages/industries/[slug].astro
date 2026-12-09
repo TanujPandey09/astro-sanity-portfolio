@@ -2,36 +2,55 @@
 export const prerender = false;
 
 import Layout from "../../layouts/Layout.astro";
-import { INDUSTRY_SOLUTIONS, getIndustryBySlug } from "../../data/industries";
-import { getServiceBySlug } from "../../data/services";
 import ContactCTA from "../../components/Contact/ContactCTA.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import TemplateCard from "../../components/TemplateCard.astro";
+import { fetchAllIndustries, fetchIndustryBySlug } from "../../lib/industries";
+import { fetchServiceBySlug } from "../../lib/services";
+import { resolvePageSeo } from "../../lib/seo/resolveSeo";
 import { buildContactHref } from "../../lib/contact/config";
-import { PiArrowUpRightBold, PiCheckCircleDuotone } from "react-icons/pi";
 
 const slug = String(Astro.params.slug || "").replace(/^\/+|\/+$/g, "");
-const industry = getIndustryBySlug(slug);
+const industry = await fetchIndustryBySlug(slug);
 
 if (!industry) {
-  return Astro.redirect("/industries", 301);
+  Astro.response.status = 404;
+  return Astro.rewrite("/404");
 }
 
-const recommendedService = getServiceBySlug(industry.recommendedServiceSlug);
-const otherIndustries = INDUSTRY_SOLUTIONS.filter((i) => i.slug !== industry.slug);
-const siteUrl = "https://tanujbuilds.site";
-const canonicalURL = `${siteUrl}/industries/${industry.slug}`;
+const allIndustries = await fetchAllIndustries();
+const otherIndustries = allIndustries.filter((i) => i.slug !== industry.slug);
+const recommendedService =
+  industry.relatedServices[0] ||
+  (await fetchServiceBySlug(industry.recommendedServiceSlug).then((s) =>
+    s ? { slug: s.slug, title: s.displayTitle, summary: s.shortDescription, href: `/services/${s.slug}` } : null
+  ));
 
+const siteUrl = "https://tanujbuilds.site";
+const fallbackTitle = `${industry.name} Website & SaaS Development | Novastaq Studio`;
+const fallbackDescription = industry.shortDescription || industry.heroDescription;
+
+const resolvedSeo = resolvePageSeo({
+  pathname: `/industries/${industry.slug}`,
+  seo: industry.seo,
+  documentTitle: fallbackTitle,
+  documentExcerpt: fallbackDescription,
+  documentImage: industry.coverImageUrl || industry.heroMediaUrl,
+});
+
+const canonicalURL = resolvedSeo.canonicalUrl;
 const breadcrumbs = [
   { name: "Home", path: "/" },
   { name: "Industries", path: "/industries" },
-  { name: industry.shortTitle, path: `/industries/${industry.slug}` },
+  { name: industry.name, path: `/industries/${industry.slug}` },
 ];
 
-const industryJsonLd = [
+const jsonLdNodes: Record<string, unknown>[] = [
   {
     "@type": "Service",
     "@id": `${canonicalURL}#service`,
-    name: `${industry.shortTitle} Web & Product Development`,
-    description: industry.metaDescription,
+    name: `${industry.name} Web & Product Development`,
+    description: resolvedSeo.description,
     url: canonicalURL,
     provider: {
       "@type": "Organization",
@@ -41,217 +60,232 @@ const industryJsonLd = [
     },
     areaServed: "Worldwide",
   },
-  {
+];
+
+if (industry.faqs.length > 0) {
+  jsonLdNodes.push({
     "@type": "FAQPage",
     "@id": `${canonicalURL}#faq`,
     mainEntity: industry.faqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.answer,
-      },
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
     })),
-  },
-];
+  });
+}
+
+const hasRelatedWork = industry.relatedProjects.length > 0 || industry.relatedTemplates.length > 0;
 ---
 
 <Layout
-  title={industry.metaTitle}
-  description={industry.metaDescription}
+  title={fallbackTitle}
+  description={fallbackDescription}
+  image={industry.coverImageUrl || industry.heroMediaUrl}
+  seo={industry.seo}
   schemaType="WebPage"
   breadcrumbs={breadcrumbs}
-  jsonLd={industryJsonLd}
+  jsonLd={jsonLdNodes}
 >
-  <div class="bg-white text-[#0F172A]">
-    <!-- 1. Dark Editorial Hero -->
-    <section class="bg-[#0B111A] text-white pt-28 pb-16 sm:pt-32 sm:pb-20 border-b border-white/10">
-      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400">
+  <div class="min-h-screen bg-white text-[#0F172A] selection:bg-[#5E6AD2]/20 overflow-x-clip">
+    <!-- Top Dark Header Spacer -->
+    <div class="bg-[#0A0B0E] pt-24 pb-5 border-b border-white/10">
+      <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400">
           <a href="/" class="hover:text-white transition-colors">Home</a>
           <span aria-hidden="true">/</span>
           <a href="/industries" class="hover:text-white transition-colors">Industries</a>
           <span aria-hidden="true">/</span>
-          <span class="text-white">{industry.shortTitle}</span>
+          <span class="text-white truncate">{industry.name}</span>
         </nav>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-          <div class="lg:col-span-7 space-y-5">
-            <span class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#38BDF8] font-semibold">
-              <span class="w-4 h-px bg-[#38BDF8]" aria-hidden="true"></span>
-              Novastaq Studio · {industry.eyebrow}
-            </span>
-            <h1 class="font-grotesk font-bold text-3xl sm:text-5xl lg:text-[50px] tracking-[-0.03em] leading-[1.08] text-white">
-              {industry.h1}
-            </h1>
-            <p class="text-base sm:text-lg text-slate-300 leading-[1.65]">
-              {industry.summary}
-            </p>
-            <div class="flex flex-wrap items-center gap-3.5 pt-2">
-              <a
-                href={buildContactHref({
-                  intent: "project",
-                  industry: industry.slug,
-                  service: industry.recommendedServiceSlug,
-                  source: "industry",
-                })}
-                data-track-event="project_cta_click"
-                data-track-location={`industry_hero_${industry.slug}`}
-                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-grotesk font-semibold text-sm transition-colors"
-              >
-                <span>Discuss Your Requirements</span>
-                <span aria-hidden="true">→</span>
-              </a>
-              <a
-                href={industry.demoAsset.href}
-                data-track-event="demo_click"
-                data-track-label={industry.demoAsset.name}
-                class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white/[0.06] border border-white/15 text-white hover:bg-white/10 font-mono text-xs font-semibold transition-colors"
-              >
-                <span>Inspect {industry.demoAsset.name}</span>
-                <PiArrowUpRightBold className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          </div>
-
-          <!-- Featured Demonstration / Proof Asset Card (Accurately Labeled) -->
-          <div class="lg:col-span-5 rounded-2xl bg-[#121A26] border border-white/10 p-6 space-y-4">
-            <span class="inline-flex px-2.5 py-1 rounded-full bg-[#2563EB]/20 border border-[#38BDF8]/30 text-[11px] font-mono text-[#38BDF8] font-semibold">
-              {industry.demoAsset.classification}
-            </span>
-            <h2 class="font-grotesk font-bold text-2xl text-white">
-              {industry.demoAsset.name}
-            </h2>
-            <p class="text-sm text-slate-300 leading-relaxed">
-              {industry.demoAsset.description}
-            </p>
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-              <a
-                href={industry.demoAsset.href}
-                class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#38BDF8] hover:text-white transition-colors"
-              >
-                <span>Explore {industry.demoAsset.name}</span>
-                <PiArrowUpRightBold className="w-3.5 h-3.5" />
-              </a>
-              {industry.demoAsset.secondaryHref && (
-                <a
-                  href={industry.demoAsset.secondaryHref}
-                  class="text-xs font-mono text-slate-400 hover:text-white transition-colors"
-                >
-                  · {industry.demoAsset.secondaryLabel}
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
       </div>
-    </section>
+    </div>
 
-    <!-- 2. Industry-Specific Capabilities -->
-    <section class="py-16 sm:py-20 bg-white border-b border-black/[0.08]">
-      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-2xl mb-10">
-          <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#2563EB] font-semibold block mb-2">
-            Key Capabilities
-          </span>
-          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl lg:text-4xl text-[#0F172A] tracking-[-0.02em]">
-            What We Engineer for {industry.shortTitle}
-          </h2>
+    <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+      <!-- Editorial Industry Hero -->
+      <header class="py-12 sm:py-16 lg:py-20 border-b border-slate-200/90 max-w-4xl space-y-5" data-motion="mask-reveal">
+        <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2] block" data-motion-line>
+          {industry.heroEyebrow}
+        </span>
+        <h1 class="font-grotesk font-bold text-3xl sm:text-5xl lg:text-[54px] text-[#0F172A] tracking-[-0.036em] leading-[1.04]" data-motion-line>
+          {industry.heroHeading}
+        </h1>
+        <p class="text-base sm:text-lg text-slate-600 leading-[1.7] max-w-2xl" data-motion-line>
+          {industry.heroDescription}
+        </p>
+        <div class="flex flex-wrap items-center gap-3 pt-2" data-motion-line>
+          <a
+            href={buildContactHref({
+              intent: "project",
+              industry: industry.slug,
+              service: industry.recommendedServiceSlug,
+              source: "industry",
+            })}
+            data-track-event="project_cta_click"
+            data-track-location={`industry_hero_${industry.slug}`}
+            class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-[#0F172A] hover:bg-[#5E6AD2] text-white font-grotesk font-semibold text-sm transition-colors"
+          >
+            <span>Discuss Your Requirements</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          {recommendedService && (
+            <a
+              href={recommendedService.href}
+              data-track-event="view_service"
+              data-track-label={recommendedService.slug}
+              class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-white border border-slate-300 hover:border-[#5E6AD2] hover:text-[#5E6AD2] text-[#0F172A] font-grotesk font-semibold text-sm transition-colors"
+            >
+              <span>{recommendedService.title}</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          )}
         </div>
+      </header>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {industry.keyCapabilities.map((cap, idx) => (
-            <div class="rounded-2xl bg-[#F8FAFC] border border-black/[0.08] p-6 sm:p-7 space-y-2.5">
-              <span class="text-xs font-mono font-bold text-[#2563EB]">0{idx + 1}</span>
-              <h3 class="font-grotesk font-bold text-lg sm:text-xl text-[#0F172A]">{cap.title}</h3>
-              <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">{cap.detail}</p>
+      <div class="divide-y divide-slate-200/90">
+        <!-- Industry Business Problems (Conditional) -->
+        {industry.businessProblems.length > 0 && (
+          <section class="py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+            <div class="lg:col-span-4 space-y-1.5" data-motion-item>
+              <span class="text-xs font-mono text-slate-400">Challenges</span>
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+                Industry Bottlenecks
+              </h2>
             </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Ideal Fit + FAQs + Cross-Links -->
-    <section class="py-16 sm:py-20 bg-white">
-      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
-        <div class="lg:col-span-7 space-y-8">
-          <div class="space-y-4">
-            <h2 class="font-grotesk font-bold text-2xl text-[#0F172A]">Best Suited For</h2>
-            <ul class="space-y-2.5 text-sm sm:text-[15px] text-slate-700">
-              {industry.idealFor.map((item) => (
-                <li class="flex items-start gap-2.5">
-                  <PiCheckCircleDuotone className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
-                  <span>{item}</span>
+            <ul class="lg:col-span-8 divide-y divide-slate-200/70 border-t border-slate-200/70">
+              {industry.businessProblems.map((prob, idx) => (
+                <li class="py-4 flex items-start gap-4" data-motion-item>
+                  <span class="text-xs font-mono text-[#5E6AD2] font-semibold pt-1 shrink-0">{String(idx + 1).padStart(2, "0")}</span>
+                  <div>
+                    <h3 class="font-grotesk font-semibold text-base text-[#0F172A]">{prob.title}</h3>
+                    <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed mt-1">{prob.description}</p>
+                  </div>
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
+        )}
 
-          <div class="space-y-4">
-            <h2 class="font-grotesk font-bold text-2xl text-[#0F172A]">Common Questions</h2>
-            <div class="divide-y divide-black/[0.08] border-y border-black/[0.08]">
-              {industry.faqs.map((faq) => (
-                <details class="group py-4" open>
-                  <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-grotesk font-semibold text-base text-[#0F172A]">
-                    <span>{faq.question}</span>
-                    <span class="text-[#2563EB] font-mono text-sm shrink-0 group-open:rotate-45 transition-transform">+</span>
-                  </summary>
-                  <p class="text-sm sm:text-[15px] text-slate-600 leading-[1.65] mt-2.5 pr-6">
-                    {faq.answer}
-                  </p>
-                </details>
+        <!-- Industry Capabilities -->
+        {industry.capabilities.length > 0 && (
+          <section class="py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+            <div class="lg:col-span-4 space-y-1.5" data-motion-item>
+              <span class="text-xs font-mono text-slate-400">Capabilities</span>
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+                What We Engineer for {industry.name}
+              </h2>
+            </div>
+            <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
+              {industry.capabilities.map((cap, idx) => (
+                <div class="pt-4 border-t border-slate-200/90 space-y-1.5" data-motion-item>
+                  <span class="text-xs font-mono text-[#5E6AD2] font-semibold">{String(idx + 1).padStart(2, "0")}</span>
+                  <h3 class="font-grotesk font-bold text-lg text-[#0F172A]">{cap.title}</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">{cap.description}</p>
+                </div>
               ))}
             </div>
-          </div>
-        </div>
+          </section>
+        )}
 
-        <div class="lg:col-span-5 space-y-6">
-          {recommendedService && (
-            <div class="rounded-2xl bg-[#F8FAFC] border border-black/[0.08] p-6 space-y-3">
-              <span class="text-[11px] font-mono uppercase tracking-[0.12em] text-[#2563EB] font-semibold">
-                Recommended Service
-              </span>
-              <h3 class="font-grotesk font-bold text-xl text-[#0F172A]">{recommendedService.shortTitle}</h3>
-              <p class="text-sm text-slate-600 leading-relaxed">{recommendedService.valueProp}</p>
-              <a
-                href={`/services/${recommendedService.slug}`}
-                class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#2563EB] hover:text-[#1D4ED8] pt-1"
-              >
-                <span>View Service Scope &amp; Pricing</span>
-                <PiArrowUpRightBold className="w-3.5 h-3.5" />
-              </a>
+        <!-- Real CMS Projects & Commercial Templates (Zero Resume Mentions) -->
+        {hasRelatedWork && (
+          <section class="py-12 sm:py-16 space-y-8" data-motion="stagger-group">
+            <div class="space-y-1.5" data-motion-item>
+              <span class="text-xs font-mono text-slate-400">Live Work &amp; Templates</span>
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+                Relevant Systems &amp; Demonstrations
+              </h2>
             </div>
-          )}
 
-          <div class="space-y-3">
-            <h3 class="font-grotesk font-bold text-lg text-[#0F172A]">Other Industries</h3>
-            <div class="grid grid-cols-1 gap-2.5">
-              {otherIndustries.map((other) => (
-                <a
-                  href={`/industries/${other.slug}`}
-                  class="group flex items-center justify-between p-3.5 rounded-xl bg-[#F8FAFC] border border-black/[0.08] hover:border-[#2563EB]/50 transition-colors"
-                >
-                  <span class="font-grotesk font-semibold text-sm text-[#0F172A] group-hover:text-[#2563EB]">
-                    {other.shortTitle}
-                  </span>
-                  <PiArrowUpRightBold className="w-4 h-4 text-[#2563EB]" />
-                </a>
-              ))}
+            {industry.relatedProjects.length > 0 && (
+              <div class={`grid grid-cols-1 ${industry.relatedProjects.length === 1 ? "max-w-2xl" : "md:grid-cols-2 lg:grid-cols-3"} gap-7`}>
+                {industry.relatedProjects.map((proj, idx) => (
+                  <ProjectCard project={proj} index={idx} context="portfolio" />
+                ))}
+              </div>
+            )}
+
+            {industry.relatedTemplates.length > 0 && (
+              <div class="space-y-3">
+                <p class="text-xs font-mono uppercase tracking-[0.12em] text-slate-500">
+                  Production-Ready Commercial Templates
+                </p>
+                <div class={`grid grid-cols-1 ${industry.relatedTemplates.length === 1 ? "max-w-2xl" : "md:grid-cols-2"} gap-7`}>
+                  {industry.relatedTemplates.map((tpl, idx) => (
+                    <TemplateCard template={tpl} index={idx} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        <!-- Target Audience + FAQs -->
+        {(industry.targetAudiences.length > 0 || industry.faqs.length > 0) && (
+          <section class="py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+            <div class="lg:col-span-5 space-y-4">
+              {industry.targetAudiences.length > 0 && (
+                <>
+                  <h2 class="font-grotesk font-bold text-2xl text-[#0F172A]">Best Suited For</h2>
+                  <ul class="space-y-2.5 text-[15px] text-slate-700">
+                    {industry.targetAudiences.map((item) => (
+                      <li class="flex items-start gap-2.5">
+                        <span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#5E6AD2] shrink-0" aria-hidden="true"></span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+
+              {otherIndustries.length > 0 && (
+                <div class="pt-6 space-y-3">
+                  <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-slate-500">Other Industries</h3>
+                  <div class="flex flex-wrap gap-2">
+                    {otherIndustries.map((other) => (
+                      <a
+                        href={`/industries/${other.slug}`}
+                        class="px-3.5 py-2 rounded-xl bg-[#FAFAFB] border border-slate-200 hover:border-[#5E6AD2] text-xs font-medium text-[#0F172A] hover:text-[#5E6AD2] transition-colors"
+                      >
+                        {other.name} &rarr;
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-          </div>
-        </div>
+
+            {industry.faqs.length > 0 && (
+              <div class="lg:col-span-7 space-y-4">
+                <h2 class="font-grotesk font-bold text-2xl text-[#0F172A]">Common Questions</h2>
+                <div class="divide-y divide-slate-200/80 border-t border-b border-slate-200/80">
+                  {industry.faqs.map((faq) => (
+                    <details class="group py-4">
+                      <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-grotesk font-semibold text-base text-[#0F172A]">
+                        <span>{faq.question}</span>
+                        <span class="text-[#5E6AD2] font-mono text-sm shrink-0 group-open:rotate-45 transition-transform">+</span>
+                      </summary>
+                      <p class="text-sm sm:text-[15px] text-slate-600 leading-[1.68] mt-2.5 pr-6">
+                        {faq.answer}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
       </div>
-    </section>
+    </div>
 
     <ContactCTA
-      eyebrow={industry.shortTitle}
-      heading={`Building for ${industry.shortTitle.toLowerCase()}?`}
-      description={`Share your business goals and workflow to discuss a tailored ${industry.shortTitle.toLowerCase()} website or application.`}
-      primaryLabel="Discuss Your Requirements"
+      eyebrow={industry.name}
+      heading={industry.conversionCta.heading}
+      description={industry.conversionCta.description}
+      primaryLabel={industry.conversionCta.ctaLabel}
       secondaryType="whatsapp"
       intent="project"
       industry={industry.slug}
-      service={industry.recommendedServiceSlug}
+      service={industry.conversionCta.contactServicePreselect || industry.recommendedServiceSlug}
       source="industry"
       trackLocation={`industry_cta_${industry.slug}`}
     />

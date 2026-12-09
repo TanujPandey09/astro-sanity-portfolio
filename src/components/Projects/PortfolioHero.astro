@@ -1,0 +1,59 @@
+---
+interface Props {
+  totalCount: number;
+}
+
+const { totalCount } = Astro.props;
+---
+
+<!-- Top Dark Header Spacer Band (matches fixed obsidian Header.astro cleanly, coordinated with ENG-05) -->
+<div class="bg-[#0A0B0E] pt-24 pb-5 border-b border-white/10">
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-mono text-slate-400">
+      <a href="/" class="hover:text-white transition-colors">Home</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-white">Projects</span>
+    </nav>
+  </div>
+</div>
+
+<!-- Editorial Engineering Portfolio Hero -->
+<section class="bg-white border-b border-slate-200/90 py-12 sm:py-16 lg:py-20">
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl space-y-6" data-motion="mask-reveal">
+      <div class="flex items-center gap-2.5" data-motion-line>
+        <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
+        <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2]">
+          Engineering Portfolio · {totalCount} Selected Works
+        </span>
+      </div>
+
+      <h1 class="font-grotesk font-bold text-4xl sm:text-5xl lg:text-[62px] text-[#0F172A] tracking-[-0.038em] leading-[1.02]" data-motion-line>
+        Complex problems. Thoughtfully engineered solutions.
+      </h1>
+
+      <p class="text-base sm:text-lg text-slate-600 leading-[1.68] max-w-2xl" data-motion-line>
+        A collection of professional engineering contributions, independently developed software products, and digital experiences — clearly classified with accurate ownership attribution.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1" data-motion-line>
+        <a
+          href="#portfolio-catalog"
+          class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-[#0F172A] hover:bg-[#5E6AD2] text-white font-grotesk font-semibold text-sm transition-colors"
+        >
+          <span>Explore Case Studies</span>
+          <span aria-hidden="true">&darr;</span>
+        </a>
+        <a
+          href="/contact?intent=project&source=projects"
+          data-track-event="project_cta_click"
+          data-track-location="projects_hero"
+          class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-white border border-slate-300 hover:border-[#5E6AD2] hover:text-[#5E6AD2] text-[#0F172A] font-grotesk font-semibold text-sm transition-colors"
+        >
+          <span>Discuss a Project</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

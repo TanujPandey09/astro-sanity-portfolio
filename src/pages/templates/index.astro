@@ -1,664 +1,405 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import SectionHeader from "../../components/SectionHeader.astro";
-import PremiumBackground from "../../components/PremiumBackground.astro";
+import StorefrontHero from "../../components/Templates/StorefrontHero.astro";
 import TemplateCard from "../../components/TemplateCard.astro";
 import TemplateRow from "../../components/TemplateRow.astro";
-import { fetchAllTemplates, formatCategoryLabel } from "../../lib/templates";
+import ContactCTA from "../../components/Contact/ContactCTA.astro";
+import { fetchAllTemplates } from "../../lib/templates";
 
 const templates = await fetchAllTemplates();
-const featuredTemplate = templates[0];
-const featuredRawImg = featuredTemplate?.imageUrl || "/img/custom-project.webp";
-const featuredImgUrl = featuredRawImg.includes("cdn.sanity.io")
-  ? `${featuredRawImg}${featuredRawImg.includes("?") ? "&" : "?"}auto=format&fit=max&w=1000&q=85`
-  : featuredRawImg;
+// Dynamic featured selection: prefers CMS `featured: true`, falls back to newest release
+const featuredTemplate = templates.find((t) => t.featured) || templates[0];
 
 const siteUrl = "https://tanujbuilds.site";
 const itemList = {
   "@type": "ItemList",
   "@id": `${siteUrl}/templates#itemlist`,
-  name: "Tanuj Pandey — Commercial Next.js & React Website Templates",
-  description: "Production-ready Next.js, React, TypeScript, and Tailwind CSS website templates with 99+ Lighthouse performance, lifetime updates, and commercial licenses.",
+  name: "Novastaq — Commercial React & Next.js Website Templates",
+  description:
+    "Commercial React, Next.js, TypeScript, and Tailwind CSS website templates with clean source code, responsive layouts, and setup documentation.",
   itemListElement: templates.map((template, index) => ({
     "@type": "ListItem",
     position: index + 1,
-    name: template.templateName,
+    name: template.displayName,
     url: `${siteUrl}/templates/${template.slug.current}`,
   })),
 };
 
+const storefrontFaqs = [
+  {
+    question: "What technology stack are these website templates built with?",
+    answer:
+      "Each template is built with modern React or Next.js, TypeScript, and Tailwind CSS using modular, maintainable components ready for customization and deployment.",
+  },
+  {
+    question: "How does licensing work when purchasing a template?",
+    answer:
+      "Each template includes a commercial license for building and launching websites in accordance with the license terms listed on its Gumroad product page.",
+  },
+  {
+    question: "What do I receive after purchase?",
+    answer:
+      "Purchases are fulfilled through Gumroad with immediate download access to the complete source code, styling configuration, and setup documentation (README).",
+  },
+  {
+    question: "Can Novastaq customize a template for my brand or connect a backend?",
+    answer:
+      "Yes. If you need brand styling, CMS setup, custom pages, or backend/API integration, you can request a fixed-scope customization through our contact page.",
+  },
+];
+
 const templatesFaqJsonLd = {
   "@type": "FAQPage",
   "@id": `${siteUrl}/templates#faq`,
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "What tech stack are these commercial website templates built with?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "All templates are built with modern production stacks including Next.js 15, React 19, TypeScript, Tailwind CSS, Framer Motion, and GSAP, engineered for 99+ Google PageSpeed and Core Web Vitals performance."
-      }
+  mainEntity: storefrontFaqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: faq.answer,
     },
-    {
-      "@type": "Question",
-      name: "Does the purchase include a commercial license for client projects?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Yes. Every template includes an unlimited commercial license allowing you to build and deploy both personal projects and paying client websites with zero recurring royalties."
-      }
-    },
-    {
-      "@type": "Question",
-      name: "Do I get lifetime updates and source code access?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Yes. You receive instant access to the full TypeScript/React source code, design tokens, setup documentation, and free lifetime updates via Gumroad."
-      }
-    }
-  ]
+  })),
 };
-
-const templateKeywords = [
-  "Next.js Website Templates",
-  "React Tailwind CSS Templates",
-  "Commercial Website Templates",
-  "Luxury Real Estate Next.js Template",
-  "Dental Clinic Website Template Next.js",
-  "Healthcare React Website Template",
-  "TypeScript SaaS Templates",
-  "High PageSpeed Website Templates",
-  "Tanuj Pandey Templates"
-];
 
 const breadcrumbs = [
   { name: "Home", path: "/" },
   { name: "Templates", path: "/templates" },
 ];
 
-// Dynamically extract categories from all templates uploaded in Sanity CMS
+// Normalize short human-readable categories dynamically from CMS data
 const categoryMap = new Map<string, { label: string; count: number; filterKey: string }>();
-
 for (const t of templates) {
-  const rawCat = (t.category || "other").trim();
-  const label = formatCategoryLabel(rawCat);
-  const filterKey = rawCat.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-
-  if (!categoryMap.has(filterKey)) {
-    categoryMap.set(filterKey, {
-      label,
-      count: 0,
-      filterKey,
-    });
+  const key = t.categoryFilterKey;
+  if (!categoryMap.has(key)) {
+    categoryMap.set(key, { label: t.categoryLabel, count: 0, filterKey: key });
   }
-  categoryMap.get(filterKey)!.count += 1;
+  categoryMap.get(key)!.count += 1;
 }
-
 const dynamicCategories = Array.from(categoryMap.values()).sort((a, b) => b.count - a.count);
+
+const verifiedBenefits = [
+  {
+    title: "Complete Source Code",
+    detail: "Full React / Next.js and TypeScript source code with clean folder structure and zero proprietary lock-in.",
+  },
+  {
+    title: "Responsive Design",
+    detail: "Fluid layouts engineered across mobile, tablet, and desktop breakpoints with readable typography.",
+  },
+  {
+    title: "Maintainable Components",
+    detail: "Modular Tailwind CSS sections and design tokens so your team can rebrand and extend pages cleanly.",
+  },
+  {
+    title: "Documentation & License",
+    detail: "Clear setup documentation and commercial licensing terms provided directly with every Gumroad release.",
+  },
+];
 ---
 
 <Layout
-  title="Commercial Next.js & React Website Templates | Tanuj Pandey"
-  description="Download production-ready Next.js, React, TypeScript, and Tailwind CSS website templates for Real Estate, Healthcare, and SaaS. 99+ Lighthouse scores & commercial license included."
+  title="Commercial React & Next.js Website Templates | Novastaq"
+  description="Premium React, Next.js, TypeScript, and Tailwind CSS website templates for Travel, Healthcare, and Real Estate businesses — built with clean source code and responsive layouts."
   schemaType="CollectionPage"
-  keywords={templateKeywords}
   jsonLd={[itemList, templatesFaqJsonLd]}
   breadcrumbs={breadcrumbs}
 >
-  <div class="relative min-h-screen selection:bg-accent-primary/30 overflow-x-clip bg-canvas">
-    <PremiumBackground />
+  <div class="min-h-screen bg-white text-[#0F172A] selection:bg-[#5E6AD2]/20 overflow-x-clip">
+    <!-- 1. Editorial Storefront Hero -->
+    <StorefrontHero featuredTemplate={featuredTemplate} totalCount={templates.length} />
 
-    <!-- ACT 1: OBSIDIAN STOREFRONT SPLIT HERO (CALM BLUEPRINT GRID, ZERO NOISE) -->
-    <section class="relative w-full overflow-hidden bg-[#0A0B0E] text-white pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 border-b border-white/[0.08]">
-      <!-- Crisp Static Linear Blueprint Grid + Soft Indigo Corner Glow -->
-      <div class="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
-        <div class="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_85%_75%_at_50%_20%,#000_45%,transparent_100%)]"></div>
-        <div class="absolute -top-24 right-0 w-[520px] h-[420px] bg-[radial-gradient(circle,rgba(94,106,210,0.22)_0%,transparent_70%)]"></div>
-        <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0A0B0E] to-transparent"></div>
-      </div>
-
-      <div class="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center" data-gsap-hero="wordmark">
-          <!-- Left Storefront Copy & Immediate Proof -->
-          <div class="lg:col-span-7 space-y-6">
-            <div class="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-mono uppercase tracking-[0.16em] text-[#828FFF]">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span>COMMERCIAL WEBSITE KITS · NEXT.JS &amp; REACT</span>
-            </div>
-
-            <h1 class="font-grotesk font-extrabold text-4xl sm:text-5xl md:text-[3.5rem] lg:text-[4rem] text-white tracking-[-0.04em] leading-[0.98] max-w-2xl">
-              Website Kits <span class="text-slate-400 font-semibold">Built to Launch.</span>
-            </h1>
-
-            <p class="text-sm sm:text-base text-slate-300 font-sans leading-relaxed max-w-xl">
-              Clean Next.js 15, React 19, and TypeScript starter codebases engineered for 99+ Lighthouse performance, lifetime source updates, and unlimited client licensing.
-            </p>
-
-            <!-- Action Row -->
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-              <a
-                href="#templates-catalog"
-                class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#0A0B0E] hover:bg-slate-200 font-grotesk font-bold text-xs uppercase tracking-wider transition-all active:scale-95"
+    <!-- 2. Product Catalog & Discovery Toolbar -->
+    <section id="templates-catalog" class="py-12 sm:py-16 lg:py-20">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <!-- Toolbar: Categories, Search, Grid/List Switch -->
+        <div class="mb-8 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pb-6 border-b border-slate-200/90">
+          <!-- Short Human-Readable Category Pills -->
+          <div
+            class="flex flex-wrap items-center gap-2"
+            id="template-filters"
+            role="group"
+            aria-label="Filter templates by category"
+          >
+            <button
+              type="button"
+              data-filter="all"
+              aria-pressed="true"
+              class="filter-btn active min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-medium bg-[#0F172A] text-white transition-colors cursor-pointer"
+            >
+              All ({templates.length})
+            </button>
+            {dynamicCategories.map((cat) => (
+              <button
+                type="button"
+                data-filter={cat.filterKey}
+                aria-pressed="false"
+                class="filter-btn min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:border-[#5E6AD2] hover:text-[#5E6AD2] transition-colors cursor-pointer"
               >
-                <span>Browse Catalog ({templates.length})</span>
-                <span>↓</span>
-              </a>
-              <a
-                href="/contact?intent=project&service=web-development&source=templates"
-                data-track-event="project_cta_click"
-                data-track-location="templates_hero"
-                class="magnetic-btn inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#5E6AD2]/15 border border-[#828FFF]/35 text-white hover:bg-[#5E6AD2]/25 font-grotesk font-semibold text-xs uppercase tracking-wider transition-all"
-              >
-                <span>Hire to Customize ↗</span>
-              </a>
-              <a
-                href="https://wa.me/919557321978?text=Hi%20Tanuj%2C%20I%20have%20a%20question%20about%20your%20website%20templates."
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 px-4 py-3 rounded-full bg-white/[0.06] border border-white/10 text-slate-200 hover:bg-white/12 font-grotesk font-semibold text-xs uppercase tracking-wider transition-all"
-              >
-                <span>WhatsApp ↗</span>
-              </a>
-            </div>
-
-            <!-- Compact Verified Engineering Specs Strip -->
-            <div class="pt-4 border-t border-white/[0.08] grid grid-cols-2 sm:grid-cols-4 gap-3 text-[11px] font-mono">
-              <div class="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08]">
-                <span class="text-emerald-300 font-bold block">99+ Score</span>
-                <span class="text-slate-400">Lighthouse Vitals</span>
-              </div>
-              <div class="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08]">
-                <span class="text-[#828FFF] font-bold block">Strict TS</span>
-                <span class="text-slate-400">Clean Typed Code</span>
-              </div>
-              <div class="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08]">
-                <span class="text-white font-bold block">Unlimited Use</span>
-                <span class="text-slate-400">Commercial License</span>
-              </div>
-              <div class="px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08]">
-                <span class="text-white font-bold block">Instant ZIP</span>
-                <span class="text-slate-400">Lifetime Updates</span>
-              </div>
-            </div>
+                {cat.label} ({cat.count})
+              </button>
+            ))}
           </div>
 
-          <!-- Right Featured Template Live Preview Card -->
-          <div class="lg:col-span-5">
-            {featuredTemplate ? (
-              <a
-                href={`/templates/${featuredTemplate.slug.current}`}
-                class="group block rounded-2xl bg-[#11131A] border border-white/12 hover:border-[#828FFF]/50 shadow-[0_24px_60px_rgba(0,0,0,0.45)] overflow-hidden transition-all duration-300"
+          <!-- Search + View Switcher -->
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-3">
+            <div class="relative flex-1 sm:w-64">
+              <label for="template-search" class="sr-only">Search templates</label>
+              <input
+                id="template-search"
+                type="search"
+                placeholder="Search templates..."
+                class="w-full h-10 pl-3.5 pr-3 rounded-xl bg-white border border-slate-300 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#5E6AD2] focus:outline-none focus:ring-2 focus:ring-[#5E6AD2]/20 transition-colors"
+              />
+            </div>
+
+            {templates.length > 3 && (
+            <div
+              class="inline-flex items-center p-1 rounded-xl bg-white border border-slate-200 shrink-0"
+              role="group"
+              aria-label="Catalog view mode"
+            >
+              <button
+                type="button"
+                id="view-grid-btn"
+                aria-pressed="true"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0F172A] text-white transition-colors cursor-pointer"
               >
-                <!-- Window Chrome Bar -->
-                <div class="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.08] bg-white/[0.02]">
-                  <div class="flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-white/20"></span>
-                  </div>
-                  <span class="text-[10px] font-mono text-slate-400 truncate max-w-[180px]">
-                    /templates/{featuredTemplate.slug.current}
-                  </span>
-                  <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-mono font-bold">
-                    {featuredTemplate.price || "$49"}
-                  </span>
-                </div>
-
-                <!-- Cover Image -->
-                <div class="relative aspect-[16/10] w-full overflow-hidden bg-[#0A0B0E]">
-                  <img
-                    src={featuredImgUrl}
-                    alt={featuredTemplate.templateName}
-                    loading="eager"
-                    decoding="async"
-                    class="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  />
-                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-md border border-white/15 text-[10px] font-mono uppercase tracking-wider text-white">
-                    Featured Release
-                  </span>
-                </div>
-
-                <!-- Card Footer -->
-                <div class="p-4 sm:p-5 flex items-center justify-between gap-4 border-t border-white/[0.08]">
-                  <div class="min-w-0">
-                    <span class="text-[10px] font-mono uppercase tracking-wider text-[#828FFF] block mb-0.5">
-                      {formatCategoryLabel(featuredTemplate.category)}
-                    </span>
-                    <p class="font-grotesk font-bold text-base text-white truncate group-hover:text-[#828FFF] transition-colors">
-                      {featuredTemplate.templateName}
-                    </p>
-                  </div>
-                  <span class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white text-[#0A0B0E] text-[11px] font-mono font-bold group-hover:bg-slate-200 transition-colors">
-                    Inspect ↗
-                  </span>
-                </div>
-              </a>
-            ) : (
-              <div class="rounded-2xl bg-[#11131A] border border-white/12 p-8 text-center">
-                <p class="font-grotesk font-bold text-lg text-white mb-2">Next.js 15 + TypeScript Kits</p>
-                <p class="text-xs font-mono text-slate-400">Production-grade UI architecture &amp; commercial licensing.</p>
-              </div>
+                Grid
+              </button>
+              <button
+                type="button"
+                id="view-list-btn"
+                aria-pressed="false"
+                class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-[#0F172A] transition-colors cursor-pointer"
+              >
+                List
+              </button>
+            </div>
             )}
           </div>
+        </div>
+
+        <!-- Results Status -->
+        <div class="mb-6 flex items-center justify-between text-xs font-mono text-slate-500">
+          <span id="template-results-count">
+            Showing {templates.length} {templates.length === 1 ? "template" : "templates"}
+          </span>
+        </div>
+
+        <!-- Grid View -->
+        <div
+          id="templates-grid-view"
+          data-motion="stagger-group"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"
+        >
+          {templates.map((template, index) => (
+            <TemplateCard template={template} index={index} />
+          ))}
+        </div>
+
+        <!-- List View -->
+        <div id="templates-list-view" class="hidden flex-col gap-4">
+          {templates.map((template, index) => (
+            <TemplateRow template={template} index={index} />
+          ))}
+        </div>
+
+        <!-- Empty State -->
+        <div
+          id="templates-empty-state"
+          class="hidden text-center py-16 px-6 rounded-2xl bg-white border border-slate-200 space-y-3"
+        >
+          <p class="font-grotesk font-bold text-lg text-[#0F172A]">
+            No templates match your filter
+          </p>
+          <p class="text-sm text-slate-600">
+            Try clearing your search or selecting another category.
+          </p>
+          <button
+            type="button"
+            id="reset-templates-filter"
+            class="mt-2 inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-[#5E6AD2] text-white text-xs font-grotesk font-semibold transition-colors cursor-pointer"
+          >
+            Reset Filters
+          </button>
         </div>
       </div>
     </section>
 
-    <div id="templates-catalog" class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-20 md:pb-28 relative z-10">
-
-      <!-- Real-Time Filter, Search & View Switcher Toolbar -->
-      <div class="mb-6 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-black/[0.08] shadow-xs">
-        
-        <!-- Dynamic Category Filter Pills (Direct from Sanity CMS) -->
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="template-filters">
-          <button 
-            data-filter="all"
-            class="filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold transition-all duration-300 bg-[#0F172A] text-white shadow-xs cursor-pointer"
-          >
-            All ({templates.length})
-          </button>
-          {dynamicCategories.map((cat) => (
-            <button 
-              data-filter={cat.filterKey}
-              class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-mono font-medium transition-all duration-300 bg-slate-100 border border-black/[0.08] text-slate-700 hover:text-black hover:bg-slate-200 cursor-pointer"
-            >
-              {cat.label} ({cat.count})
-            </button>
-          ))}
-        </div>
-
-        <!-- Right Side: Search + View Mode Switcher -->
-        <div class="flex items-center gap-3">
-          <!-- Live Search Input -->
-          <div class="relative flex-1 sm:w-64">
-            <input 
-              type="text" 
-              id="template-search-input"
-              placeholder="Search templates..." 
-              class="w-full px-3.5 py-1.5 pl-8 text-xs font-mono bg-slate-50 border border-black/10 rounded-xl text-[#0F172A] placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-accent-primary transition-all"
-            />
-            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
-
-          <!-- View Mode Toggle (Grid vs High-Density List) -->
-          <div class="flex items-center p-1 rounded-xl bg-slate-100 border border-black/10 shrink-0" id="view-mode-switcher">
-            <button
-              id="view-grid-btn"
-              type="button"
-              class="view-btn active px-2.5 py-1 rounded-lg text-xs font-mono font-medium flex items-center gap-1.5 transition-all bg-white text-[#0F172A] shadow-xs"
-              title="3-Column Visual Grid View"
-              aria-label="Switch to Grid view"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-              </svg>
-              <span class="hidden sm:inline">Grid</span>
-            </button>
-            <button
-              id="view-list-btn"
-              type="button"
-              class="view-btn px-2.5 py-1 rounded-lg text-xs font-mono font-medium flex items-center gap-1.5 transition-all text-slate-600 hover:text-black"
-              title="Compact Catalog List View"
-              aria-label="Switch to List view"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
-              <span class="hidden sm:inline">List</span>
-            </button>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Live Results Counter & Feedback Bar -->
-      <div class="mb-8 flex items-center justify-between text-xs font-mono text-slate-600 px-1">
-        <div>
-          <span>Showing </span>
-          <span id="templates-visible-count" class="text-[#0F172A] font-bold">{templates.length}</span>
-          <span> of {templates.length} commercial templates</span>
-        </div>
-        <div class="text-[11px] text-slate-500">
-          Direct download with instant source access
-        </div>
-      </div>
-
-      <!-- 1. Grid View (3-Column Modern Studio Marketplace) -->
-      <div 
-        id="templates-grid-view"
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto items-stretch"
-      >
-        {templates.map((template, index) => (
-          <TemplateCard template={template} index={index} />
-        ))}
-      </div>
-
-      <!-- 2. List View (Compact High-Density Developer Catalog) -->
-      <div 
-        id="templates-list-view"
-        class="hidden space-y-3 max-w-7xl mx-auto"
-      >
-        {templates.map((template, index) => (
-          <TemplateRow template={template} index={index} />
-        ))}
-      </div>
-
-      <!-- Empty State Feedback -->
-      <div id="no-templates-state" class="hidden text-center py-16 px-4 bg-white rounded-2xl border border-black/10 shadow-sm max-w-xl mx-auto my-8">
-        <span class="text-3xl block mb-2">🔍</span>
-        <h3 class="text-lg font-bold font-grotesk text-[#0F172A] mb-1">No Matching Templates</h3>
-        <p class="text-xs font-mono text-slate-600 mb-4">No template matches your current search or category filter.</p>
-        <button 
-          id="reset-search-btn"
-          class="px-4 py-2 rounded-full text-xs font-mono bg-[#0F172A] text-white font-bold cursor-pointer hover:bg-black transition-all"
-        >
-          Reset Filters
-        </button>
-      </div>
-
-      <!-- Value Proposition Matrix (Why Buy These Templates) -->
-      <section class="mt-24 md:mt-36 pt-16 md:pt-20 border-t border-border-subtle">
-        <div class="text-center max-w-2xl mx-auto mb-14">
-          <p class="text-[11px] font-mono uppercase tracking-[0.3em] text-accent-primary mb-3">// WHY CHOOSE THESE TEMPLATES</p>
-          <h2 class="text-2xl md:text-4xl font-bold font-grotesk text-[#0F172A] tracking-tight">
-            What Sets These Codebases Apart?
+    <!-- 3. Verified Value Proposition Strip -->
+    <section class="py-14 sm:py-16 bg-white border-y border-slate-200/80">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-10 space-y-2">
+          <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold block">
+            Built for Production Teams
+          </span>
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+            What comes with every template.
           </h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-2 font-mono">
-            Commercial-grade engineering built for agencies, freelancers, and ambitious founders.
-          </p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div data-gsap-card class="bento-spotlight rounded-2xl p-6 sm:p-7 bg-white border border-black/[0.08] hover:border-accent-primary/50 transition-[border-color,box-shadow] duration-300 shadow-xs group">
-            <div class="w-10 h-10 rounded-xl bg-accent-primary/10 border border-accent-primary/30 flex items-center justify-center text-accent-primary mb-5 font-mono font-bold text-sm group-hover:bg-accent-primary group-hover:text-white transition-colors">
-              01/
+          {verifiedBenefits.map((item) => (
+            <div class="rounded-2xl bg-[#FAFAFB] border border-slate-200/80 p-6 space-y-2">
+              <h3 class="font-grotesk font-bold text-base text-[#0F172A]">
+                {item.title}
+              </h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                {item.detail}
+              </p>
             </div>
-            <h3 class="text-base font-bold font-grotesk text-[#0F172A] mb-2">Unlimited Commercial Rights</h3>
-            <p class="text-xs text-slate-600 leading-relaxed font-sans">
-              Deploy unlimited paying client websites or SaaS platforms. No seat limits, no royalties, and zero recurring subscription fees.
-            </p>
-          </div>
-
-          <div data-gsap-card class="bento-spotlight rounded-2xl p-6 sm:p-7 bg-white border border-black/[0.08] hover:border-accent-primary/50 transition-[border-color,box-shadow] duration-300 shadow-xs group">
-            <div class="w-10 h-10 rounded-xl bg-accent-primary/10 border border-accent-primary/30 flex items-center justify-center text-accent-primary mb-5 font-mono font-bold text-sm group-hover:bg-accent-primary group-hover:text-white transition-colors">
-              02/
-            </div>
-            <h3 class="text-base font-bold font-grotesk text-[#0F172A] mb-2">99+ Google PageSpeed</h3>
-            <p class="text-xs text-slate-600 leading-relaxed font-sans">
-              Zero JavaScript bloat, hardware-accelerated micro-interactions, responsive WebP asset pipelines, and optimal Core Web Vitals.
-            </p>
-          </div>
-
-          <div data-gsap-card class="bento-spotlight rounded-2xl p-6 sm:p-7 bg-white border border-black/[0.08] hover:border-accent-primary/50 transition-[border-color,box-shadow] duration-300 shadow-xs group">
-            <div class="w-10 h-10 rounded-xl bg-accent-primary/10 border border-accent-primary/30 flex items-center justify-center text-accent-primary mb-5 font-mono font-bold text-sm group-hover:bg-accent-primary group-hover:text-white transition-colors">
-              03/
-            </div>
-            <h3 class="text-base font-bold font-grotesk text-[#0F172A] mb-2">Modular TypeScript Stack</h3>
-            <p class="text-xs text-slate-600 leading-relaxed font-sans">
-              Strict compile-time typing, reusable Tailwind components, and semantic token variables for frictionless restyling.
-            </p>
-          </div>
-
-          <div data-gsap-card class="bento-spotlight rounded-2xl p-6 sm:p-7 bg-white border border-black/[0.08] hover:border-accent-primary/50 transition-[border-color,box-shadow] duration-300 shadow-xs group">
-            <div class="w-10 h-10 rounded-xl bg-accent-primary/10 border border-accent-primary/30 flex items-center justify-center text-accent-primary mb-5 font-mono font-bold text-sm group-hover:bg-accent-primary group-hover:text-white transition-colors">
-              04/
-            </div>
-            <h3 class="text-base font-bold font-grotesk text-[#0F172A] mb-2">Lifetime Free Updates</h3>
-            <p class="text-xs text-slate-600 leading-relaxed font-sans">
-              Instant zip download via Gumroad with automated email delivery for all future dependency updates, framework upgrades, and fixes.
-            </p>
-          </div>
+          ))}
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Interactive FAQ Accordion Section -->
-      <section class="mt-20 md:mt-28 pt-16 border-t border-border-subtle max-w-4xl mx-auto">
-        <div class="text-center mb-10">
-          <p class="text-[11px] font-mono uppercase tracking-[0.25em] text-accent-primary mb-2">// LICENSING &amp; SETUP FAQ</p>
-          <h2 class="text-2xl md:text-3xl font-bold font-grotesk text-[#0F172A] tracking-tight">
-            Frequently Asked Questions
+    <!-- 4. Storefront FAQs -->
+    <section class="py-14 sm:py-16 bg-[#FAFAFB]">
+      <div class="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-8 space-y-2">
+          <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold block">
+            Questions &amp; Licensing
+          </span>
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+            Frequently asked questions
           </h2>
         </div>
 
-        <div class="space-y-4" id="template-faq-accordion">
-          <div class="rounded-2xl p-6 bg-white border border-black/[0.08] shadow-xs transition-all">
-            <button class="faq-accordion-toggle w-full flex items-center justify-between text-left cursor-pointer focus:outline-none" aria-expanded="true">
-              <h3 class="text-sm sm:text-base font-bold font-grotesk text-[#0F172A]">What tech stack powers these commercial templates?</h3>
-              <span class="faq-accordion-icon text-slate-600 font-mono text-base ml-2 transition-transform duration-300 rotate-180">▼</span>
-            </button>
-            <div class="faq-accordion-body mt-3 pt-3 border-t border-black/[0.06] text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
-              All templates are built with modern production stacks including Next.js 15 App Router, React 19, TypeScript, Tailwind CSS, and GSAP/Framer Motion, engineered to achieve 99+ Google PageSpeed and Core Web Vitals scores right out of the box.
-            </div>
-          </div>
-
-          <div class="rounded-2xl p-6 bg-white border border-black/[0.08] shadow-xs transition-all">
-            <button class="faq-accordion-toggle w-full flex items-center justify-between text-left cursor-pointer focus:outline-none" aria-expanded="false">
-              <h3 class="text-sm sm:text-base font-bold font-grotesk text-[#0F172A]">Can I use them for paying client projects?</h3>
-              <span class="faq-accordion-icon text-slate-600 font-mono text-base ml-2 transition-transform duration-300">▼</span>
-            </button>
-            <div class="faq-accordion-body hidden mt-3 pt-3 border-t border-black/[0.06] text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
-              Yes, absolutely. Every download includes an unlimited commercial license permitting you to build, customize, and deploy websites for both personal usage and paying client projects with zero recurring royalties or attribution requirements.
-            </div>
-          </div>
-
-          <div class="rounded-2xl p-6 bg-white border border-black/[0.08] shadow-xs transition-all">
-            <button class="faq-accordion-toggle w-full flex items-center justify-between text-left cursor-pointer focus:outline-none" aria-expanded="false">
-              <h3 class="text-sm sm:text-base font-bold font-grotesk text-[#0F172A]">How are source files, Figma assets, and updates delivered?</h3>
-              <span class="faq-accordion-icon text-slate-600 font-mono text-base ml-2 transition-transform duration-300">▼</span>
-            </button>
-            <div class="faq-accordion-body hidden mt-3 pt-3 border-t border-black/[0.06] text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
-              Immediately after checkout via Gumroad, you receive an instant download link for the complete zip archive containing the full TypeScript repository, documentation, quickstart guide, and design tokens. Any future version updates are emailed to you automatically.
-            </div>
-          </div>
-
-          <div class="rounded-2xl p-6 bg-white border border-black/[0.08] shadow-xs transition-all">
-            <button class="faq-accordion-toggle w-full flex items-center justify-between text-left cursor-pointer focus:outline-none" aria-expanded="false">
-              <h3 class="text-sm sm:text-base font-bold font-grotesk text-[#0F172A]">Can I hire Tanuj Pandey for custom setup or full-stack software development?</h3>
-              <span class="faq-accordion-icon text-slate-600 font-mono text-base ml-2 transition-transform duration-300">▼</span>
-            </button>
-            <div class="faq-accordion-body hidden mt-3 pt-3 border-t border-black/[0.06] text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
-              Yes. If you need bespoke feature engineering, headless CMS integration (Sanity, Strapi), or want an end-to-end custom SaaS built from scratch, you can contact me directly or explore my technology studio at <a href="/agency" class="text-accent-primary hover:underline font-semibold">Novastaq Studio ↗</a>.
-            </div>
-          </div>
+        <div class="rounded-2xl bg-white border border-slate-200/90 divide-y divide-slate-200/80 px-6 sm:px-8">
+          {storefrontFaqs.map((faq) => (
+            <details class="group py-5">
+              <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-grotesk font-semibold text-base text-[#0F172A] focus-visible:outline-2 focus-visible:outline-[#5E6AD2] rounded">
+                <span>{faq.question}</span>
+                <span class="text-[#5E6AD2] font-mono text-sm shrink-0 group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
+              </summary>
+              <p class="text-sm sm:text-[15px] text-slate-600 leading-[1.68] mt-3 pr-6">
+                {faq.answer}
+              </p>
+            </details>
+          ))}
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Bespoke Engineering & Agency Obsidian CTA Banner -->
-      <section class="mt-20 md:mt-28 rounded-[28px] sm:rounded-[36px] bg-[#0A0B0E] text-white p-8 sm:p-12 md:p-14 border border-white/10 shadow-2xl relative overflow-hidden">
-        <div class="absolute top-0 right-0 w-96 h-96 bg-[radial-gradient(circle,rgba(94,106,210,0.28)_0%,transparent_70%)] pointer-events-none"></div>
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div class="space-y-2.5 max-w-2xl">
-            <p class="text-xs font-mono uppercase tracking-[0.2em] text-[#828FFF] font-semibold">// BESPOKE CUSTOMIZATION &amp; ENGINEERING</p>
-            <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold font-grotesk text-white tracking-tight">
-              Need custom design engineering, CMS integration, or a full-stack SaaS build?
-            </h2>
-            <p class="text-sm text-slate-300 font-sans">
-              Customize any commercial template for your brand or partner with Novastaq for full-stack software delivery.
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-3 shrink-0">
-            <a href="/agency" class="magnetic-btn group inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#0A0B0E] hover:bg-slate-200 font-grotesk font-bold text-xs uppercase tracking-wider transition-all shadow-md">
-              <span>Explore Novastaq Studio</span>
-              <span>→</span>
-            </a>
-            <a href="/contact?intent=project&service=web-development&source=templates" data-track-event="project_cta_click" data-track-location="templates_footer" class="group inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 text-xs font-mono uppercase tracking-wider text-white transition-all">
-              <span>Direct Inquire</span>
-              <span>↗</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-    </div>
+    <!-- 5. Custom Website Development CTA (Connected to Novastaq & Unified Contact) -->
+    <ContactCTA
+      eyebrow="Novastaq Custom Studio"
+      heading="Need a custom website or tailored template setup?"
+      description="Want us to adapt any template to your brand, integrate Sanity CMS, or architect a bespoke web application from scratch? Tell us what you're building."
+      primaryLabel="Request a Custom Build"
+      secondaryType="whatsapp"
+      intent="project"
+      service="web-development"
+      source="templates"
+      trackLocation="templates_footer_cta"
+    />
   </div>
 </Layout>
 
 <script>
-  // Robust Client-Side Category Filtering, Search, and View Mode Switcher
-  const initTemplateDirectory = () => {
-    const filterButtons = document.querySelectorAll<HTMLButtonElement>("#template-filters .filter-btn");
-    const searchInput = document.getElementById("template-search-input") as HTMLInputElement | null;
-    const cards = document.querySelectorAll<HTMLElement>(".template-card");
-    const rows = document.querySelectorAll<HTMLElement>(".template-row");
-    const noTemplatesState = document.getElementById("no-templates-state");
-    const resetBtn = document.getElementById("reset-search-btn");
-    const visibleCountEl = document.getElementById("templates-visible-count");
-
+  function initTemplatesStorefront() {
+    const filterBar = document.getElementById("template-filters");
+    const searchInput = document.getElementById("template-search") as HTMLInputElement | null;
     const gridView = document.getElementById("templates-grid-view");
     const listView = document.getElementById("templates-list-view");
     const gridBtn = document.getElementById("view-grid-btn");
     const listBtn = document.getElementById("view-list-btn");
+    const emptyState = document.getElementById("templates-empty-state");
+    const resetBtn = document.getElementById("reset-templates-filter");
+    const countEl = document.getElementById("template-results-count");
 
-    let currentFilter = "all";
-    let currentSearch = "";
+    if (!filterBar || filterBar.dataset.bound === "true") return;
+    filterBar.dataset.bound = "true";
 
-    // 1. View Mode Persistence & Switching
-    const setViewMode = (mode: "grid" | "list") => {
-      try {
-        localStorage.setItem("templates_view_mode", mode);
-      } catch (e) {}
+    const filterBtns = Array.from(filterBar.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+    const gridCards = Array.from(document.querySelectorAll<HTMLElement>("#templates-grid-view .template-card"));
+    const listRows = Array.from(document.querySelectorAll<HTMLElement>("#templates-list-view .template-row"));
 
-      if (mode === "grid") {
-        gridView?.classList.remove("hidden");
-        listView?.classList.add("hidden");
+    let activeCategory = "all";
+    let searchTerm = "";
 
-        gridBtn?.classList.add("active", "bg-white", "text-[#0F172A]", "shadow-xs");
-        gridBtn?.classList.remove("text-slate-600");
-        listBtn?.classList.remove("active", "bg-white", "text-[#0F172A]", "shadow-xs");
-        listBtn?.classList.add("text-slate-600");
-      } else {
-        gridView?.classList.add("hidden");
-        listView?.classList.remove("hidden");
-
-        listBtn?.classList.add("active", "bg-white", "text-[#0F172A]", "shadow-xs");
-        listBtn?.classList.remove("text-slate-600");
-        gridBtn?.classList.remove("active", "bg-white", "text-[#0F172A]", "shadow-xs");
-        gridBtn?.classList.add("text-slate-600");
-      }
-    };
-
-    gridBtn?.addEventListener("click", () => setViewMode("grid"));
-    listBtn?.addEventListener("click", () => setViewMode("list"));
-
-    try {
-      const savedMode = localStorage.getItem("templates_view_mode") as "grid" | "list" | null;
-      if (savedMode === "list") {
-        setViewMode("list");
-      } else {
-        setViewMode("grid");
-      }
-    } catch (e) {
-      setViewMode("grid");
-    }
-
-    // 2. Dual Filtering (Card & Row items)
     const applyFilters = () => {
       let visibleCount = 0;
 
-      const filterItem = (el: HTMLElement) => {
-        const category = (el.dataset.category || "").toLowerCase();
-        const tags = (el.dataset.tags || "").toLowerCase();
-        const name = (el.dataset.name || "").toLowerCase();
-        const text = (el.textContent || "").toLowerCase();
-
-        const matchesCategory = 
-          currentFilter === "all" || 
-          category === currentFilter ||
-          category.includes(currentFilter) || 
-          tags.includes(currentFilter);
-
-        const matchesSearch = 
-          !currentSearch || 
-          name.includes(currentSearch) || 
-          text.includes(currentSearch) ||
-          category.includes(currentSearch) ||
-          tags.includes(currentSearch);
-
-        return matchesCategory && matchesSearch;
+      const matchItem = (el: HTMLElement) => {
+        const cat = el.dataset.category || "";
+        const name = el.dataset.name || "";
+        const tags = el.dataset.tags || "";
+        const catMatch = activeCategory === "all" || cat === activeCategory;
+        const q = searchTerm.trim().toLowerCase();
+        const textMatch = !q || name.includes(q) || tags.includes(q) || cat.includes(q);
+        return catMatch && textMatch;
       };
 
-      cards.forEach((card) => {
-        if (filterItem(card)) {
-          card.style.display = "flex";
-          visibleCount++;
-        } else {
-          card.style.display = "none";
-        }
+      gridCards.forEach((card) => {
+        const show = matchItem(card);
+        card.classList.toggle("hidden", !show);
+        if (show) visibleCount += 1;
       });
 
-      rows.forEach((row) => {
-        if (filterItem(row)) {
-          row.style.display = "flex";
-        } else {
-          row.style.display = "none";
-        }
+      listRows.forEach((row) => {
+        row.classList.toggle("hidden", !matchItem(row));
       });
 
-      if (visibleCountEl) {
-        visibleCountEl.textContent = String(visibleCount);
+      if (countEl) {
+        countEl.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? "template" : "templates"}`;
       }
-
-      if (noTemplatesState) {
-        if (visibleCount === 0) {
-          noTemplatesState.classList.remove("hidden");
-        } else {
-          noTemplatesState.classList.add("hidden");
-        }
-      }
+      emptyState?.classList.toggle("hidden", visibleCount > 0);
     };
 
-    filterButtons.forEach((btn) => {
+    filterBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
-        filterButtons.forEach((b) => {
-          b.classList.remove("active", "bg-[#0F172A]", "text-white", "shadow-xs");
-          b.classList.add("bg-slate-100", "border", "border-black/[0.08]", "text-slate-700");
+        activeCategory = btn.dataset.filter || "all";
+        filterBtns.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute("aria-pressed", String(active));
+          b.classList.toggle("bg-[#0F172A]", active);
+          b.classList.toggle("text-white", active);
+          b.classList.toggle("bg-white", !active);
+          b.classList.toggle("border", !active);
+          b.classList.toggle("border-slate-200", !active);
+          b.classList.toggle("text-slate-700", !active);
         });
-
-        btn.classList.add("active", "bg-[#0F172A]", "text-white", "shadow-xs");
-        btn.classList.remove("bg-slate-100", "border", "border-black/[0.08]", "text-slate-700");
-
-        currentFilter = (btn.dataset.filter || "all").toLowerCase();
         applyFilters();
       });
     });
 
     searchInput?.addEventListener("input", () => {
-      currentSearch = (searchInput.value || "").trim().toLowerCase();
+      searchTerm = searchInput.value || "";
       applyFilters();
     });
 
     resetBtn?.addEventListener("click", () => {
-      currentFilter = "all";
-      currentSearch = "";
+      activeCategory = "all";
+      searchTerm = "";
       if (searchInput) searchInput.value = "";
-      
-      const allBtn = document.querySelector<HTMLButtonElement>('.filter-btn[data-filter="all"]');
-      allBtn?.click();
+      filterBtns[0]?.click();
     });
 
-    // 3. FAQ Accordion Handling
-    const accordionToggles = document.querySelectorAll<HTMLButtonElement>(".faq-accordion-toggle");
-    accordionToggles.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const isExpanded = btn.getAttribute("aria-expanded") === "true";
-        const body = btn.nextElementSibling as HTMLElement | null;
-        const icon = btn.querySelector(".faq-accordion-icon") as HTMLElement | null;
+    const setViewMode = (mode: "grid" | "list") => {
+      const isGrid = mode === "grid";
+      gridView?.classList.toggle("hidden", !isGrid);
+      gridView?.classList.toggle("grid", isGrid);
+      listView?.classList.toggle("hidden", isGrid);
+      listView?.classList.toggle("flex", !isGrid);
 
-        if (isExpanded) {
-          btn.setAttribute("aria-expanded", "false");
-          body?.classList.add("hidden");
-          icon?.classList.remove("rotate-180");
-        } else {
-          btn.setAttribute("aria-expanded", "true");
-          body?.classList.remove("hidden");
-          icon?.classList.add("rotate-180");
-        }
-      });
-    });
-  };
+      gridBtn?.setAttribute("aria-pressed", String(isGrid));
+      listBtn?.setAttribute("aria-pressed", String(!isGrid));
 
-  initTemplateDirectory();
-  document.addEventListener("astro:after-swap", initTemplateDirectory);
-  document.addEventListener("astro:page-load", initTemplateDirectory);
+      if (gridBtn && listBtn) {
+        gridBtn.classList.toggle("bg-[#0F172A]", isGrid);
+        gridBtn.classList.toggle("text-white", isGrid);
+        gridBtn.classList.toggle("text-slate-600", !isGrid);
+        listBtn.classList.toggle("bg-[#0F172A]", !isGrid);
+        listBtn.classList.toggle("text-white", !isGrid);
+        listBtn.classList.toggle("text-slate-600", isGrid);
+      }
+    };
+
+    gridBtn?.addEventListener("click", () => setViewMode("grid"));
+    listBtn?.addEventListener("click", () => setViewMode("list"));
+  }
+
+  initTemplatesStorefront();
+  document.addEventListener("astro:page-load", initTemplatesStorefront);
 </script>

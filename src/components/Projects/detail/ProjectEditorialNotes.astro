@@ -1,0 +1,79 @@
+---
+import { PortableText } from "astro-portabletext";
+import PortableTextImage from "../../BlogLayout/PortableTextImage.astro";
+import PortableTextH1ToH2 from "./PortableTextH1ToH2.astro";
+import type { ClassifiedProject } from "../../../lib/projects/classification";
+
+interface Props {
+  classified: ClassifiedProject;
+  content: unknown;
+  hasStructuredSections: boolean;
+}
+
+const { classified, content, hasStructuredSections } = Astro.props;
+const hasPortableContent = Array.isArray(content) && content.length > 0;
+
+const components = {
+  type: {
+    image: PortableTextImage,
+  },
+  block: {
+    h1: PortableTextH1ToH2,
+  },
+};
+---
+
+{hasPortableContent && (
+  <section aria-label="Editorial project details" class="max-w-4xl mx-auto mb-10 sm:mb-12">
+    {hasStructuredSections ? (
+      <details class="group rounded-2xl bg-white border border-slate-200/90 overflow-hidden">
+        <summary class="px-6 sm:px-8 py-4 bg-[#FAFAFB] hover:bg-slate-100/80 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#5E6AD2] transition-colors cursor-pointer list-none flex items-center justify-between gap-4 min-h-[52px]">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-4 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
+              <span class="font-grotesk font-semibold text-base text-[#0F172A]">
+                Supplementary Background &amp; Notes
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 pl-6">
+              Optional extended context and historical project write-up
+            </p>
+          </div>
+          <span class="text-xs font-mono font-semibold text-[#5E6AD2] shrink-0 group-open:hidden" aria-hidden="true">
+            Read More +
+          </span>
+          <span class="text-xs font-mono font-semibold text-slate-600 shrink-0 hidden group-open:inline" aria-hidden="true">
+            Hide −
+          </span>
+        </summary>
+        <div class="p-6 sm:p-8 border-t border-slate-200/80">
+          <div class="prose-custom">
+            <PortableText value={content as any} components={components} />
+          </div>
+        </div>
+      </details>
+    ) : (
+      <article class="rounded-2xl bg-white border border-slate-200/90 overflow-hidden">
+        <div class="px-6 sm:px-8 py-4 bg-[#FAFAFB] border-b border-slate-200/80 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-4 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
+            <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold">
+              {classified.category === "professional_case_study"
+                ? "Engineering Case Study"
+                : "Project Overview"}
+            </span>
+          </div>
+          <span class="text-xs font-mono text-slate-500 truncate">
+            {classified.title}
+          </span>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <div class="prose-custom">
+            <PortableText value={content as any} components={components} />
+          </div>
+        </div>
+      </article>
+    )}
+  </section>
+)}

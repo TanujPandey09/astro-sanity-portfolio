@@ -1,8 +1,8 @@
 ---
-import { optimizeSanityImage } from "../lib/optimizeImage";
+import { optimizeSanityImage, buildSanitySrcSet } from "../lib/optimizeImage";
 import { classifyProject } from "../lib/projects/classification";
 import ProjectCategoryLabel from "./Projects/ProjectCategoryLabel.astro";
-import ProjectAttribution from "./Projects/ProjectAttribution.astro";
+import AutoVideo from "./Storytelling/AutoVideo.astro";
 
 interface Props {
   project: any;
@@ -10,104 +10,134 @@ interface Props {
   context?: "portfolio" | "agency";
 }
 
-const { project, index = 0, context = "portfolio" } = Astro.props;
+const { project, context = "portfolio" } = Astro.props;
 const classified = classifyProject(project);
 
 const rawImageUrl =
+  project?.imageUrl ||
   project?.BackgroundImage?.asset?.url ||
   project?.FeatureImage?.asset?.url ||
-  project?.thumbnailImage?.asset?.url;
-const imageUrl = optimizeSanityImage(rawImageUrl, 800, 82);
+  project?.thumbnailImage?.asset?.url ||
+  project?.gallery?.[0]?.asset?.url ||
+  "";
+const imageUrl = rawImageUrl ? optimizeSanityImage(rawImageUrl, 900, 85) : "";
+const imageSrcSet = rawImageUrl ? buildSanitySrcSet(rawImageUrl, [480, 720, 960], 85) : "";
+const imageSizes = "(max-width: 768px) 94vw, (max-width: 1200px) 46vw, 420px";
+const demoVideoUrl = project?.demoVideo?.asset?.url || "";
 
-const attributionText =
-  context === "agency"
-    ? classified.agencyAttribution
-    : classified.isThirdPartyProduct
-      ? classified.agencyAttribution
-      : classified.engagementType;
+// Concise 1-line attribution cue on cards (full legal notice reserved for detail pages)
+const cardAttribution =
+  context === "agency" || classified.isThirdPartyProduct
+    ? classified.shortCardAttribution
+    : "";
+
+const visibleStack =
+  classified.techStack.length > 0
+    ? classified.techStack.slice(0, 3)
+    : classified.tags.slice(0, 3);
 ---
 
 <article
-  data-gsap-card
   data-project-category={classified.category}
-  class="project-card-item group relative flex flex-col justify-between bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-[#5E6AD2]/60 transition-[border-color,box-shadow] duration-300 shadow-xs hover:shadow-md"
-  data-aos="fade-up"
-  data-aos-delay={(index % 3) * 50}
+  data-motion-item
+  class="project-card-item group relative flex flex-col justify-between bg-white border border-slate-200/90 rounded-2xl overflow-hidden hover:border-[#5E6AD2]/55 transition-colors duration-200"
 >
   <div>
+    <!-- Dark-Matted Unobstructed 16:10 Media / Live Video Showcase -->
     <a
       href={classified.detailUrl}
       data-track-event="view_case_study"
-      data-track-label={classified.title}
-      aria-label={`${classified.primaryCtaLabel}: ${classified.title}`}
-      class="block aspect-[16/10] relative overflow-hidden bg-[#F1F5F9] border-b border-slate-200/80"
+      data-track-label={classified.displayTitle}
+      aria-label={`${classified.primaryCtaLabel}: ${classified.displayTitle}`}
+      class="block bg-[#0A0B0E] p-2.5 sm:p-3 border-b border-slate-200/80"
     >
-      {imageUrl && (
-        <img
-          src={imageUrl}
-          alt={classified.title}
-          loading="lazy"
-          decoding="async"
-          class="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-        />
-      )}
+      <div class="relative aspect-[16/10] w-full rounded-lg overflow-hidden bg-[#11141E]">
+        {demoVideoUrl ? (
+          <AutoVideo
+            src={demoVideoUrl}
+            poster={imageUrl}
+            label={`${classified.displayTitle} video walkthrough`}
+            aspectClass="aspect-[16/10]"
+            showToggle={false}
+          />
+        ) : imageUrl ? (
+          <img
+            src={imageUrl}
+            srcset={imageSrcSet || undefined}
+            sizes={imageSrcSet ? imageSizes : undefined}
+            alt={`${classified.displayTitle} preview`}
+            loading="lazy"
+            decoding="async"
+            class="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none motion-reduce:transform-none"
+          />
+        ) : (
+          <div class="w-full h-full flex items-center justify-center bg-[#11141E] text-slate-400 font-grotesk text-sm">
+            {classified.displayTitle}
+          </div>
+        )}
+      </div>
     </a>
 
-    <div class="p-5 space-y-3">
+    <!-- Editorial Card Body -->
+    <div class="p-5 sm:p-6 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <ProjectCategoryLabel category={classified.category} theme="light" />
-        <span class="text-[11px] font-mono text-slate-500 truncate max-w-[160px]">
-          {classified.role}
-        </span>
+        {classified.projectStatus ? (
+          <span class="text-[11px] font-mono text-emerald-700 font-medium">
+            {classified.projectStatus}
+          </span>
+        ) : (
+          <span class="text-xs text-slate-500 truncate max-w-[170px]">
+            {classified.role}
+          </span>
+        )}
       </div>
 
-      <h3 class="text-[#0F172A] group-hover:text-[#5E6AD2] font-grotesk font-bold text-lg tracking-[-0.02em] leading-snug transition-colors">
-        <a href={classified.detailUrl} data-track-event="view_case_study" data-track-label={classified.title}>
-          {classified.title}
-        </a>
-      </h3>
+      <div class="space-y-1">
+        <h3 class="text-[#0F172A] group-hover:text-[#5E6AD2] font-grotesk font-bold text-lg sm:text-xl tracking-[-0.02em] leading-snug transition-colors">
+          <a
+            href={classified.detailUrl}
+            data-track-event="view_case_study"
+            data-track-label={classified.displayTitle}
+          >
+            {classified.displayTitle}
+          </a>
+        </h3>
+        {classified.subtitle && (
+          <p class="text-xs font-medium text-slate-500 line-clamp-1">
+            {classified.subtitle}
+          </p>
+        )}
+      </div>
 
       {classified.contributionSummary && (
-        <p class="text-sm text-slate-600 leading-relaxed line-clamp-2">
+        <p class="text-sm text-slate-600 leading-[1.6] line-clamp-2">
           {classified.contributionSummary}
         </p>
       )}
 
-      <ProjectAttribution text={attributionText} variant="inline" theme="light" />
+      {cardAttribution && (
+        <p class="text-xs text-slate-500 border-l-2 border-slate-200 pl-2.5 leading-snug">
+          {cardAttribution}
+        </p>
+      )}
     </div>
   </div>
 
-  <div class="px-5 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-    <div class="flex flex-wrap gap-1.5 min-w-0">
-      {classified.tags.slice(0, 2).map((tech: string) => (
-        <span class="text-[11px] font-mono px-2 py-0.5 bg-slate-100 rounded-md text-slate-600 truncate max-w-[110px]">
-          {tech}
-        </span>
-      ))}
-    </div>
+  <!-- Focused Card Footer -->
+  <div class="px-5 sm:px-6 pb-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+    <p class="text-xs font-mono text-slate-500 truncate min-w-0">
+      {visibleStack.join(" · ")}
+    </p>
 
-    <div class="flex items-center gap-3 shrink-0">
-      {classified.secondaryCtaLabel && classified.publicProductUrl && (
-        <a
-          href={classified.publicProductUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-track-event="demo_click"
-          data-track-label={classified.title}
-          class="text-xs font-mono font-medium text-slate-500 hover:text-[#5E6AD2] transition-colors"
-        >
-          {classified.secondaryCtaLabel} ↗
-        </a>
-      )}
-      <a
-        href={classified.detailUrl}
-        data-track-event="view_case_study"
-        data-track-label={classified.title}
-        class="inline-flex items-center gap-1 text-xs font-grotesk font-semibold text-[#0F172A] group-hover:text-[#5E6AD2] transition-colors"
-      >
-        <span>{classified.primaryCtaLabel}</span>
-        <span aria-hidden="true">↗</span>
-      </a>
-    </div>
+    <a
+      href={classified.detailUrl}
+      data-track-event="view_case_study"
+      data-track-label={classified.displayTitle}
+      class="inline-flex items-center gap-1.5 text-xs font-grotesk font-semibold text-[#0F172A] group-hover:text-[#5E6AD2] transition-colors shrink-0"
+    >
+      <span>{classified.primaryCtaLabel}</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
   </div>
 </article>

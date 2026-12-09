@@ -1,0 +1,130 @@
+---
+import { PortableText } from "astro-portabletext";
+import ProjectCategoryLabel from "../ProjectCategoryLabel.astro";
+import PortableTextImage from "../../BlogLayout/PortableTextImage.astro";
+import type { ClassifiedProject } from "../../../lib/projects/classification";
+
+interface Props {
+  classified: ClassifiedProject;
+  excerpt?: unknown;
+  contactHref: string;
+}
+
+const { classified, excerpt, contactHref } = Astro.props;
+
+const components = {
+  type: {
+    image: PortableTextImage,
+  },
+};
+
+const hasExcerpt = Array.isArray(excerpt) && excerpt.length > 0;
+const showContributionLead = Boolean(classified.contributionSummary);
+
+const publicUrlLabel =
+  classified.actionKind === "template"
+    ? "Live Preview ↗"
+    : classified.actionKind === "corporate_website"
+      ? "Visit Website ↗"
+      : classified.actionKind === "saas_product"
+        ? "Explore Product ↗"
+        : "Visit Website ↗";
+---
+
+<header class="w-full mb-10 sm:mb-12">
+  <div class="max-w-4xl space-y-5">
+    <!-- Single Classification Badge + Optional Status -->
+    <div class="flex flex-wrap items-center gap-3">
+      <ProjectCategoryLabel category={classified.category} theme="light" />
+      {classified.projectStatus && (
+        <span class="text-xs font-mono font-medium text-emerald-700">
+          {classified.projectStatus}
+        </span>
+      )}
+    </div>
+
+    <!-- Single Page H1 (Short Display Title) + Optional Subtitle -->
+    <div class="space-y-2">
+      <h1 class="font-grotesk text-3xl sm:text-4xl lg:text-[50px] font-bold text-[#0F172A] tracking-[-0.03em] leading-[1.06]">
+        {classified.displayTitle}
+      </h1>
+      {classified.subtitle && (
+        <p class="font-grotesk text-lg sm:text-xl font-medium text-slate-600 leading-snug">
+          {classified.subtitle}
+        </p>
+      )}
+    </div>
+
+    <!-- Concise Overview (Contribution Summary preferred; falls back to Excerpt) -->
+    {showContributionLead ? (
+      <p class="text-base sm:text-[17px] text-slate-700 leading-[1.68] max-w-3xl">
+        {classified.contributionSummary}
+      </p>
+    ) : hasExcerpt ? (
+      <div class="max-w-3xl text-base sm:text-[17px] text-slate-700 leading-[1.68] prose-excerpt">
+        <PortableText value={excerpt as any} components={components} />
+      </div>
+    ) : null}
+
+    <!-- Concise 1-Line Attribution Cue near Hero (Detailed attribution rendered once near bottom) -->
+    {classified.isThirdPartyProduct && (
+      <p class="text-xs sm:text-sm font-medium text-slate-600 border-l-2 border-[#5E6AD2] pl-3.5 py-0.5">
+        {classified.shortCardAttribution}
+      </p>
+    )}
+
+    <!-- Classification-Aware Action Buttons -->
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+      {classified.gumroadUrl && (
+        <a
+          href={classified.gumroadUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track-event="template_purchase_click"
+          data-track-label={classified.displayTitle}
+          class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 bg-[#5E6AD2] hover:bg-[#4854B8] text-white font-grotesk font-semibold text-sm rounded-xl transition-colors"
+        >
+          Buy Template ↗
+        </a>
+      )}
+
+      {classified.publicProductUrl && (
+        <a
+          href={classified.publicProductUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track-event="demo_click"
+          data-track-label={classified.displayTitle}
+          class={`inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 font-grotesk font-semibold text-sm rounded-xl transition-colors ${
+            classified.gumroadUrl
+              ? "bg-white border border-slate-300 text-[#0F172A] hover:border-[#5E6AD2] hover:text-[#5E6AD2]"
+              : "bg-[#0F172A] hover:bg-[#5E6AD2] text-white"
+          }`}
+        >
+          {publicUrlLabel}
+        </a>
+      )}
+
+      {classified.gitHubUrl && (
+        <a
+          href={classified.gitHubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 bg-white border border-slate-300 text-[#0F172A] hover:border-[#5E6AD2] hover:text-[#5E6AD2] font-grotesk font-semibold text-sm rounded-xl transition-colors"
+        >
+          View Repository ↗
+        </a>
+      )}
+
+      <a
+        href={contactHref}
+        data-track-event="project_cta_click"
+        data-track-location="project_detail_hero"
+        data-track-label={classified.displayTitle}
+        class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 bg-white border border-slate-300 text-[#0F172A] hover:border-[#5E6AD2] hover:text-[#5E6AD2] font-grotesk font-semibold text-sm rounded-xl transition-colors"
+      >
+        {classified.commercialCtaLabel} &rarr;
+      </a>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,237 @@
+---
+import { PortableText } from "astro-portabletext";
+import PortableTextImage from "../BlogLayout/PortableTextImage.astro";
+import PortableTextH1ToH2 from "../Projects/detail/PortableTextH1ToH2.astro";
+import type { TemplateFaqItem, TemplateItem } from "../../lib/templates";
+
+interface Props {
+  template: TemplateItem;
+  faqs: TemplateFaqItem[];
+}
+
+const { template, faqs = [] } = Astro.props;
+
+const components = {
+  type: {
+    image: PortableTextImage,
+  },
+  block: {
+    h1: PortableTextH1ToH2,
+  },
+};
+
+const hasExcerpt = Array.isArray(template.excerpt) && template.excerpt.length > 0;
+const hasSetupGuide = Array.isArray((template as any).setupGuide) && (template as any).setupGuide.length > 0;
+const hasDocs = Array.isArray(template.content) && template.content.length > 0;
+
+let sectionIdx = 0;
+const nextNum = () => String(++sectionIdx).padStart(2, "0");
+---
+
+<div class="space-y-2">
+  <!-- Lightweight Section Jump Navigation -->
+  <nav
+    aria-label="Template sections"
+    class="flex flex-wrap items-center gap-2 pb-6 border-b border-slate-200/90 text-xs font-medium"
+  >
+    <a href="#overview" class="px-3.5 py-1.5 rounded-lg bg-[#FAFAFB] border border-slate-200 text-slate-700 hover:border-[#5E6AD2] hover:text-[#5E6AD2] transition-colors">Overview</a>
+    {template.highlights.length > 0 && (
+      <a href="#features" class="px-3.5 py-1.5 rounded-lg bg-[#FAFAFB] border border-slate-200 text-slate-700 hover:border-[#5E6AD2] hover:text-[#5E6AD2] transition-colors">Features</a>
+    )}
+    {template.included.length > 0 && (
+      <a href="#included" class="px-3.5 py-1.5 rounded-lg bg-[#FAFAFB] border border-slate-200 text-slate-700 hover:border-[#5E6AD2] hover:text-[#5E6AD2] transition-colors">Package &amp; Specs</a>
+    )}
+    {(hasSetupGuide || hasDocs) && (
+      <a href="#documentation" class="px-3.5 py-1.5 rounded-lg bg-[#FAFAFB] border border-slate-200 text-slate-700 hover:border-[#5E6AD2] hover:text-[#5E6AD2] transition-colors">
+        {hasSetupGuide ? "Setup & Customization" : "Product Notes"}
+      </a>
+    )}
+    {faqs.length > 0 && (
+      <a href="#faq" class="px-3.5 py-1.5 rounded-lg bg-[#FAFAFB] border border-slate-200 text-slate-700 hover:border-[#5E6AD2] hover:text-[#5E6AD2] transition-colors">FAQ</a>
+    )}
+  </nav>
+
+  <div class="divide-y divide-slate-200/90">
+    <!-- 1. Product Overview -->
+    <section id="overview" class="scroll-mt-24 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+      <div class="lg:col-span-4 space-y-1.5" data-motion-item>
+        <span class="text-xs font-mono text-slate-400">Section {nextNum()}</span>
+        <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+          Product Overview
+        </h2>
+      </div>
+      <div class="lg:col-span-8" data-motion-item>
+        {hasExcerpt ? (
+          <div class="prose-template text-base sm:text-[17px] text-slate-700 leading-[1.75]">
+            <PortableText value={template.excerpt as any} components={components} />
+          </div>
+        ) : (
+          <p class="text-base sm:text-[17px] text-slate-700 leading-[1.75]">
+            {template.tagline}
+          </p>
+        )}
+      </div>
+    </section>
+
+    <!-- 2. Key Features & Capabilities -->
+    {template.highlights.length > 0 && (
+      <section id="features" class="scroll-mt-24 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+        <div class="lg:col-span-4 space-y-1.5" data-motion-item>
+          <span class="text-xs font-mono text-slate-400">Section {nextNum()}</span>
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+            Key Features &amp; Capabilities
+          </h2>
+        </div>
+        <ul class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
+          {template.highlights.map((item, idx) => (
+            <li class="pt-4 border-t border-slate-200/80 flex items-start gap-3 text-[15px] text-slate-700 leading-relaxed" data-motion-item>
+              <span class="text-xs font-mono font-semibold text-[#5E6AD2] pt-0.5 shrink-0">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <!-- 3. Suitable Businesses & Included Pages (Conditional) -->
+    {(template.targetAudience.length > 0 || template.includedPages.length > 0) && (
+      <section class="py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+        <div class="lg:col-span-4 space-y-1.5" data-motion-item>
+          <span class="text-xs font-mono text-slate-400">Section {nextNum()}</span>
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+            Fit &amp; Structure
+          </h2>
+        </div>
+        <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-8">
+          {template.targetAudience.length > 0 && (
+            <div class="space-y-3" data-motion-item>
+              <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-[#5E6AD2] font-semibold">
+                Designed For
+              </h3>
+              <ul class="space-y-2.5 text-[15px] text-slate-700">
+                {template.targetAudience.map((aud) => (
+                  <li class="flex items-start gap-2.5">
+                    <span class="mt-2 h-1.5 w-1.5 rounded-full bg-slate-400 shrink-0" aria-hidden="true"></span>
+                    <span>{aud}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {template.includedPages.length > 0 && (
+            <div class="space-y-3" data-motion-item>
+              <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-[#5E6AD2] font-semibold">
+                Included Pages
+              </h3>
+              <ul class="flex flex-wrap gap-2">
+                {template.includedPages.map((pg) => (
+                  <li class="px-3 py-1.5 rounded-lg bg-[#FAFAFB] border border-slate-200 text-xs font-medium text-[#0F172A]">
+                    {pg}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+    )}
+
+    <!-- 4. Package Contents, Tech Specs & Licensing -->
+    <section id="included" class="scroll-mt-24 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+      <div class="lg:col-span-4 space-y-1.5" data-motion-item>
+        <span class="text-xs font-mono text-slate-400">Section {nextNum()}</span>
+        <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+          Package &amp; Specifications
+        </h2>
+      </div>
+      <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+        {template.included.length > 0 && (
+          <div class="space-y-3" data-motion-item>
+            <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-[#5E6AD2] font-semibold">
+              What's Inside
+            </h3>
+            <ul class="space-y-2.5 text-sm sm:text-[15px] text-slate-700">
+              {template.included.map((inc) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="text-emerald-700 font-mono font-bold mt-0.5 shrink-0" aria-hidden="true">&#10003;</span>
+                  <span>{inc}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div id="specs" class="space-y-4" data-motion-item>
+          <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-[#5E6AD2] font-semibold">
+            Technical Specifications
+          </h3>
+          <dl class="divide-y divide-slate-200/80 border-t border-slate-200/80 text-sm">
+            <div class="py-2.5 flex items-center justify-between gap-4">
+              <dt class="text-slate-500">Category</dt>
+              <dd class="font-medium text-[#0F172A]">{template.categoryLabel}</dd>
+            </div>
+            <div class="py-2.5 flex items-center justify-between gap-4">
+              <dt class="text-slate-500">Stack</dt>
+              <dd class="font-mono text-xs text-[#0F172A] text-right">{template.tags.slice(0, 4).join(", ")}</dd>
+            </div>
+            {template.licenseSummary && (
+              <div class="py-2.5 flex items-center justify-between gap-4">
+                <dt class="text-slate-500">License</dt>
+                <dd class="text-[#0F172A] text-right">{template.licenseSummary}</dd>
+              </div>
+            )}
+            {template.updatePolicy && (
+              <div class="py-2.5 flex items-center justify-between gap-4">
+                <dt class="text-slate-500">Updates</dt>
+                <dd class="text-[#0F172A] text-right">{template.updatePolicy}</dd>
+              </div>
+            )}
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Setup & Customization Guide (Strict Guard: Only labeled Setup Guide when genuine setupGuide exists) -->
+    {(hasSetupGuide || hasDocs) && (
+      <section id="documentation" class="scroll-mt-24 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+        <div class="lg:col-span-4 space-y-1.5" data-motion-item>
+          <span class="text-xs font-mono text-slate-400">Section {nextNum()}</span>
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+            {hasSetupGuide ? "Setup & Customization Guide" : "Additional Product Details"}
+          </h2>
+        </div>
+        <div class="lg:col-span-8 prose-template text-[15px] sm:text-base text-slate-700 leading-[1.75]" data-motion-item>
+          <PortableText value={(hasSetupGuide ? (template as any).setupGuide : template.content) as any} components={components} />
+        </div>
+      </section>
+    )}
+
+    <!-- 6. FAQs -->
+    {faqs.length > 0 && (
+      <section id="faq" class="scroll-mt-24 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+        <div class="lg:col-span-4 space-y-1.5" data-motion-item>
+          <span class="text-xs font-mono text-slate-400">Section {nextNum()}</span>
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+            Frequently Asked Questions
+          </h2>
+        </div>
+        <div class="lg:col-span-8 divide-y divide-slate-200/80 border-t border-b border-slate-200/80">
+          {faqs.map((faq) => (
+            <details class="group py-4" data-motion-item>
+              <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-grotesk font-semibold text-base text-[#0F172A]">
+                <span>{faq.question}</span>
+                <span class="text-[#5E6AD2] font-mono text-sm shrink-0 group-open:rotate-45 transition-transform">+</span>
+              </summary>
+              <p class="text-sm sm:text-[15px] text-slate-600 leading-[1.68] mt-2.5 pr-6">
+                {faq.answer}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</div>

@@ -9,50 +9,6 @@ import { portableTextToPlainText } from "../../lib/text";
 import { classifyProject } from "../../lib/projects/classification";
 import { resolvePageSeo, SEO_GROQ_PROJECTION } from "../../lib/seo/resolveSeo";
 
-export async function getStaticPaths() {
-  const query = groq`*[_type == "projects" && defined(slug.current)]{
-    ...,
-    FeatureImage{
-      asset->{
-        url
-      }
-    },
-    BackgroundImage{
-      asset->{
-        url
-      }
-    },
-    demoVideo{
-      asset->{
-        url
-      }
-    }
-  }`;
-
-  let projects: any[] = [];
-  try {
-    projects = await useSanityClient().fetch(query);
-    if (!Array.isArray(projects) || projects.length === 0) {
-      projects = await fallbackSanityClient.fetch(query);
-    }
-  } catch {
-    try {
-      projects = await fallbackSanityClient.fetch(query);
-    } catch {
-      projects = [];
-    }
-  }
-
-  return (projects || [])
-    .filter((item) => item?.slug?.current)
-    .map((item) => ({
-      params: { slug: String(item.slug.current).replace(/^\/+|\/+$/g, "") },
-      props: {
-        detailsData: item,
-      },
-    }));
-}
-
 const rawSlug = Astro.params.slug || "";
 const cleanSlug = rawSlug.replace(/^\/+|\/+$/g, "");
 
@@ -77,6 +33,38 @@ const projectQuery = groq`*[_type == "projects" && !(_id in path("drafts.**")) &
     asset->{
       url
     }
+  },
+  gallery[]{
+    alt,
+    caption,
+    asset->{
+      url
+    }
+  },
+  architectureDiagram{
+    alt,
+    caption,
+    asset->{
+      url
+    }
+  },
+  relatedProjects[]->{
+    _id,
+    projectName,
+    displayTitle,
+    subtitle,
+    slug,
+    category,
+    role,
+    individualRole,
+    projectCategory,
+    ownershipType,
+    contributionSummary,
+    attribution,
+    tags,
+    techStack,
+    BackgroundImage{ asset->{ url } },
+    FeatureImage{ asset->{ url } }
   },
   demoVideo{
     asset->{

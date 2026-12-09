@@ -1,0 +1,70 @@
+---
+import type { ClassifiedProject } from "../../../lib/projects/classification";
+
+interface Props {
+  classified: ClassifiedProject;
+}
+
+const { classified } = Astro.props;
+
+const roleLabel =
+  classified.category === "professional_case_study"
+    ? "Individual Role"
+    : classified.category === "independent_product"
+      ? "Creator & Role"
+      : "Role";
+
+const ownershipLabel =
+  classified.category === "professional_case_study"
+    ? "Engagement"
+    : classified.category === "client_project"
+      ? "Client Engagement"
+      : "Ownership";
+
+const hasActualTimeline = Boolean(classified.projectTimeline);
+const colClass = hasActualTimeline
+  ? "sm:grid-cols-2 lg:grid-cols-4"
+  : "sm:grid-cols-3";
+---
+
+<section aria-label="Project metadata summary" class="mb-10 sm:mb-12">
+  <dl class={`grid grid-cols-1 ${colClass} gap-5 rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6`}>
+    <div class="space-y-1">
+      <dt class="text-xs font-mono uppercase tracking-[0.08em] text-slate-500">
+        {ownershipLabel}
+      </dt>
+      <dd class="text-sm font-semibold text-[#0F172A]">
+        {classified.engagementType}
+      </dd>
+    </div>
+
+    <div class="space-y-1 sm:border-l sm:border-slate-200/80 sm:pl-5">
+      <dt class="text-xs font-mono uppercase tracking-[0.08em] text-slate-500">
+        {roleLabel}
+      </dt>
+      <dd class="text-sm font-semibold text-[#0F172A]">
+        {classified.role}
+      </dd>
+    </div>
+
+    <div class={`space-y-1 ${hasActualTimeline ? "lg:border-l lg:border-slate-200/80 lg:pl-5" : "sm:border-l sm:border-slate-200/80 sm:pl-5"}`}>
+      <dt class="text-xs font-mono uppercase tracking-[0.08em] text-slate-500">
+        Domain
+      </dt>
+      <dd class="text-sm font-semibold text-[#0F172A]">
+        {classified.domainLabel}
+      </dd>
+    </div>
+
+    {hasActualTimeline && (
+      <div class="space-y-1 sm:border-l sm:border-slate-200/80 sm:pl-5">
+        <dt class="text-xs font-mono uppercase tracking-[0.08em] text-slate-500">
+          Timeline
+        </dt>
+        <dd class="text-sm font-semibold text-[#0F172A]">
+          {classified.projectTimeline}
+        </dd>
+      </div>
+    )}
+  </dl>
+</section>

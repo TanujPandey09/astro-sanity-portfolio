@@ -193,7 +193,7 @@ const structuredData = {
           "itemOffered": {
             "@type": "Service",
             "name": "Commercial Next.js & React Website Templates",
-            "description": "Production-ready Next.js, React, and Tailwind CSS templates with 99+ Lighthouse scores and commercial licenses."
+            "description": "Production-ready Next.js, React, and Tailwind CSS templates with clean TypeScript source code and commercial licenses."
           }
         }
       ]
@@ -881,6 +881,7 @@ const structuredData = {
   import gsap from 'gsap';
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   import AOS from 'aos';
+  import { initStoryMotion } from '../lib/motion/scrollEngine';
 
   gsap.registerPlugin(ScrollTrigger);
 
@@ -1452,6 +1453,7 @@ const structuredData = {
       });
     });
 
+    initStoryMotion();
     ScrollTrigger.refresh();
   };
 

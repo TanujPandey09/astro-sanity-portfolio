@@ -2,9 +2,10 @@
 export const prerender = false;
 
 import Layout from "../../layouts/Layout.astro";
-import { INDUSTRY_SOLUTIONS } from "../../data/industries";
 import ContactCTA from "../../components/Contact/ContactCTA.astro";
-import { PiArrowUpRightBold, PiCheckCircleDuotone } from "react-icons/pi";
+import { fetchAllIndustries } from "../../lib/industries";
+
+const industries = await fetchAllIndustries();
 
 const breadcrumbs = [
   { name: "Home", path: "/" },
@@ -14,74 +15,80 @@ const breadcrumbs = [
 
 <Layout
   title="Industry Website & SaaS Solutions | Dental, Travel, Real Estate, Restaurants & Startups"
-  description="Domain-specific web, digital menu, and SaaS engineering solutions by Tanuj Pandey & Novastaq Studio — backed by live demonstrations including Lumina Dental, Traveli Pro, Apex Luxury, and Tablory."
+  description="CMS-driven domain-specific web, digital menu, and SaaS engineering solutions by Tanuj Pandey & Novastaq Studio."
   schemaType="CollectionPage"
   breadcrumbs={breadcrumbs}
 >
-  <div class="bg-white text-[#0F172A]">
-    <section class="bg-[#0B111A] text-white pt-28 pb-16 sm:pt-32 sm:pb-20 border-b border-white/10">
+  <div class="min-h-screen bg-white text-[#0F172A] selection:bg-[#5E6AD2]/20 overflow-x-clip">
+    <!-- Top Dark Header Spacer -->
+    <div class="bg-[#0A0B0E] pt-24 pb-5 border-b border-white/10">
       <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav aria-label="Breadcrumb" class="mb-6 flex items-center gap-2 text-xs font-mono text-slate-400">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-mono text-slate-400">
           <a href="/" class="hover:text-white transition-colors">Home</a>
           <span aria-hidden="true">/</span>
           <span class="text-white">Industries</span>
         </nav>
+      </div>
+    </div>
 
-        <div class="max-w-3xl space-y-4">
-          <span class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#38BDF8] font-semibold">
-            <span class="w-4 h-px bg-[#38BDF8]" aria-hidden="true"></span>
-            Novastaq Studio · Industry Solutions
-          </span>
-          <h1 class="font-grotesk font-bold text-4xl sm:text-5xl lg:text-[54px] tracking-[-0.03em] leading-[1.06] text-white">
-            Tailored Digital Architecture for <span class="text-[#38BDF8]">Your Industry.</span>
+    <section class="bg-white border-b border-slate-200/90 py-14 sm:py-20">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl space-y-6" data-motion="mask-reveal">
+          <div class="flex items-center gap-2.5" data-motion-line>
+            <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
+            <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2]">
+              Novastaq Studio · {industries.length} Industry Solutions
+            </span>
+          </div>
+          <h1 class="font-grotesk font-bold text-4xl sm:text-5xl lg:text-[60px] text-[#0F172A] tracking-[-0.038em] leading-[1.02]" data-motion-line>
+            Tailored digital architecture for your industry.
           </h1>
-          <p class="text-base sm:text-lg text-slate-300 leading-[1.65]">
-            Explore real demonstrations, templates, and production engineering systems designed around the exact buyer workflows of healthcare clinics, travel operators, real estate developers, restaurants, and SaaS startups.
+          <p class="text-base sm:text-lg text-slate-600 leading-[1.68] max-w-2xl" data-motion-line>
+            Explore domain-specific web platforms, commercial templates, and SaaS workflows designed around real buyer journeys across healthcare, travel, real estate, hospitality, and startups.
           </p>
         </div>
       </div>
     </section>
 
-    <section class="py-16 sm:py-20 bg-white">
-      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {INDUSTRY_SOLUTIONS.map((ind) => (
-          <article class="group rounded-2xl bg-white border border-black/[0.08] hover:border-[#2563EB]/50 p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all duration-200 hover:-translate-y-0.5">
-            <div class="space-y-4">
-              <span class="text-[11px] font-mono uppercase tracking-[0.12em] text-[#2563EB] font-semibold block">
-                {ind.demoAsset.name} · {ind.demoAsset.classification}
-              </span>
-              <div>
-                <h2 class="font-grotesk font-bold text-xl sm:text-2xl text-[#0F172A]">
-                  <a href={`/industries/${ind.slug}`} class="hover:text-[#2563EB] transition-colors">
-                    {ind.shortTitle}
+    <section class="py-14 sm:py-20 bg-white">
+      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="divide-y divide-slate-200/90 border-t border-b border-slate-200/90" data-motion="stagger-group">
+          {industries.map((ind, idx) => (
+            <article class="group py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start" data-motion-item>
+              <div class="lg:col-span-4 space-y-2">
+                <span class="text-xs font-mono text-[#5E6AD2] font-semibold">
+                  {String(idx + 1).padStart(2, "0")} · {ind.heroEyebrow}
+                </span>
+                <h2 class="font-grotesk font-bold text-2xl sm:text-[26px] text-[#0F172A] tracking-[-0.025em]">
+                  <a href={`/industries/${ind.slug}`} class="hover:text-[#5E6AD2] transition-colors">
+                    {ind.name}
                   </a>
                 </h2>
-                <p class="text-sm text-slate-600 mt-2 leading-relaxed">{ind.summary}</p>
               </div>
-              <ul class="space-y-2 pt-3 border-t border-black/[0.06] text-xs text-slate-700">
-                {ind.keyCapabilities.slice(0, 3).map((cap) => (
-                  <li class="flex items-start gap-2">
-                    <PiCheckCircleDuotone className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>{cap.title}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
 
-            <div class="pt-4 border-t border-black/[0.06] flex items-center justify-between">
-              <a
-                href={`/industries/${ind.slug}`}
-                class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
-              >
-                <span>Explore Solution</span>
-                <PiArrowUpRightBold className="w-3.5 h-3.5" />
-              </a>
-              <a href={ind.demoAsset.href} class="text-xs font-mono text-slate-500 hover:text-[#0F172A]">
-                Demo ↗
-              </a>
-            </div>
-          </article>
-        ))}
+              <div class="lg:col-span-6 space-y-3">
+                <p class="text-[15px] sm:text-base text-slate-600 leading-[1.68]">
+                  {ind.shortDescription}
+                </p>
+                {ind.capabilities.length > 0 && (
+                  <p class="text-xs font-mono text-slate-500">
+                    {ind.capabilities.slice(0, 3).map((c) => c.title).join(" · ")}
+                  </p>
+                )}
+              </div>
+
+              <div class="lg:col-span-2 flex lg:justify-end">
+                <a
+                  href={`/industries/${ind.slug}`}
+                  class="inline-flex items-center gap-1.5 min-h-[42px] px-5 py-2 rounded-xl border border-slate-300 group-hover:border-[#5E6AD2] group-hover:bg-[#5E6AD2] text-[#0F172A] group-hover:text-white font-grotesk font-semibold text-xs transition-colors"
+                >
+                  <span>Explore</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
 

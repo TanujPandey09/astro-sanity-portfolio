@@ -1,39 +1,26 @@
 ---
-import { PortableText } from "astro-portabletext";
-import PremiumBackground from "../PremiumBackground.astro";
-import PortableTextImage from "../BlogLayout/PortableTextImage.astro";
-import ProjectCategoryLabel from "./ProjectCategoryLabel.astro";
-import ProjectAttribution from "./ProjectAttribution.astro";
 import ContactCTA from "../Contact/ContactCTA.astro";
-import { optimizeSanityImage } from "../../lib/optimizeImage";
-import { resolveDemoMedia } from "../../lib/videoEmbed";
-import { classifyProject } from "../../lib/projects/classification";
-import { CONTACT_INFO, buildContactHref, buildWhatsAppHref } from "../../lib/contact/config";
+import ProjectHeroHeader from "./detail/ProjectHeroHeader.astro";
+import ProjectGallery from "./detail/ProjectGallery.astro";
+import ProjectMetadataBar from "./detail/ProjectMetadataBar.astro";
+import ProjectMetricsStrip from "./detail/ProjectMetricsStrip.astro";
+import ProjectCaseStudyBody from "./detail/ProjectCaseStudyBody.astro";
+import ProjectEditorialNotes from "./detail/ProjectEditorialNotes.astro";
+import ProjectTechAndAttribution from "./detail/ProjectTechAndAttribution.astro";
+import ProjectRelatedWork from "./detail/ProjectRelatedWork.astro";
+import TabloryFlowDemo from "../Storytelling/demos/TabloryFlowDemo.astro";
+import QuillsetTransformDemo from "../Storytelling/demos/QuillsetTransformDemo.astro";
+import MultiLlmRouterDemo from "../Storytelling/demos/MultiLlmRouterDemo.astro";
+import { classifyProject, type SanityProjectDocument } from "../../lib/projects/classification";
+import { buildContactHref } from "../../lib/contact/config";
+import { getServiceBySlug } from "../../data/services";
+
+interface Props {
+  detailsData: SanityProjectDocument;
+}
 
 const { detailsData } = Astro.props;
-
 const classified = classifyProject(detailsData);
-
-const components = {
-  type: {
-    image: PortableTextImage,
-  },
-};
-
-const formattedDate = detailsData?._createdAt
-  ? new Date(detailsData._createdAt).toLocaleDateString("en-US", {
-      month: "short",
-      year: "numeric",
-    })
-  : "Production";
-
-const posterUrl = detailsData?.BackgroundImage?.asset?.url
-  ? optimizeSanityImage(detailsData.BackgroundImage.asset.url, 1600, 85)
-  : "";
-const demoMedia = resolveDemoMedia(
-  detailsData?.demoVideo?.asset?.url,
-  detailsData?.demoVideoUrl
-);
 
 const contactHref = buildContactHref({
   intent: "project",
@@ -42,373 +29,115 @@ const contactHref = buildContactHref({
   source: "project",
 });
 
-const whatsappHref = buildWhatsAppHref(
-  `Hi Tanuj, I saw your ${classified.title} case study and would like to discuss a project.`
-);
-
-const hasPortableContent =
-  Array.isArray(detailsData?.projectcontent) && detailsData.projectcontent.length > 0;
-
-// Inspect portable text headings so structured fields never duplicate identical sections in projectcontent
-const portableTextHeadings = hasPortableContent
-  ? detailsData.projectcontent
-      .filter((b: any) => b?._type === "block" && /^h[1-4]$/.test(String(b?.style || "")))
-      .map((b: any) =>
-        (b?.children || [])
-          .map((c: any) => String(c?.text || ""))
-          .join("")
-          .toLowerCase()
-          .trim()
-      )
-  : [];
-
-const hasHeadingMatching = (needle: string) =>
-  portableTextHeadings.some((h: string) => h.includes(needle));
-
-const showBusinessProblem = Boolean(classified.businessProblem && !hasHeadingMatching("business problem"));
-const showIndividualContributions =
-  classified.individualContributions.length > 0 && !hasHeadingMatching("individual contribution");
-const showTechnicalChallenges =
-  classified.technicalChallenges.length > 0 && !hasHeadingMatching("technical challenge");
-const showEngineeringApproach = Boolean(
-  classified.engineeringApproach && !hasHeadingMatching("engineering approach")
-);
-const showVerifiedOutcomes =
-  classified.verifiedOutcomes.length > 0 && !hasHeadingMatching("verified outcome");
+const relatedService = getServiceBySlug(classified.recommendedServiceSlug);
 
 const hasStructuredSections = Boolean(
-  showBusinessProblem ||
-    showIndividualContributions ||
-    showTechnicalChallenges ||
-    showEngineeringApproach ||
-    showVerifiedOutcomes
+  classified.businessProblem ||
+    classified.individualContributions.length > 0 ||
+    classified.productCapabilities.length > 0 ||
+    classified.technicalChallenges.length > 0 ||
+    classified.challengeSolutionPairs.length > 0 ||
+    classified.engineeringApproach ||
+    classified.architectureOverview ||
+    classified.architectureDiagram ||
+    classified.engineeringDecisions.length > 0 ||
+    classified.verifiedOutcomes.length > 0
 );
+
+const ctaHeading =
+  classified.category === "website_template"
+    ? `Want to customize ${classified.displayTitle} for your brand?`
+    : classified.recommendedServiceSlug === "ai-integration"
+      ? "Planning an AI workflow or multi-LLM integration?"
+      : classified.category === "independent_product" ||
+          classified.recommendedServiceSlug === "saas-development"
+        ? "Building a SaaS platform or custom web application?"
+        : classified.recommendedServiceSlug === "web-development"
+          ? "Need a high-converting website for your business?"
+          : "Have a complex engineering challenge in mind?";
+
+const ctaDescription =
+  classified.category === "website_template"
+    ? "Share your brand assets, CMS needs, or custom feature list to launch a tailored version quickly."
+    : "Share your product goals, technical scope, or timeline to discuss how Novastaq can architect and ship it cleanly.";
+
+const ctaEyebrow =
+  classified.category === "website_template"
+    ? "Template Customization"
+    : classified.category === "personal_project"
+      ? "Start a Conversation"
+      : "Work With Novastaq";
+
+const explicitDemoKey = (detailsData as any)?.interactiveDemoKey || "";
+const interactiveDemoKey =
+  explicitDemoKey && explicitDemoKey !== "none"
+    ? explicitDemoKey
+    : classified.slug.startsWith("tablory")
+      ? "tablory-qr-kds"
+      : classified.slug === "quillset"
+        ? "quillset-transform"
+        : classified.slug.startsWith("sawt")
+          ? "multi-llm-router"
+          : "none";
 ---
 
-<div class="relative min-h-screen selection:bg-accent-primary/30 overflow-x-clip bg-canvas">
-  <PremiumBackground />
-
-  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-24 pb-16 sm:pt-28 md:pt-32 md:pb-20 relative z-10">
-    <!-- Breadcrumb / Meta -->
-    <div class="mb-8 md:mb-10 flex flex-wrap items-center justify-between gap-4">
-      <a
-        href="/projects"
-        class="group inline-flex items-center gap-2 text-xs font-mono text-slate-600 hover:text-[#0F172A] transition-colors"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          class="w-4 h-4 group-hover:-translate-x-1 transition-transform"
-          aria-hidden="true"
-        >
-          <path d="M19 12H5m7-7-7 7 7 7" />
-        </svg>
-        <span>All Projects &amp; Case Studies</span>
-      </a>
-      <span class="text-xs font-mono text-slate-500">
-        {classified.categoryLabel} · {formattedDate}
-      </span>
+<div class="relative min-h-screen bg-white text-[#0F172A] selection:bg-[#5E6AD2]/20 overflow-x-clip">
+  <!-- Top Dark Header Spacer Band (coordinated with ENG-05 & /projects) -->
+  <div class="bg-[#0A0B0E] pt-24 pb-5 border-b border-white/10">
+    <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400">
+        <a href="/" class="hover:text-white transition-colors">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/projects" class="hover:text-white transition-colors">Projects</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-white truncate">{classified.displayTitle}</span>
+      </nav>
     </div>
-
-    <!-- Project Identity & Classification -->
-    <section class="w-full mb-12 md:mb-16">
-      <div class="flex flex-col gap-5 mb-10 md:mb-12">
-        <div class="flex flex-wrap items-center gap-3">
-          <ProjectCategoryLabel category={classified.category} theme="light" />
-          <span class="text-xs font-mono text-slate-500">
-            {classified.domainLabel}
-          </span>
-        </div>
-
-        <h1 class="font-grotesk text-3xl sm:text-5xl md:text-[54px] font-bold text-[#0F172A] tracking-[-0.03em] leading-[1.08] m-0">
-          {classified.title}
-        </h1>
-
-        <!-- Explicit Ownership Attribution Banner -->
-        <div class="max-w-3xl">
-          <ProjectAttribution
-            text={classified.detailedAttribution}
-            variant="banner"
-            theme="light"
-            isThirdParty={classified.isThirdPartyProduct}
-          />
-        </div>
-
-        <!-- Excerpt / Project Overview -->
-        {detailsData?.excerpt && (
-          <div class="max-w-3xl text-base md:text-lg text-slate-600 leading-[1.7] prose-excerpt">
-            <PortableText value={detailsData?.excerpt} components={components} />
-          </div>
-        )}
-
-        <!-- Action and Tech Stack Row -->
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 pt-5 border-t border-black/[0.08]">
-          <div class="flex flex-wrap gap-2">
-            {classified.tags.map((tag: string) => (
-              <span class="px-3 py-1 rounded-full bg-white border border-black/[0.08] text-xs font-mono text-slate-700">
-                {tag}
-              </span>
-            ))}
-          </div>
-
-          <div class="flex flex-wrap gap-3 w-full sm:w-auto">
-            {classified.gumroadUrl && (
-              <a
-                href={classified.gumroadUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-track-event="template_purchase_click"
-                data-track-label={classified.title}
-                class="px-6 py-2.5 bg-[#5E6AD2] text-white font-grotesk font-semibold text-xs uppercase tracking-wider rounded-lg hover:bg-[#4854B8] transition-colors duration-200 text-center"
-              >
-                Get Template ↗
-              </a>
-            )}
-            {classified.publicProductUrl && (
-              <a
-                href={classified.publicProductUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-track-event="demo_click"
-                data-track-label={classified.title}
-                class="px-6 py-2.5 bg-[#0F172A] text-white font-grotesk font-semibold text-xs uppercase tracking-wider rounded-lg hover:bg-[#5E6AD2] transition-colors duration-200 text-center"
-              >
-                {classified.category === "website_template" ? "View Demo ↗" : "Public Product ↗"}
-              </a>
-            )}
-            {classified.gitHubUrl && (
-              <a
-                href={classified.gitHubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="px-6 py-2.5 bg-white border border-slate-300 text-[#0F172A] font-grotesk font-semibold text-xs uppercase tracking-wider rounded-lg hover:border-[#5E6AD2] hover:text-[#5E6AD2] transition-colors duration-200 text-center"
-              >
-                Source Code ↗
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <!-- Hero Media in Realistic MacBook Pro Studio Stage -->
-      {posterUrl && (
-        <div class="laptop-3d-stage relative rounded-[24px] sm:rounded-[32px] p-6 sm:p-10 md:p-14 bg-gradient-to-b from-[#1C2233] via-[#101422] to-[#0A0D16] border border-black/10 shadow-[0_20px_60px_rgba(0,0,0,0.12)] overflow-hidden">
-          <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(94,106,210,0.18)_0%,transparent_65%)] pointer-events-none"></div>
-
-          {demoMedia && (
-            <div class="relative z-20 max-w-5xl mx-auto mb-5 flex flex-wrap items-center justify-between gap-3">
-              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.08] border border-white/15 text-[11px] font-mono uppercase tracking-[0.14em] text-slate-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                Demo Video Available
-              </span>
-              <button
-                type="button"
-                data-open-demo-modal
-                data-demo-kind={demoMedia.kind}
-                data-demo-src={demoMedia.src}
-                data-demo-poster={posterUrl}
-                data-demo-title={`${classified.title} — Demo Walkthrough`}
-                class="px-4 py-1.5 rounded-full bg-[#5E6AD2] hover:bg-[#4854B8] text-white text-xs font-mono font-semibold transition-colors cursor-pointer"
-              >
-                ▶ Watch Demo
-              </button>
-            </div>
-          )}
-
-          <div data-gsap-parallax class="laptop-chassis relative max-w-5xl mx-auto">
-            <div class="relative rounded-[16px] sm:rounded-[22px] md:rounded-[26px] bg-[#0E1015] px-2.5 pb-2.5 pt-5 sm:px-3.5 sm:pb-3.5 sm:pt-6 md:px-4 md:pb-4 md:pt-7 shadow-[0_30px_80px_rgba(0,0,0,0.45)] border border-white/15 ring-1 ring-black/60">
-              <div class="absolute top-1.5 sm:top-2 left-1/2 -translate-x-1/2 w-14 sm:w-20 md:w-28 h-2.5 sm:h-3 md:h-3.5 bg-[#07080B] rounded-b-md flex items-center justify-center z-30 border-x border-b border-white/[0.06]">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#1A1D24] ring-1 ring-white/10"></span>
-              </div>
-              <div class="relative rounded-[10px] sm:rounded-[14px] md:rounded-[16px] overflow-hidden bg-[#0B0D12] flex items-center justify-center">
-                <img
-                  src={posterUrl}
-                  alt={classified.title}
-                  loading="eager"
-                  decoding="async"
-                  class="w-full h-auto max-h-[620px] object-contain object-center block"
-                />
-              </div>
-            </div>
-            <div class="relative mx-auto w-[96%] h-2.5 sm:h-3.5 md:h-4 bg-gradient-to-b from-[#333845] via-[#1C2029] to-[#0D1016] rounded-b-[14px] sm:rounded-b-[18px] shadow-[0_24px_50px_-10px_rgba(0,0,0,0.6)] border-x border-b border-white/10 flex justify-center items-start">
-              <div class="w-14 sm:w-20 md:w-24 h-1 sm:h-1.5 bg-[#0A0C10] rounded-b-md border-x border-b border-white/10"></div>
-            </div>
-          </div>
-        </div>
-      )}
-    </section>
-
-    <!-- Standardized Case Study Body: Left Metadata Rail + Right Structured Narrative -->
-    <section class="w-full">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        <!-- Left Sticky Metadata Card -->
-        <aside class="lg:col-span-4 lg:sticky lg:top-28 space-y-5">
-          <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
-            <div>
-              <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold block mb-1">
-                Engagement Summary
-              </span>
-              <h2 class="font-grotesk font-bold text-lg text-[#0F172A]">
-                Role &amp; Ownership
-              </h2>
-            </div>
-
-            <dl class="space-y-3 text-sm border-t border-slate-200 pt-4">
-              <div class="flex flex-col gap-0.5 pb-2.5 border-b border-slate-100">
-                <dt class="text-xs text-slate-500">Classification</dt>
-                <dd class="font-medium text-[#0F172A]">{classified.categoryLabel}</dd>
-              </div>
-              <div class="flex flex-col gap-0.5 pb-2.5 border-b border-slate-100">
-                <dt class="text-xs text-slate-500">Engagement Type</dt>
-                <dd class="font-medium text-[#0F172A]">{classified.engagementType}</dd>
-              </div>
-              <div class="flex flex-col gap-0.5 pb-2.5 border-b border-slate-100">
-                <dt class="text-xs text-slate-500">Role &amp; Responsibilities</dt>
-                <dd class="font-medium text-[#0F172A]">{classified.role}</dd>
-              </div>
-              {classified.contributionSummary && !showIndividualContributions && (
-                <div class="flex flex-col gap-1 pb-2.5 border-b border-slate-100">
-                  <dt class="text-xs text-slate-500">Individual Contribution</dt>
-                  <dd class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                    {classified.contributionSummary}
-                  </dd>
-                </div>
-              )}
-              <div class="flex flex-col gap-1">
-                <dt class="text-xs text-slate-500">Attribution</dt>
-                <dd class="text-xs text-slate-600 leading-relaxed">
-                  {classified.detailedAttribution}
-                </dd>
-              </div>
-            </dl>
-
-            <div class="pt-4 border-t border-slate-200 space-y-2.5">
-              <a
-                href={contactHref}
-                data-track-event="project_cta_click"
-                data-track-location="project_detail_sidebar"
-                data-track-label={classified.title}
-                class="w-full py-3 px-4 rounded-lg bg-[#5E6AD2] hover:bg-[#4854B8] text-white font-grotesk font-semibold text-xs uppercase tracking-wider text-center block transition-colors"
-              >
-                Build Something Similar &rarr;
-              </a>
-              <a
-                href={whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-track-event="whatsapp_click"
-                data-track-location="project_detail_sidebar"
-                class="w-full py-2.5 px-4 rounded-lg bg-[#FAFAFB] hover:bg-slate-100 border border-slate-200 text-[#0F172A] font-mono font-medium text-xs text-center block transition-colors"
-              >
-                WhatsApp ({CONTACT_INFO.whatsappNumber}) ↗
-              </a>
-            </div>
-          </div>
-        </aside>
-
-        <!-- Right Structured Case Study & Full Portable Text -->
-        <div class="lg:col-span-8 space-y-8">
-          {hasStructuredSections && (
-            <div class="rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 space-y-6">
-              {showBusinessProblem && (
-                <div class="space-y-2">
-                  <h2 class="font-grotesk font-bold text-xl text-[#0F172A]">Business Problem</h2>
-                  <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-                    {classified.businessProblem}
-                  </p>
-                </div>
-              )}
-
-              {showIndividualContributions && (
-                <div class="space-y-2.5 pt-4 first:pt-0 border-t first:border-t-0 border-slate-100">
-                  <h2 class="font-grotesk font-bold text-xl text-[#0F172A]">Individual Contributions</h2>
-                  <ul class="space-y-2 text-sm sm:text-base text-slate-600 leading-relaxed">
-                    {classified.individualContributions.map((item) => (
-                      <li class="flex items-start gap-2.5">
-                        <span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#5E6AD2] shrink-0" aria-hidden="true"></span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {showTechnicalChallenges && (
-                <div class="space-y-2.5 pt-4 first:pt-0 border-t first:border-t-0 border-slate-100">
-                  <h2 class="font-grotesk font-bold text-xl text-[#0F172A]">Technical Challenges</h2>
-                  <ul class="space-y-2 text-sm sm:text-base text-slate-600 leading-relaxed">
-                    {classified.technicalChallenges.map((item) => (
-                      <li class="flex items-start gap-2.5">
-                        <span class="mt-2 h-1.5 w-1.5 rounded-full bg-slate-400 shrink-0" aria-hidden="true"></span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {showEngineeringApproach && (
-                <div class="space-y-2 pt-4 first:pt-0 border-t first:border-t-0 border-slate-100">
-                  <h2 class="font-grotesk font-bold text-xl text-[#0F172A]">Engineering Approach</h2>
-                  <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
-                    {classified.engineeringApproach}
-                  </p>
-                </div>
-              )}
-
-              {showVerifiedOutcomes && (
-                <div class="space-y-2.5 pt-4 first:pt-0 border-t first:border-t-0 border-slate-100">
-                  <h2 class="font-grotesk font-bold text-xl text-[#0F172A]">Verified Outcomes</h2>
-                  <ul class="space-y-2 text-sm sm:text-base text-slate-600 leading-relaxed">
-                    {classified.verifiedOutcomes.map((item) => (
-                      <li class="flex items-start gap-2.5">
-                        <span class="mt-2 h-1.5 w-1.5 rounded-full bg-emerald-600 shrink-0" aria-hidden="true"></span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
-
-          <!-- Full CMS Case Study Content (rendered only when populated) -->
-          {hasPortableContent && (
-            <article class="rounded-2xl bg-white border border-slate-200 overflow-hidden">
-              <div class="px-6 sm:px-8 lg:px-10 py-4 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between gap-4">
-                <div class="flex items-center gap-2.5">
-                  <span class="w-4 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
-                  <span class="text-[11px] font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold">
-                    {classified.category === "professional_case_study"
-                      ? "Engineering Case Study"
-                      : "Project Overview"}
-                  </span>
-                </div>
-                <span class="text-[11px] font-mono text-slate-500 truncate">
-                  {classified.title}
-                </span>
-              </div>
-
-              <div class="p-6 sm:p-8 lg:p-10">
-                <div class="prose-custom">
-                  <PortableText value={detailsData?.projectcontent} components={components} />
-                </div>
-              </div>
-            </article>
-          )}
-        </div>
-      </div>
-    </section>
   </div>
 
-  <!-- Relevant Service CTA (Unified Contact Architecture) -->
+  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12 pb-16 sm:pb-20 relative z-10">
+    <ProjectHeroHeader
+      classified={classified}
+      excerpt={detailsData?.excerpt}
+      contactHref={contactHref}
+    />
+
+    <ProjectGallery
+      title={classified.displayTitle}
+      images={classified.galleryImages}
+      demoVideoFileUrl={detailsData?.demoVideo?.asset?.url}
+      demoVideoUrl={detailsData?.demoVideoUrl}
+    />
+
+    <ProjectMetadataBar classified={classified} />
+
+    <ProjectMetricsStrip highlights={classified.engineeringHighlights} />
+
+    {interactiveDemoKey === "tablory-qr-kds" && <TabloryFlowDemo />}
+    {interactiveDemoKey === "quillset-transform" && <QuillsetTransformDemo />}
+    {interactiveDemoKey === "multi-llm-router" && <MultiLlmRouterDemo />}
+
+    <ProjectCaseStudyBody classified={classified} />
+
+    <ProjectEditorialNotes
+      classified={classified}
+      content={detailsData?.projectcontent}
+      hasStructuredSections={hasStructuredSections}
+    />
+
+    <ProjectTechAndAttribution
+      classified={classified}
+      relatedService={relatedService}
+    />
+
+    <ProjectRelatedWork projects={detailsData?.relatedProjects} />
+  </div>
+
   <ContactCTA
-    eyebrow="Build Something Similar"
-    heading={`Interested in a system like ${classified.title}?`}
-    description="Share your product goals, technical requirements, or timeline to discuss how Novastaq can engineer a tailored solution for your team."
-    primaryLabel="Build Something Similar"
+    eyebrow={ctaEyebrow}
+    heading={ctaHeading}
+    description={ctaDescription}
+    primaryLabel={classified.commercialCtaLabel}
     secondaryType="whatsapp"
     intent="project"
     service={classified.recommendedServiceSlug}
@@ -418,9 +147,12 @@ const hasStructuredSections = Boolean(
   />
 </div>
 
-<style>
-  .prose-excerpt :global(p) {
-    margin: 0;
+<style is:global>
+  .prose-excerpt p {
+    margin: 0 0 0.75rem 0;
+  }
+  .prose-excerpt p:last-child {
+    margin-bottom: 0;
   }
 
   .prose-custom {
@@ -429,68 +161,77 @@ const hasStructuredSections = Boolean(
     line-height: 1.75;
   }
 
-  .prose-custom :global(h1),
-  .prose-custom :global(h2),
-  .prose-custom :global(h3),
-  .prose-custom :global(h4) {
+  .prose-custom h2,
+  .prose-custom h3,
+  .prose-custom h4 {
     font-family: "Space Grotesk", sans-serif;
     color: #0F172A;
     font-weight: 700;
-    letter-spacing: -0.025em;
-    margin-top: 2rem;
-    margin-bottom: 0.75rem;
-    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin-top: 1.75rem;
+    margin-bottom: 0.65rem;
+    line-height: 1.28;
   }
 
-  .prose-custom :global(h2) {
-    font-size: 1.5rem;
+  .prose-custom h2:first-child,
+  .prose-custom h3:first-child {
+    margin-top: 0;
   }
 
-  .prose-custom :global(h3) {
-    font-size: 1.2rem;
+  .prose-custom h2 {
+    font-size: 1.375rem;
   }
 
-  .prose-custom :global(p) {
-    margin-bottom: 1.15rem;
+  .prose-custom h3 {
+    font-size: 1.15rem;
+  }
+
+  .prose-custom p {
+    margin-bottom: 1.1rem;
     color: #334155;
   }
 
-  .prose-custom :global(ul),
-  .prose-custom :global(ol) {
-    margin-bottom: 1.25rem;
+  .prose-custom ul,
+  .prose-custom ol {
+    margin-bottom: 1.2rem;
     padding-left: 1.35rem;
   }
 
-  .prose-custom :global(ul) {
+  .prose-custom ul {
     list-style-type: disc;
   }
 
-  .prose-custom :global(ol) {
+  .prose-custom ol {
     list-style-type: decimal;
   }
 
-  .prose-custom :global(li) {
-    margin-bottom: 0.5rem;
+  .prose-custom li {
+    margin-bottom: 0.45rem;
     color: #334155;
   }
 
-  .prose-custom :global(strong) {
+  .prose-custom strong {
     color: #0F172A;
     font-weight: 600;
   }
 
-  .prose-custom :global(a) {
+  .prose-custom a {
     color: #5E6AD2;
+    font-weight: 500;
     text-decoration: underline;
     text-underline-offset: 3px;
+    transition: color 0.15s ease;
   }
 
-  .prose-custom :global(blockquote) {
+  .prose-custom a:hover {
+    color: #4854B8;
+  }
+
+  .prose-custom blockquote {
     border-left: 3px solid #5E6AD2;
     padding-left: 1rem;
-    margin: 1.5rem 0;
+    margin: 1.4rem 0;
     color: #475569;
     font-style: italic;
   }
 </style>
-

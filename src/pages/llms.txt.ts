@@ -2,6 +2,8 @@ import type { APIRoute } from "astro";
 import { useSanityClient, groq } from "astro-sanity";
 import { client as fallbackSanityClient } from "../lib/sanityClient.js";
 import { fetchAllTemplates } from "../lib/templates";
+import { fetchAllServices } from "../lib/services";
+import { fetchAllIndustries } from "../lib/industries";
 import { portableTextToPlainText } from "../lib/text";
 
 export const prerender = false;
@@ -20,6 +22,8 @@ export const GET: APIRoute = async () => {
   let projects: any[] = [];
   let blogs: any[] = [];
   let templates: any[] = [];
+  let services: any[] = [];
+  let industries: any[] = [];
 
   try {
     projects = await fetchSafe(
@@ -44,6 +48,18 @@ export const GET: APIRoute = async () => {
     templates = await fetchAllTemplates();
   } catch (e) {
     console.error("llms.txt templates fetch error:", e);
+  }
+
+  try {
+    services = await fetchAllServices();
+  } catch (e) {
+    console.error("llms.txt services fetch error:", e);
+  }
+
+  try {
+    industries = await fetchAllIndustries();
+  } catch (e) {
+    console.error("llms.txt industries fetch error:", e);
   }
 
   const sanitizeUrl = (raw?: string) => {
@@ -90,6 +106,16 @@ export const GET: APIRoute = async () => {
     })
     .join("\n");
 
+  const serviceLines = (services || [])
+    .filter((s) => s?.slug && s?.displayTitle)
+    .map((s) => `- [${s.displayTitle}](${siteUrl}/services/${s.slug}): ${s.shortDescription}`)
+    .join("\n");
+
+  const industryLines = (industries || [])
+    .filter((i) => i?.slug && i?.name)
+    .map((i) => `- [${i.name}](${siteUrl}/industries/${i.slug}): ${i.shortDescription}`)
+    .join("\n");
+
   const body = `# Tanuj Pandey — Full-Stack & AI Engineer | Commercial Website Templates
 
 > Official portfolio, engineering case studies, and commercial Next.js / React website templates by Tanuj Pandey (${siteUrl}).
@@ -117,6 +143,12 @@ export const GET: APIRoute = async () => {
    - Built and customized Moodle-based LMS frontends and reusable React.js dashboard systems for student, teacher, and administrator workflows.
 4. **Frontend Developer at Scube.co** (Jan 2022 – Feb 2024 · Remote):
    - Engineered the frontend of Breeze SaaS with Next.js (SSR/SSG), TypeScript, GraphQL, and headless CMS platforms (Sanity, Contentful, Strapi), improving Core Web Vitals page speed by 50% and user engagement by 20%.
+
+## Commercial Services (${siteUrl}/services)
+${serviceLines || `- [Explore Commercial Services](${siteUrl}/services)`}
+
+## Industry Solutions (${siteUrl}/industries)
+${industryLines || `- [Explore Industry Solutions](${siteUrl}/industries)`}
 
 ## Commercial Website Templates & Digital Products (${siteUrl}/templates)
 Production-ready Next.js, React, TypeScript, and Tailwind CSS templates with 99+ Lighthouse performance, lifetime updates, and commercial licenses for agencies, freelancers, and startups:

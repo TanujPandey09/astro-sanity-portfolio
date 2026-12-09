@@ -1,31 +1,41 @@
 ---
-import PremiumBackground from "../PremiumBackground.astro";
-import BeamsGridCanvas from "../Effects/BeamsGridCanvas.astro";
+import PortfolioHero from "../Projects/PortfolioHero.astro";
+import FeaturedProjectSpotlight from "../Projects/FeaturedProjectSpotlight.astro";
 import ProjectFilters from "../Projects/ProjectFilters.astro";
 import ProjectGrid from "../Projects/ProjectGrid.astro";
 import ContactCTA from "../Contact/ContactCTA.astro";
+import { optimizeSanityImage } from "../../lib/optimizeImage";
 import { classifyProject, PROJECT_CATEGORIES, type ProjectCategory } from "../../lib/projects/classification";
-import { buildWhatsAppHref } from "../../lib/contact/config";
+import type { TemplateItem } from "../../lib/templates";
 
 interface Props {
   projectData: any[];
-  templatesData?: any[];
+  templatesData?: TemplateItem[];
 }
 
 const { projectData = [], templatesData = [] } = Astro.props;
 
-// Combine canonical Sanity projects & templates without duplicating slugs
+// Classify non-template projects without duplicating slugs
 const seenSlugs = new Set<string>();
-const combinedItems: Array<{ raw: any; classified: ReturnType<typeof classifyProject> }> = [];
+const classifiedProjects: Array<{ raw: any; classified: ReturnType<typeof classifyProject> }> = [];
 
-for (const doc of [...projectData, ...templatesData]) {
+for (const doc of projectData) {
   const classified = classifyProject(doc);
-  if (!classified.showOnPortfolio) continue;
+  if (!classified.showOnPortfolio || classified.category === "website_template") continue;
   const dedupKey = classified.slug || classified.id;
   if (seenSlugs.has(dedupKey)) continue;
   seenSlugs.add(dedupKey);
-  combinedItems.push({ raw: doc, classified });
+  classifiedProjects.push({ raw: doc, classified });
 }
+
+// Dynamic CMS-driven featured project (prefers featured: true case study / product; never hardcoded)
+const featuredEntry =
+  classifiedProjects.find(
+    (e) => e.classified.featured && e.classified.category === "professional_case_study"
+  ) ||
+  classifiedProjects.find((e) => e.classified.featured) ||
+  classifiedProjects[0] ||
+  null;
 
 const PORTFOLIO_GROUPS: Array<{
   id: ProjectCategory;
@@ -36,114 +46,76 @@ const PORTFOLIO_GROUPS: Array<{
     id: "professional_case_study",
     title: PROJECT_CATEGORIES.professional_case_study.pluralLabel,
     description:
-      "Production systems and SaaS platforms I contributed to in previous professional engineering roles, with clear ownership attribution.",
+      "Production systems and SaaS platforms I contributed to in previous professional engineering roles, with transparent ownership attribution.",
   },
   {
     id: "independent_product",
     title: PROJECT_CATEGORIES.independent_product.pluralLabel,
     description:
-      "Software products and multi-tenant SaaS applications independently designed and built.",
+      "Software products and multi-tenant SaaS applications independently designed, architected, and built.",
+  },
+  {
+    id: "client_project",
+    title: PROJECT_CATEGORIES.client_project.pluralLabel,
+    description: "Verified client engagements delivered directly through Novastaq.",
   },
   {
     id: "personal_project",
     title: PROJECT_CATEGORIES.personal_project.pluralLabel,
     description:
-      "Personal web platforms and technical builds exploring performance, headless CMS, and modern frontend architecture.",
-  },
-  {
-    id: "website_template",
-    title: PROJECT_CATEGORIES.website_template.pluralLabel,
-    description:
-      "Production-ready Next.js and React website templates built for conversion and rapid customization.",
+      "Personal web platforms and engineering builds focused on architecture, speed, and developer craft.",
   },
 ];
 
 const groupedSections = PORTFOLIO_GROUPS.map((group) => ({
   ...group,
-  items: combinedItems.filter((entry) => entry.classified.category === group.id),
+  items: classifiedProjects.filter((entry) => entry.classified.category === group.id),
 })).filter((g) => g.items.length > 0);
 
-const filterOptions = groupedSections.map((g) => ({
-  id: g.id,
-  label: g.title,
-  count: g.items.length,
-}));
+const totalCount = classifiedProjects.length + templatesData.length;
 
-const totalCount = combinedItems.length;
-const whatsappHref = buildWhatsAppHref(
-  "Hi Tanuj, I was browsing your projects and would like to discuss a build."
-);
+const filterOptions = [
+  ...groupedSections.map((g) => ({
+    id: g.id,
+    label: g.title,
+    count: g.items.length,
+  })),
+  ...(templatesData.length > 0
+    ? [{ id: "website_template", label: "Templates", count: templatesData.length }]
+    : []),
+];
 ---
 
-<div class="relative min-h-screen selection:bg-accent-primary/30 overflow-x-clip bg-canvas">
-  <PremiumBackground />
+<div class="min-h-screen bg-[#FAFAFB] text-[#0F172A] selection:bg-[#5E6AD2]/20 overflow-x-clip">
+  <!-- 1. Editorial Engineering Portfolio Hero -->
+  <PortfolioHero totalCount={totalCount} />
 
-  <!-- ACT 1: OBSIDIAN DARK HERO + ARCHITECTURAL BEAMS GRID -->
-  <section class="relative w-full overflow-hidden bg-[#0A0B0E] text-white pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 border-b border-white/[0.08]">
-    <BeamsGridCanvas variant="portfolio" />
+  <!-- 2. Dynamic CMS-Driven Featured Engineering Spotlight -->
+  {featuredEntry && <FeaturedProjectSpotlight project={featuredEntry.raw} />}
 
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-white/[0.08]" data-gsap-hero="wordmark">
-        <div>
-          <span class="block text-xs font-mono uppercase tracking-[0.2em] text-[#828FFF] mb-3">
-            ENGINEERING ARCHIVE // {String(totalCount).padStart(2, "0")} CLASSIFIED WORKS
-          </span>
-          <h1 class="font-grotesk font-extrabold text-[3rem] sm:text-[4.5rem] md:text-[6rem] text-white tracking-[-0.045em] leading-[0.92] select-none">
-            Projects &amp;<br />Case Studies
-          </h1>
-        </div>
-
-        <div class="max-w-md space-y-5">
-          <p class="text-sm sm:text-base text-slate-300 font-sans leading-relaxed">
-            Organized clearly across professional engineering contributions, independently developed products, personal projects, and commercial templates.
-          </p>
-          <div class="flex flex-wrap items-center gap-3">
-            <a
-              href="/contact?intent=project&source=projects"
-              data-track-event="project_cta_click"
-              data-track-location="projects_hero"
-              class="magnetic-btn group inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#0A0B0E] font-grotesk font-bold text-xs uppercase tracking-wider hover:bg-slate-200 transition-all active:scale-95"
-            >
-              <span>Start a Project</span>
-              <span class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
-            </a>
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-track-event="whatsapp_click"
-              data-track-location="projects_hero"
-              class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/[0.08] border border-white/15 text-white hover:bg-white/15 font-grotesk font-semibold text-xs uppercase tracking-wider transition-all"
-            >
-              <span>WhatsApp ↗</span>
-            </a>
-          </div>
-        </div>
+  <!-- 3. Filterable Classified Portfolio Catalog -->
+  <div id="portfolio-catalog" class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
+    <!-- Accessible Client-Side Category Filter Bar (Zero URL Query Variations) -->
+    {filterOptions.length > 0 && (
+      <div class="pb-6 border-b border-slate-200/90">
+        <ProjectFilters
+          options={filterOptions}
+          totalCount={totalCount}
+          barId="portfolio-category-filters"
+          countLabelId="portfolio-projects-count"
+          theme="light"
+        />
       </div>
+    )}
 
-      <!-- Client-Side Category Filter Bar (Zero URL Query Variations) -->
-      {filterOptions.length > 0 && (
-        <div class="pt-6">
-          <ProjectFilters
-            options={filterOptions}
-            totalCount={totalCount}
-            barId="portfolio-category-filters"
-            countLabelId="portfolio-projects-count"
-            theme="dark"
-          />
-        </div>
-      )}
-    </div>
-  </section>
-
-  <!-- ACT 2: CLASSIFIED PORTFOLIO SECTIONS -->
-  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative z-10 space-y-16 sm:space-y-20">
+    <!-- Adaptive Classification Sections -->
     {groupedSections.map((group) => (
       <section
         class="portfolio-category-group space-y-6"
         data-category-group={group.id}
+        data-group-count={group.items.length}
       >
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-slate-200/80">
           <div class="space-y-1.5 max-w-2xl">
             <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
               {group.title}
@@ -153,25 +125,88 @@ const whatsappHref = buildWhatsAppHref(
             </p>
           </div>
           <span class="text-xs font-mono text-slate-500 shrink-0">
-            {group.items.length} {group.items.length === 1 ? "item" : "items"}
+            {group.items.length} {group.items.length === 1 ? "project" : "projects"}
           </span>
         </div>
 
         <ProjectGrid
           projects={group.items.map((e) => e.raw)}
           context="portfolio"
-          columns={3}
         />
       </section>
     ))}
+
+    <!-- Concise Commercial Templates Collection (Links cleanly to /templates storefront without duplicating it) -->
+    {templatesData.length > 0 && (
+      <section
+        class="portfolio-category-group space-y-6"
+        data-category-group="website_template"
+        data-group-count={templatesData.length}
+      >
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-slate-200/80">
+          <div class="space-y-1.5 max-w-2xl">
+            <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+              Commercial Templates
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Production-ready React and Next.js website templates available in the Novastaq template storefront.
+            </p>
+          </div>
+          <a
+            href="/templates"
+            class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#5E6AD2] hover:text-[#4854B8] transition-colors shrink-0"
+          >
+            <span>Browse Template Storefront</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {templatesData.map((tpl) => {
+            const img = tpl.imageUrl ? optimizeSanityImage(tpl.imageUrl, 720, 84) : "";
+            return (
+              <a
+                href={`/templates/${tpl.slug.current}`}
+                data-track-event="view_template"
+                data-track-label={tpl.displayName}
+                class="group rounded-2xl bg-white border border-slate-200/90 hover:border-[#5E6AD2]/50 overflow-hidden transition-colors flex flex-col justify-between"
+              >
+                <div class="aspect-[16/10] bg-slate-100 overflow-hidden border-b border-slate-200/80">
+                  {img && (
+                    <img
+                      src={img}
+                      alt={`${tpl.displayName} template preview`}
+                      loading="lazy"
+                      decoding="async"
+                      class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.025] motion-reduce:transition-none motion-reduce:transform-none"
+                    />
+                  )}
+                </div>
+                <div class="p-5 flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <span class="block text-xs font-medium text-[#5E6AD2]">{tpl.categoryLabel}</span>
+                    <h3 class="font-grotesk font-bold text-base text-[#0F172A] group-hover:text-[#5E6AD2] transition-colors truncate">
+                      {tpl.displayName}
+                    </h3>
+                  </div>
+                  <span class="text-xs font-grotesk font-semibold text-[#0F172A] group-hover:text-[#5E6AD2] shrink-0">
+                    View Template &rarr;
+                  </span>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    )}
   </div>
 
-  <!-- ACT 3: UNIFIED CONTACT CTA -->
+  <!-- 4. Unified Contact CTA -->
   <ContactCTA
     eyebrow="Work Together"
-    heading="Have a product or engineering challenge in mind?"
-    description="Share your goals, technical stack, or open role to discuss how we can work together."
-    primaryLabel="Get in Touch"
+    heading="Have a complex product or engineering challenge in mind?"
+    description="Share your goals, technical stack, or open role to discuss how we can architect and ship it cleanly."
+    primaryLabel="Discuss Your Project"
     secondaryType="whatsapp"
     intent="project"
     source="projects"
@@ -197,7 +232,7 @@ const whatsappHref = buildWhatsAppHref(
         const match = selected === "all" || groupId === selected;
         group.classList.toggle("hidden", !match);
         if (match) {
-          visibleCount += group.querySelectorAll(".project-card-item").length;
+          visibleCount += Number(group.dataset.groupCount || 0);
         }
       });
 
@@ -205,11 +240,11 @@ const whatsappHref = buildWhatsAppHref(
         const isActive = btn.dataset.categoryFilter === selected;
         btn.setAttribute("aria-pressed", String(isActive));
         if (isActive) {
-          btn.classList.add("bg-white", "text-[#0A0B0E]", "font-semibold");
-          btn.classList.remove("bg-white/[0.06]", "border", "border-white/15", "text-slate-200");
+          btn.classList.add("bg-[#0F172A]", "text-white", "font-semibold");
+          btn.classList.remove("bg-white", "border", "border-slate-200", "text-slate-700");
         } else {
-          btn.classList.remove("bg-white", "text-[#0A0B0E]", "font-semibold");
-          btn.classList.add("bg-white/[0.06]", "border", "border-white/15", "text-slate-200");
+          btn.classList.remove("bg-[#0F172A]", "text-white", "font-semibold");
+          btn.classList.add("bg-white", "border", "border-slate-200", "text-slate-700");
         }
       });
 

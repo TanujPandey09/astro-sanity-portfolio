@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import { useSanityClient, groq } from 'astro-sanity';
 import { client as fallbackSanityClient } from '../lib/sanityClient.js';
-import { COMMERCIAL_SERVICES } from '../data/services';
-import { INDUSTRY_SOLUTIONS } from '../data/industries';
+import { fetchAllServices } from '../lib/services';
+import { fetchAllIndustries } from '../lib/industries';
 
 export const prerender = false;
 
@@ -72,19 +72,28 @@ export const GET: APIRoute = async () => {
     { url: `${siteUrl}/blogs`, changefreq: 'weekly', priority: '0.8' },
   ];
 
-  const serviceUrls = COMMERCIAL_SERVICES.map((svc) => ({
-    url: `${siteUrl}/services/${svc.slug}`,
-    changefreq: 'monthly',
-    priority: '0.85',
-    lastmod: commercialContentDate,
-  }));
+  const [services, industries] = await Promise.all([
+    fetchAllServices().catch(() => []),
+    fetchAllIndustries().catch(() => []),
+  ]);
 
-  const industryUrls = INDUSTRY_SOLUTIONS.map((ind) => ({
-    url: `${siteUrl}/industries/${ind.slug}`,
-    changefreq: 'monthly',
-    priority: '0.85',
-    lastmod: commercialContentDate,
-  }));
+  const serviceUrls = services
+    .filter((svc) => svc.slug && svc.seo?.noIndex !== true)
+    .map((svc) => ({
+      url: `${siteUrl}/services/${svc.slug}`,
+      changefreq: 'monthly',
+      priority: '0.85',
+      lastmod: svc._updatedAt ? svc._updatedAt.split('T')[0] : commercialContentDate,
+    }));
+
+  const industryUrls = industries
+    .filter((ind) => ind.slug && ind.seo?.noIndex !== true)
+    .map((ind) => ({
+      url: `${siteUrl}/industries/${ind.slug}`,
+      changefreq: 'monthly',
+      priority: '0.85',
+      lastmod: ind._updatedAt ? ind._updatedAt.split('T')[0] : commercialContentDate,
+    }));
 
   const projectUrls = projects
     .filter((p) => p.slug?.current)

@@ -1,0 +1,182 @@
+---
+import ScrollStoryStage, { type StoryStepItem } from "../ScrollStoryStage.astro";
+
+const steps: StoryStepItem[] = [
+  {
+    num: "01",
+    kicker: "Multi-Provider Orchestration",
+    title: "Resilient routing across multiple LLM providers.",
+    description:
+      "Production AI research platforms cannot stall when a single model endpoint rate-limits or degrades. Requests route through an ordered provider chain.",
+  },
+  {
+    num: "02",
+    kicker: "Structured Validation",
+    title: "Schema enforcement before results reach the UI.",
+    description:
+      "Every generated survey or synthetic insight is validated against strict JSON contracts before persisting or rendering in bilingual RTL views.",
+  },
+  {
+    num: "03",
+    kicker: "Graceful Failover",
+    title: "Zero silent crashes under upstream timeouts.",
+    description:
+      "Click any provider on the right to simulate an upstream outage and observe automatic failover without breaking the application.",
+  },
+];
+---
+
+<ScrollStoryStage
+  id="sawt-ai-architecture-story"
+  eyebrow="Conceptual AI Workflow Demonstration"
+  heading="How multi-LLM failover keeps AI products reliable."
+  intro="Non-confidential architectural concept illustrating multi-provider orchestration and schema validation."
+  steps={steps}
+>
+  <div class="space-y-5" data-llm-demo>
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
+      <span class="text-[11px] font-mono uppercase tracking-[0.12em] text-[#828FFF] font-semibold">
+        Click Any Provider to Simulate Outage
+      </span>
+      <span data-llm-active class="text-[11px] font-mono text-emerald-400">
+        ACTIVE: OpenAI Primary
+      </span>
+    </div>
+
+    <div class="space-y-2.5" data-llm-providers>
+      {[
+        { name: "OpenAI Primary", tier: "Tier 1 · Primary" },
+        { name: "Google Gemini", tier: "Tier 2 · Fallback A" },
+        { name: "Anthropic / Perplexity", tier: "Tier 3 · Fallback B" },
+      ].map((p, idx) => (
+        <button
+          type="button"
+          data-provider-btn={p.name}
+          class={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-left transition-colors cursor-pointer ${
+            idx === 0
+              ? "bg-[#5E6AD2]/20 border-[#828FFF]/60 text-white"
+              : "bg-[#11141E] border-white/10 text-slate-200 hover:border-white/25"
+          }`}
+        >
+          <div>
+            <span class="block text-sm font-grotesk font-semibold">{p.name}</span>
+            <span class="block text-[11px] font-mono text-slate-400">{p.tier}</span>
+          </div>
+          <span data-provider-pill class="text-[11px] font-mono text-emerald-400">
+            HEALTHY
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <div class="rounded-xl bg-[#11141E] border border-white/10 p-4">
+      <pre data-llm-output class="text-xs font-mono text-slate-200 leading-relaxed whitespace-pre-wrap">{`{
+  "status": "200 OK",
+  "activeProvider": "OpenAI Primary",
+  "schemaValidation": "passed",
+  "failoverTriggered": false
+}`}</pre>
+    </div>
+
+    <p class="text-[11px] font-mono text-slate-400">
+      Conceptual engineering demonstration (non-confidential) — Sawt is a third-party product built while employed at Cxisuite.
+    </p>
+  </div>
+</ScrollStoryStage>
+
+<script>
+  function initMultiLlmDemo() {
+    const root = document.querySelector<HTMLElement>('[data-scroll-story="sawt-ai-architecture-story"]');
+    if (!root || root.dataset.demoInit === "true") return;
+    root.dataset.demoInit = "true";
+
+    const steps = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-story-step]"));
+    const providerBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-provider-btn]"));
+    const activeEl = root.querySelector<HTMLElement>("[data-llm-active]");
+    const outEl = root.querySelector<HTMLElement>("[data-llm-output]");
+
+    const setStep = (idx: number) => {
+      steps.forEach((btn, i) => {
+        const active = i === idx;
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        btn.classList.toggle("bg-[#0A0B0E]", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("border-[#0A0B0E]", active);
+        btn.classList.toggle("shadow-lg", active);
+        btn.classList.toggle("bg-white", !active);
+        btn.classList.toggle("text-[#0F172A]", !active);
+        btn.classList.toggle("border-slate-200/90", !active);
+        const desc = btn.querySelector<HTMLElement>("[data-step-desc]");
+        if (desc) {
+          desc.classList.toggle("text-slate-300", active);
+          desc.classList.toggle("text-slate-600", !active);
+        }
+      });
+    };
+
+    steps.forEach((btn, idx) => btn.addEventListener("click", () => setStep(idx)));
+
+    const syncRouting = () => {
+      const healthy = providerBtns.find((b) => b.dataset.down !== "true");
+      providerBtns.forEach((b) => {
+        const isDown = b.dataset.down === "true";
+        const isActive = b === healthy;
+        b.classList.toggle("bg-[#5E6AD2]/20", isActive);
+        b.classList.toggle("border-[#828FFF]/60", isActive);
+        b.classList.toggle("bg-[#11141E]", !isActive);
+        b.classList.toggle("border-white/10", !isActive && !isDown);
+        b.classList.toggle("border-red-500/40", isDown);
+        b.classList.toggle("opacity-60", isDown);
+        const pill = b.querySelector<HTMLElement>("[data-provider-pill]");
+        if (pill) {
+          pill.textContent = isDown ? "SIMULATED OUTAGE" : isActive ? "ACTIVE" : "STANDBY";
+          pill.className = isDown
+            ? "text-[11px] font-mono text-red-400"
+            : isActive
+            ? "text-[11px] font-mono text-emerald-400"
+            : "text-[11px] font-mono text-slate-400";
+        }
+      });
+
+      if (healthy && activeEl && outEl) {
+        const name = healthy.dataset.providerBtn || "Provider";
+        const failover = healthy !== providerBtns[0];
+        activeEl.textContent = `ACTIVE: ${name}`;
+        outEl.textContent = JSON.stringify(
+          {
+            status: "200 OK",
+            activeProvider: name,
+            schemaValidation: "passed",
+            failoverTriggered: failover,
+          },
+          null,
+          2
+        );
+        if (failover) setStep(2);
+      } else if (activeEl && outEl) {
+        activeEl.textContent = "ACTIVE: Deterministic Safe Fallback";
+        outEl.textContent = JSON.stringify(
+          {
+            status: "200 DEGRADED_SAFE",
+            activeProvider: "Deterministic Guardrail Handler",
+            schemaValidation: "passed",
+            failoverTriggered: true,
+          },
+          null,
+          2
+        );
+        setStep(2);
+      }
+    };
+
+    providerBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        btn.dataset.down = btn.dataset.down === "true" ? "false" : "true";
+        syncRouting();
+      });
+    });
+  }
+
+  initMultiLlmDemo();
+  document.addEventListener("astro:page-load", initMultiLlmDemo);
+</script>

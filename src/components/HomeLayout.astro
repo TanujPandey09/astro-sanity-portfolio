@@ -6,6 +6,7 @@ import BlogItem from "./BlogItem.astro";
 import AiChatbot from "./AiChatbot";
 import Hero from "./Hero.astro";
 import Services from "./Services.astro";
+import { fetchAllIndustries } from "../lib/industries";
 import Experience from "./Experience.astro";
 import ContactCTA from "./Contact/ContactCTA.astro";
 import SectionHeader from "./SectionHeader.astro";
@@ -24,6 +25,15 @@ const query = groq`*[_type == "projects" && !(_id in path("drafts.**")) && !defi
   excerpt,
   category,
   role,
+  individualRole,
+  projectCategory,
+  ownershipType,
+  engagementType,
+  contributionSummary,
+  attribution,
+  publicProductUrl,
+  showOnPortfolio,
+  featured,
   tags,
   techStack,
   demoLink,
@@ -176,26 +186,20 @@ const extraProjects = projectData.slice(4);
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {[
-          { slug: "dental", title: "Dental & Healthcare", demo: "Lumina Dental Demo", desc: "Appointment flows, treatments & clinic SEO." },
-          { slug: "travel", title: "Travel & Tourism", demo: "Traveli Pro Demo", desc: "Itineraries, tour packages & WhatsApp inquiries." },
-          { slug: "real-estate", title: "Real Estate", demo: "Apex Luxury Demo", desc: "Property listings, filters & lead capture." },
-          { slug: "restaurants", title: "Restaurants", demo: "Tablory Platform", desc: "Digital QR menus, multilingual ordering & ops." },
-          { slug: "startups", title: "Startups & SaaS", demo: "Sawt AI & Multi-Tenant", desc: "MVPs, auth, billing, dashboards & AI pipelines." },
-        ].map((ind) => (
+        {(await fetchAllIndustries()).map((ind) => (
           <a
             href={`/industries/${ind.slug}`}
             class="group rounded-2xl bg-white border border-black/[0.08] hover:border-[#5E6AD2]/50 p-5 flex flex-col justify-between gap-3 transition-all duration-200 hover:-translate-y-0.5"
           >
             <div>
               <span class="text-[10px] font-mono uppercase tracking-[0.1em] text-[#5E6AD2] font-semibold block mb-1.5">
-                {ind.demo}
+                {ind.heroEyebrow}
               </span>
               <h3 class="font-grotesk font-bold text-base text-[#0F172A] group-hover:text-[#5E6AD2] transition-colors">
-                {ind.title}
+                {ind.name}
               </h3>
-              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                {ind.desc}
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed line-clamp-2">
+                {ind.shortDescription}
               </p>
             </div>
             <span class="text-[11px] font-mono font-semibold text-[#0F172A] group-hover:text-[#5E6AD2] inline-flex items-center gap-1">

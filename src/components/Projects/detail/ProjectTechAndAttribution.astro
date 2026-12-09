@@ -1,0 +1,83 @@
+---
+import ProjectAttribution from "../ProjectAttribution.astro";
+import type { ClassifiedProject } from "../../../lib/projects/classification";
+import type { CommercialService } from "../../../data/services";
+
+interface Props {
+  classified: ClassifiedProject;
+  relatedService?: CommercialService;
+}
+
+const { classified, relatedService } = Astro.props;
+const hasTech = classified.techStack.length > 0;
+const hasTopics = classified.topicTags.length > 0;
+---
+
+<section aria-label="Technology stack and ownership attribution" class="max-w-4xl mx-auto mb-12 space-y-6">
+  {(hasTech || hasTopics) && (
+    <div class="rounded-2xl bg-white border border-slate-200/90 p-6 sm:p-8 space-y-6">
+      {hasTech && (
+        <div class="space-y-3">
+          <h2 class="font-grotesk font-bold text-lg sm:text-xl text-[#0F172A]">
+            Verified Technology Stack
+          </h2>
+          <ul class="flex flex-wrap gap-2">
+            {classified.techStack.map((tech) => (
+              <li class="px-3 py-1.5 rounded-lg bg-[#5E6AD2]/[0.07] border border-[#5E6AD2]/20 text-xs font-mono font-semibold text-[#3C46A6]">
+                {tech}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {hasTopics && (
+        <div class={`space-y-3 ${hasTech ? "pt-5 border-t border-slate-200/80" : ""}`}>
+          <h2 class="font-grotesk font-bold text-base sm:text-lg text-[#0F172A]">
+            Domains &amp; Capabilities
+          </h2>
+          <ul class="flex flex-wrap gap-2">
+            {classified.topicTags.map((topic) => (
+              <li class="px-3 py-1.5 rounded-lg bg-[#FAFAFB] border border-slate-200 text-xs font-mono font-medium text-slate-700">
+                {topic}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )}
+
+  <!-- Authoritative Single Detailed Ownership Attribution Card -->
+  <ProjectAttribution
+    text={classified.detailedAttribution}
+    variant="banner"
+    theme="light"
+    isThirdParty={classified.isThirdPartyProduct}
+  />
+
+  <!-- Validated Related Service Internal Link -->
+  {relatedService && (
+    <div class="rounded-2xl bg-white border border-slate-200/90 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <span class="text-xs font-mono uppercase tracking-[0.12em] text-[#5E6AD2] font-semibold block">
+          Related Capability
+        </span>
+        <h2 class="font-grotesk font-bold text-lg text-[#0F172A]">
+          {relatedService.shortTitle}
+        </h2>
+        <p class="text-sm text-slate-600 leading-relaxed max-w-xl">
+          {relatedService.valueProp}
+        </p>
+      </div>
+      <a
+        href={`/services/${relatedService.slug}`}
+        data-track-event="view_service"
+        data-track-label={relatedService.slug}
+        class="shrink-0 inline-flex items-center justify-center min-h-[42px] px-4 py-2 rounded-lg border border-slate-300 bg-[#FAFAFB] hover:border-[#5E6AD2] hover:text-[#5E6AD2] text-xs font-mono font-semibold text-[#0F172A] transition-colors"
+      >
+        Explore Service &rarr;
+      </a>
+    </div>
+  )}
+</section>

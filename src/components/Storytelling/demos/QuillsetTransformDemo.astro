@@ -1,0 +1,168 @@
+---
+import ScrollStoryStage, { type StoryStepItem } from "../ScrollStoryStage.astro";
+
+const steps: StoryStepItem[] = [
+  {
+    num: "01",
+    kicker: "Raw Capture",
+    title: "Unstructured handwritten notes & question banks.",
+    description:
+      "Educators draft questions on paper or scattered docs with inconsistent numbering, marks notation, and inline diagrams.",
+  },
+  {
+    num: "02",
+    kicker: "Structured Extraction",
+    title: "Automatic parsing of sections, marks & formatting.",
+    description:
+      "QuillSet structures raw prompts into normalized question blocks, point allocations, and clean mathematical/typographic hierarchy.",
+  },
+  {
+    num: "03",
+    kicker: "Print-Ready Output",
+    title: "Consistent examination papers ready to export.",
+    description:
+      "Generates clean, print-ready exam layouts without hours of manual word-processor alignment.",
+  },
+];
+---
+
+<ScrollStoryStage
+  id="quillset-product-story"
+  eyebrow="Interactive Product Walkthrough"
+  heading="From handwritten notes to structured exam papers."
+  intro="Drag the transformation slider or select a stage to inspect the workflow concept behind QuillSet."
+  steps={steps}
+>
+  <div class="space-y-5" data-quillset-demo>
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
+      <span class="text-[11px] font-mono uppercase tracking-[0.12em] text-[#828FFF] font-semibold">
+        Interactive Conceptual Workflow Demo
+      </span>
+      <span data-quill-stage-label class="text-[11px] font-mono text-emerald-400">
+        Stage 03 · Print-Ready Output
+      </span>
+    </div>
+
+    <div class="space-y-3">
+      <div class="flex items-center justify-between text-xs font-mono text-slate-400">
+        <span>Handwritten Input</span>
+        <span>Structured Parsing</span>
+        <span>Exam Paper</span>
+      </div>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        value="85"
+        data-quill-range
+        aria-label="Preview transformation from handwritten notes to structured exam paper"
+        class="w-full accent-[#5E6AD2] cursor-pointer"
+      />
+    </div>
+
+    <div class="rounded-xl bg-[#11141E] border border-white/10 p-5 sm:p-6 min-h-[190px] flex flex-col justify-between gap-4">
+      <div data-quill-preview class="space-y-3">
+        <div class="flex items-center justify-between border-b border-white/10 pb-2 text-xs font-mono text-slate-400">
+          <span>SECTION A · PHYSICS MIDTERM</span>
+          <span>MAX MARKS: 10</span>
+        </div>
+        <p class="text-sm sm:text-base text-white font-medium leading-relaxed">
+          Q1. Derive the relationship between applied force and rate of change of linear momentum.
+          <span class="text-[#828FFF] font-mono text-xs ml-1">[4 Marks]</span>
+        </p>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Q2. A body of mass 2 kg accelerates uniformly from rest to 10 m/s in 5 s. Calculate the net force acting on it.
+          <span class="text-[#828FFF] font-mono text-xs ml-1">[6 Marks]</span>
+        </p>
+      </div>
+
+      <div class="text-[11px] font-mono text-slate-400 pt-2 border-t border-white/10">
+        Conceptual preview illustrating QuillSet's document structuring pipeline.
+      </div>
+    </div>
+  </div>
+</ScrollStoryStage>
+
+<script>
+  function initQuillsetDemo() {
+    const root = document.querySelector<HTMLElement>('[data-scroll-story="quillset-product-story"]');
+    if (!root || root.dataset.demoInit === "true") return;
+    root.dataset.demoInit = "true";
+
+    const steps = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-story-step]"));
+    const range = root.querySelector<HTMLInputElement>("[data-quill-range]");
+    const label = root.querySelector<HTMLElement>("[data-quill-stage-label]");
+    const preview = root.querySelector<HTMLElement>("[data-quill-preview]");
+
+    const renderStage = (idx: number) => {
+      steps.forEach((btn, i) => {
+        const active = i === idx;
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        btn.classList.toggle("bg-[#0A0B0E]", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("border-[#0A0B0E]", active);
+        btn.classList.toggle("shadow-lg", active);
+        btn.classList.toggle("bg-white", !active);
+        btn.classList.toggle("text-[#0F172A]", !active);
+        btn.classList.toggle("border-slate-200/90", !active);
+        const desc = btn.querySelector<HTMLElement>("[data-step-desc]");
+        if (desc) {
+          desc.classList.toggle("text-slate-300", active);
+          desc.classList.toggle("text-slate-600", !active);
+        }
+      });
+
+      if (!label || !preview) return;
+      if (idx === 0) {
+        label.textContent = "Stage 01 · Raw Handwritten Notes";
+        preview.innerHTML = `
+          <p class="text-xs font-mono text-slate-400">RAW CAPTURE · UNSTRUCTURED</p>
+          <p class="text-sm font-mono text-slate-300 italic leading-relaxed">
+            "q1. derive f = dp/dt (4m) ... add newton 2nd law hint<br/>
+             q2: m=2kg, u=0 -> v=10m/s in 5s find net force [6 marks] check spacing!!"
+          </p>`;
+      } else if (idx === 1) {
+        label.textContent = "Stage 02 · Structured Parsing";
+        preview.innerHTML = `
+          <p class="text-xs font-mono text-[#828FFF]">PARSED AST · VALIDATED SCHEMA</p>
+          <pre class="text-xs font-mono text-slate-200 leading-relaxed whitespace-pre-wrap">{
+  "section": "Section A",
+  "questions": [
+    { "index": 1, "marks": 4, "type": "derivation" },
+    { "index": 2, "marks": 6, "type": "numerical" }
+  ]
+}</pre>`;
+      } else {
+        label.textContent = "Stage 03 · Print-Ready Output";
+        preview.innerHTML = `
+          <div class="flex items-center justify-between border-b border-white/10 pb-2 text-xs font-mono text-slate-400">
+            <span>SECTION A · PHYSICS MIDTERM</span>
+            <span>MAX MARKS: 10</span>
+          </div>
+          <p class="text-sm sm:text-base text-white font-medium leading-relaxed">
+            Q1. Derive the relationship between applied force and rate of change of linear momentum.
+            <span class="text-[#828FFF] font-mono text-xs ml-1">[4 Marks]</span>
+          </p>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Q2. A body of mass 2 kg accelerates uniformly from rest to 10 m/s in 5 s. Calculate the net force acting on it.
+            <span class="text-[#828FFF] font-mono text-xs ml-1">[6 Marks]</span>
+          </p>`;
+      }
+    };
+
+    steps.forEach((btn, idx) =>
+      btn.addEventListener("click", () => {
+        if (range) range.value = idx === 0 ? "15" : idx === 1 ? "50" : "90";
+        renderStage(idx);
+      })
+    );
+
+    range?.addEventListener("input", () => {
+      const v = Number(range.value);
+      renderStage(v < 34 ? 0 : v < 67 ? 1 : 2);
+    });
+  }
+
+  initQuillsetDemo();
+  document.addEventListener("astro:page-load", initQuillsetDemo);
+</script>

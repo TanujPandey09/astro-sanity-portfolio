@@ -1,217 +1,134 @@
 ---
-import { optimizeSanityImage } from "../lib/optimizeImage";
-import { formatCategoryLabel, type TemplateItem } from "../lib/templates";
-import { resolveDemoMedia } from "../lib/videoEmbed";
-import { PiArrowUpRightBold, PiPlayCircleDuotone, PiSealCheckDuotone } from "react-icons/pi";
+import { optimizeSanityImage, buildSanitySrcSet } from "../lib/optimizeImage";
+import type { TemplateItem } from "../lib/templates";
+import AutoVideo from "./Storytelling/AutoVideo.astro";
 
 interface Props {
   template: TemplateItem;
   index?: number;
 }
 
-const { template, index = 0 } = Astro.props;
+const { template } = Astro.props;
 
-const rawImageUrl = template.imageUrl || "/og-image-dark.png";
-const imageUrl = rawImageUrl.includes("cdn.sanity.io")
-  ? optimizeSanityImage(rawImageUrl, 1100, 88)
-  : rawImageUrl;
-const demoMedia = resolveDemoMedia(template.demoVideoUrl);
+const rawImageUrl = template.imageUrl || "";
+const imageUrl = rawImageUrl ? optimizeSanityImage(rawImageUrl, 960, 86) : "";
+const imageSrcSet = rawImageUrl ? buildSanitySrcSet(rawImageUrl, [480, 720, 960, 1280], 86) : "";
+const imageSizes = "(max-width: 768px) 94vw, (max-width: 1200px) 46vw, 400px";
 
-const price = template.price || "$49";
-const originalPrice = template.originalPrice;
-const tags = template.tags?.slice(0, 3) || ["Next.js", "TypeScript", "Tailwind CSS"];
 const slug = template.slug?.current || "";
-const category = template.category || "other";
-const categoryLabel = formatCategoryLabel(category);
-const categoryFilterKey = category.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-const priceNumeric = price.replace(/[^0-9.]/g, "") || "49";
+const primaryTech = template.tags.slice(0, 2);
+const isDirectMp4 = Boolean(template.demoVideoUrl && /\.mp4(\?|$)/i.test(template.demoVideoUrl));
 ---
 
 <article
-  data-gsap-card
-  data-cursor-text="EXPLORE TEMPLATE ↗"
-  class="template-card group relative rounded-2xl bg-white border border-black/[0.08] hover:border-[#5E6AD2]/50 hover:-translate-y-1 shadow-[0_6px_24px_-14px_rgba(15,23,42,0.1)] hover:shadow-[0_22px_44px_-16px_rgba(15,23,42,0.16)] transition-all duration-300 flex flex-col justify-between overflow-hidden"
-  data-category={categoryFilterKey}
-  data-tags={tags.join(",").toLowerCase()}
-  data-price={priceNumeric}
-  data-name={template.templateName.toLowerCase()}
+  data-motion-item
+  class="template-card group flex flex-col justify-between rounded-2xl bg-white border border-slate-200/90 hover:border-[#5E6AD2]/50 overflow-hidden transition-colors duration-200"
+  data-category={template.categoryFilterKey}
+  data-tags={template.tags.join(",").toLowerCase()}
+  data-price={template.priceNumeric || "0"}
+  data-name={`${template.displayName} ${template.templateName}`.toLowerCase()}
 >
-  <div class="h-[2px] w-full bg-[#5E6AD2] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" aria-hidden="true"></div>
-
   <div>
-    <!-- Clean Browser-Framed Product Showcase -->
-    <div class="p-3 bg-[#F4F6FA] border-b border-black/[0.08]">
-      <div class="relative rounded-xl bg-white border border-black/[0.08] overflow-hidden shadow-2xs">
-        <div class="px-3 py-2 bg-white border-b border-black/[0.08] flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5" aria-hidden="true">
-            <span class="w-2 h-2 rounded-full bg-slate-200"></span>
-            <span class="w-2 h-2 rounded-full bg-slate-200"></span>
-            <span class="w-2 h-2 rounded-full bg-slate-200"></span>
+    <!-- Dark-Matted 16:10 Product Artwork / Live MP4 Walkthrough -->
+    <a
+      href={`/templates/${slug}`}
+      data-track-event="view_template"
+      data-track-label={template.displayName}
+      aria-label={`View ${template.displayName} template details`}
+      class="block bg-[#0A0B0E] p-2.5 sm:p-3 border-b border-slate-200/80"
+    >
+      <div class="relative aspect-[16/10] w-full rounded-lg overflow-hidden bg-[#11141E]">
+        {isDirectMp4 && template.demoVideoUrl ? (
+          <AutoVideo
+            src={template.demoVideoUrl}
+            poster={imageUrl}
+            label={`${template.displayName} live walkthrough`}
+            aspectClass="aspect-[16/10]"
+            showToggle={false}
+          />
+        ) : imageUrl ? (
+          <img
+            src={imageUrl}
+            srcset={imageSrcSet || undefined}
+            sizes={imageSrcSet ? imageSizes : undefined}
+            alt={`${template.displayName} website template preview`}
+            loading="lazy"
+            decoding="async"
+            class="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transition-none motion-reduce:transform-none"
+          />
+        ) : (
+          <div class="w-full h-full flex items-center justify-center bg-[#11141E] text-slate-400 font-grotesk text-sm">
+            {template.displayName}
           </div>
-          <span class="text-[10px] font-mono uppercase tracking-[0.1em] text-[#5E6AD2] font-semibold truncate">
-            {categoryLabel}
-          </span>
-          {template.badge ? (
-            <span class="px-2 py-0.5 rounded-full bg-[#5E6AD2]/10 text-[9px] font-mono uppercase tracking-wider text-[#5E6AD2] font-semibold shrink-0">
-              {template.badge}
-            </span>
-          ) : (
-            <span class="text-[10px] font-mono text-slate-400 shrink-0">
-              0{index + 1}
-            </span>
-          )}
-        </div>
-
-        <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
-          <a
-            href={`/templates/${slug}`}
-            aria-label={`Inspect ${template.templateName} details and live preview`}
-            class="block w-full h-full"
-          >
-            {imageUrl ? (
-              <img
-                src={imageUrl}
-                alt={`${template.templateName} commercial web template preview`}
-                loading="lazy"
-                decoding="async"
-                class="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-              />
-            ) : (
-              <div class="w-full h-full flex flex-col items-center justify-center bg-[#F1F5F9] text-slate-500 font-mono text-xs gap-1.5">
-                <span class="text-xl font-bold font-grotesk text-[#0F172A]">Novastaq</span>
-                <span class="text-[10px]">Commercial Template</span>
-              </div>
-            )}
-          </a>
-
-          {demoMedia ? (
-            <button
-              type="button"
-              data-open-demo-modal
-              data-demo-kind={demoMedia.kind}
-              data-demo-src={demoMedia.src}
-              data-demo-poster={imageUrl || ""}
-              data-demo-title={`${template.templateName} — Demo Walkthrough`}
-              class="absolute bottom-2.5 right-2.5 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0A0B0E]/90 hover:bg-[#5E6AD2] border border-white/20 text-[10px] font-mono font-semibold text-white transition-colors cursor-pointer shadow-md"
-            >
-              <PiPlayCircleDuotone className="w-3.5 h-3.5 text-[#828FFF]" />
-              <span>Demo</span>
-            </button>
-          ) : (
-            <span
-              class="pointer-events-none absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-white border border-black/10 text-[#0F172A] group-hover:bg-[#5E6AD2] group-hover:border-[#5E6AD2] group-hover:text-white flex items-center justify-center opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 shadow-sm"
-              aria-hidden="true"
-            >
-              <PiArrowUpRightBold className="w-3.5 h-3.5" />
-            </span>
-          )}
-        </div>
+        )}
       </div>
-    </div>
+    </a>
 
-    <!-- Product Details -->
+    <!-- Clean Editorial Product Info -->
     <div class="p-5 sm:p-6 space-y-3">
       <div class="flex items-start justify-between gap-3">
-        <h3 class="font-grotesk text-lg sm:text-xl font-bold text-[#0F172A] tracking-[-0.02em] leading-snug">
-          <a href={`/templates/${slug}`} class="hover:text-[#5E6AD2] transition-colors">
-            {template.templateName}
-          </a>
-        </h3>
-
-        <div class="flex items-baseline gap-1.5 font-mono shrink-0">
-          <span class="text-lg font-bold text-[#0F172A]">{price}</span>
-          {originalPrice && (
-            <span class="text-xs line-through text-slate-400">{originalPrice}</span>
-          )}
-        </div>
-      </div>
-
-      <p class="text-sm text-slate-600 leading-[1.6] line-clamp-2 font-sans">
-        {template.tagline}
-      </p>
-
-      <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono text-slate-500 pt-1">
-        <span class="inline-flex items-center gap-1 text-[#0F172A] font-medium">
-          <PiSealCheckDuotone className="w-4 h-4 text-[#5E6AD2]" />
-          Commercial License
-        </span>
-        <span class="inline-flex items-center gap-1">
-          <PiSealCheckDuotone className="w-4 h-4 text-[#5E6AD2]" />
-          99+ Vitals
-        </span>
-      </div>
-
-      <div class="flex flex-wrap gap-1.5 pt-1">
-        {tags.map((tag: string) => (
-          <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#FAFAFB] border border-black/[0.08] text-slate-700">
-            {tag}
+        <div class="min-w-0 space-y-1">
+          <span class="block text-xs font-medium text-[#5E6AD2]">
+            {template.categoryLabel}
           </span>
-        ))}
+          <h3 class="font-grotesk text-lg sm:text-xl font-bold text-[#0F172A] tracking-[-0.02em] leading-snug">
+            <a
+              href={`/templates/${slug}`}
+              data-track-event="view_template"
+              data-track-label={template.displayName}
+              class="hover:text-[#5E6AD2] transition-colors"
+            >
+              {template.displayName}
+            </a>
+          </h3>
+        </div>
+
+        {template.price && (
+          <div class="flex items-baseline gap-1.5 font-mono shrink-0 pt-0.5">
+            <span class="text-base sm:text-lg font-bold text-[#0F172A]">{template.price}</span>
+            {template.originalPrice && (
+              <span class="text-xs line-through text-slate-400">{template.originalPrice}</span>
+            )}
+          </div>
+        )}
       </div>
+
+      {template.tagline && (
+        <p class="text-sm text-slate-600 leading-[1.6] line-clamp-2">
+          {template.tagline}
+        </p>
+      )}
+
+      {primaryTech.length > 0 && (
+        <p class="text-xs font-mono text-slate-500 pt-0.5 truncate">
+          {primaryTech.join(" · ")}
+        </p>
+      )}
     </div>
   </div>
 
-  <!-- Card Footer Actions -->
-  <div class="px-5 sm:px-6 pb-5 pt-4 border-t border-black/[0.06] space-y-3">
-    <div class="flex items-center justify-between gap-2">
-      <div class="flex items-center gap-3">
-        {template.demoLink && (
-          <a
-            href={template.demoLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-track-event="demo_click"
-            data-track-label={template.templateName}
-            class="inline-flex items-center gap-1 text-xs font-mono font-medium text-slate-600 hover:text-[#5E6AD2] transition-colors"
-          >
-            <span>Preview</span>
-            <PiArrowUpRightBold className="w-3.5 h-3.5" />
-          </a>
-        )}
-        <a
-          href={`/templates/${slug}`}
-          data-track-event="view_template"
-          data-track-label={template.templateName}
-          class="text-xs font-mono font-medium text-slate-600 hover:text-[#0F172A] transition-colors"
-        >
-          Specs →
-        </a>
-      </div>
-
-      {template.gumroadLink ? (
-        <a
-          href={template.gumroadLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-track-event="template_purchase_click"
-          data-track-label={template.templateName}
-          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-grotesk font-semibold bg-[#0F172A] hover:bg-[#5E6AD2] text-white transition-colors"
-        >
-          <span>Get {price}</span>
-          <PiArrowUpRightBold className="w-3.5 h-3.5" />
-        </a>
-      ) : (
-        <a
-          href={`/templates/${slug}`}
-          data-track-event="view_template"
-          data-track-label={template.templateName}
-          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-grotesk font-semibold bg-[#0F172A] hover:bg-[#5E6AD2] text-white transition-colors"
-        >
-          <span>Inspect</span>
-          <PiArrowUpRightBold className="w-3.5 h-3.5" />
-        </a>
-      )}
-    </div>
-
+  <!-- Focused 2-Action Footer (Primary View Template + Secondary Live Preview) -->
+  <div class="px-5 sm:px-6 pb-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
     <a
-      href="/contact?intent=project&service=web-development&source=templates"
-      data-track-event="project_cta_click"
-      data-track-location="template_card_custom"
-      data-track-label={template.templateName}
-      class="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#F4F6FA] hover:bg-[#5E6AD2]/10 border border-black/[0.06] hover:border-[#5E6AD2]/30 text-[11px] font-mono font-semibold text-[#0F172A] hover:text-[#5E6AD2] transition-colors"
+      href={`/templates/${slug}`}
+      data-track-event="view_template"
+      data-track-label={template.displayName}
+      class="inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-[#5E6AD2] text-white font-grotesk font-semibold text-xs transition-colors"
     >
-      <span>Get a Similar Website</span>
-      <PiArrowUpRightBold className="w-3 h-3" />
+      View Template &rarr;
     </a>
+
+    {template.demoLink && (
+      <a
+        href={template.demoLink}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track-event="demo_click"
+        data-track-label={template.displayName}
+        class="inline-flex items-center justify-center min-h-[40px] px-3 py-2 text-xs font-medium text-slate-600 hover:text-[#5E6AD2] transition-colors"
+      >
+        Live Preview &#8599;
+      </a>
+    )}
   </div>
 </article>

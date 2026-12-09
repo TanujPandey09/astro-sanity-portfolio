@@ -2,44 +2,54 @@
 export const prerender = false;
 
 import Layout from "../../layouts/Layout.astro";
-import { COMMERCIAL_SERVICES, getServiceBySlug } from "../../data/services";
 import ContactCTA from "../../components/Contact/ContactCTA.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import TemplateCard from "../../components/TemplateCard.astro";
+import { fetchServiceBySlug } from "../../lib/services";
+import { resolvePageSeo } from "../../lib/seo/resolveSeo";
 import { buildContactHref } from "../../lib/contact/config";
-import {
-  PiCheckCircleDuotone,
-  PiWarningCircleDuotone,
-  PiArrowUpRightBold,
-  PiUsersThreeDuotone,
-  PiClockDuotone,
-} from "react-icons/pi";
+import { optimizeSanityImage } from "../../lib/optimizeImage";
 
 const slug = String(Astro.params.slug || "").replace(/^\/+|\/+$/g, "");
-const service = getServiceBySlug(slug);
+const service = await fetchServiceBySlug(slug);
 
 if (!service) {
-  return Astro.redirect("/services", 301);
+  Astro.response.status = 404;
+  return Astro.rewrite("/404");
 }
 
 const siteUrl = "https://tanujbuilds.site";
-const canonicalURL = `${siteUrl}/services/${service.slug}`;
+const fallbackTitle = `${service.displayTitle} | Novastaq Studio`;
+const fallbackDescription = service.shortDescription || service.heroDescription;
 
-const relatedServices = service.relatedSlugs
-  .map((s) => getServiceBySlug(s))
-  .filter((s): s is NonNullable<typeof s> => Boolean(s));
+const resolvedSeo = resolvePageSeo({
+  pathname: `/services/${service.slug}`,
+  seo: service.seo,
+  documentTitle: fallbackTitle,
+  documentExcerpt: fallbackDescription,
+  documentImage: service.coverImageUrl || service.heroMediaUrl,
+});
+
+const canonicalURL = resolvedSeo.canonicalUrl;
+const contactHref = buildContactHref({
+  intent: "project",
+  service: service.conversionCta.contactServicePreselect || service.slug,
+  source: "service",
+});
 
 const breadcrumbs = [
   { name: "Home", path: "/" },
   { name: "Services", path: "/services" },
-  { name: service.shortTitle, path: `/services/${service.slug}` },
+  { name: service.displayTitle, path: `/services/${service.slug}` },
 ];
 
-const serviceJsonLd = [
+const jsonLdNodes: Record<string, unknown>[] = [
   {
     "@type": "Service",
     "@id": `${canonicalURL}#service`,
-    name: service.shortTitle,
-    serviceType: service.category,
-    description: service.metaDescription,
+    name: service.name,
+    serviceType: service.categoryLabel,
+    description: resolvedSeo.description,
     url: canonicalURL,
     provider: {
       "@type": "Organization",
@@ -49,278 +59,421 @@ const serviceJsonLd = [
     },
     areaServed: "Worldwide",
   },
-  {
+];
+
+if (service.faqs.length > 0) {
+  jsonLdNodes.push({
     "@type": "FAQPage",
     "@id": `${canonicalURL}#faq`,
     mainEntity: service.faqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.answer,
-      },
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
     })),
-  },
-];
+  });
+}
 
-const processSteps = [
-  { num: "01", title: "Discovery & Scope", detail: "Lock requirements, architecture, and fixed milestone schedule in writing." },
-  { num: "02", title: "Design & Architecture", detail: "Responsive layouts, database/CMS schema, and API contracts." },
-  { num: "03", title: "Development", detail: "Clean TypeScript implementation deployed weekly to private staging." },
-  { num: "04", title: "Testing & Review", detail: "Cross-device responsive, accessibility, SEO, and performance checks." },
-  { num: "05", title: "Launch & Handover", detail: "Production deployment on your cloud accounts with 100% repo ownership." },
-];
+const hasRelatedWork = service.relatedProjects.length > 0 || service.relatedTemplates.length > 0;
+const hasRelatedContent =
+  service.relatedIndustries.length > 0 ||
+  service.relatedServices.length > 0 ||
+  service.relatedBlogs.length > 0;
+
+let ch = 0;
+const nextCh = () => String(++ch).padStart(2, "0");
 ---
 
 <Layout
-  title={service.metaTitle}
-  description={service.metaDescription}
+  title={fallbackTitle}
+  description={fallbackDescription}
+  image={service.coverImageUrl || service.heroMediaUrl}
+  seo={service.seo}
   schemaType="WebPage"
   breadcrumbs={breadcrumbs}
-  jsonLd={serviceJsonLd}
+  jsonLd={jsonLdNodes}
 >
-  <div class="bg-white text-[#0F172A]">
-    <!-- 1. Dark Editorial Hero -->
-    <section class="bg-[#0B111A] text-white pt-28 pb-16 sm:pt-32 sm:pb-20 border-b border-white/10">
-      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400">
+  <div class="min-h-screen bg-white text-[#0F172A] selection:bg-[#5E6AD2]/20 overflow-x-clip">
+    <!-- 1. Top Dark Header Spacer + Breadcrumb -->
+    <div class="bg-[#0A0B0E] pt-24 pb-5 border-b border-white/10">
+      <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400">
           <a href="/" class="hover:text-white transition-colors">Home</a>
           <span aria-hidden="true">/</span>
           <a href="/services" class="hover:text-white transition-colors">Services</a>
           <span aria-hidden="true">/</span>
-          <span class="text-white">{service.shortTitle}</span>
+          <span class="text-white truncate">{service.displayTitle}</span>
         </nav>
+      </div>
+    </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-          <div class="lg:col-span-8 space-y-5">
-            <span class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-[#38BDF8] font-semibold">
-              <span class="w-4 h-px bg-[#38BDF8]" aria-hidden="true"></span>
-              Novastaq Studio · {service.category}
+    <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+      <!-- 2. Editorial Service Hero -->
+      <header class="py-12 sm:py-16 lg:py-20 border-b border-slate-200/90">
+        <div class={`grid grid-cols-1 ${service.heroMediaUrl ? "lg:grid-cols-12 gap-10 items-center" : "max-w-4xl"}`}>
+          <div class={`${service.heroMediaUrl ? "lg:col-span-7" : ""} space-y-5`} data-motion="mask-reveal">
+            <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2] block" data-motion-line>
+              {service.heroEyebrow}
             </span>
-            <h1 class="font-grotesk font-bold text-3xl sm:text-5xl lg:text-[52px] tracking-[-0.03em] leading-[1.08] text-white">
-              {service.h1}
+            <h1 class="font-grotesk font-bold text-3xl sm:text-5xl lg:text-[56px] text-[#0F172A] tracking-[-0.036em] leading-[1.04]" data-motion-line>
+              {service.heroHeading}
             </h1>
-            <p class="text-base sm:text-lg text-slate-300 leading-[1.65] max-w-2xl">
-              {service.valueProp}
+            <p class="text-base sm:text-lg text-slate-600 leading-[1.7] max-w-2xl" data-motion-line>
+              {service.heroDescription}
             </p>
-            <div class="flex flex-wrap items-center gap-3.5 pt-2">
+
+            <div class="flex flex-wrap items-center gap-3 pt-2" data-motion-line>
               <a
-                href={buildContactHref({ intent: "project", service: service.slug, source: "service" })}
+                href={contactHref}
                 data-track-event="project_cta_click"
                 data-track-location={`service_hero_${service.slug}`}
-                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-grotesk font-semibold text-sm transition-colors"
+                class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-[#0F172A] hover:bg-[#5E6AD2] text-white font-grotesk font-semibold text-sm transition-colors"
               >
-                <span>Request a Quote</span>
-                <span aria-hidden="true">→</span>
+                <span>{service.primaryCtaLabel}</span>
+                <span aria-hidden="true">&rarr;</span>
               </a>
               <a
-                href="/projects"
-                class="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-white/[0.06] border border-white/15 text-white hover:bg-white/10 font-mono text-xs font-semibold transition-colors"
+                href={hasRelatedWork ? "#related-work" : "/projects"}
+                class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-white border border-slate-300 hover:border-[#5E6AD2] hover:text-[#5E6AD2] text-[#0F172A] font-grotesk font-semibold text-sm transition-colors"
               >
-                <span>View Case Studies</span>
-                <PiArrowUpRightBold className="w-3.5 h-3.5" />
+                <span>{service.secondaryCtaLabel}</span>
+                <span aria-hidden="true">&rarr;</span>
               </a>
             </div>
           </div>
 
-          <div class="lg:col-span-4 rounded-2xl bg-[#121A26] border border-white/10 p-6 space-y-4">
-            <div class="flex items-center gap-2 text-xs font-mono text-[#38BDF8] uppercase tracking-wider font-semibold">
-              <PiClockDuotone className="w-4 h-4" />
-              <span>Commercial Summary</span>
-            </div>
-            <div class="space-y-2.5 text-sm">
-              <div class="pb-2.5 border-b border-white/10">
-                <span class="block text-[11px] font-mono text-slate-400">Pricing Guidance</span>
-                <span class="font-grotesk font-bold text-white text-base">{service.pricingGuidance}</span>
-              </div>
-              <div class="pb-2.5 border-b border-white/10">
-                <span class="block text-[11px] font-mono text-slate-400">Typical Timeline</span>
-                <span class="font-mono text-slate-200 text-xs">{service.timelineGuidance}</span>
-              </div>
-              <div>
-                <span class="block text-[11px] font-mono text-slate-400">Delivery Model</span>
-                <span class="font-mono text-slate-200 text-xs">Direct founder execution · 100% code ownership</span>
+          {service.heroMediaUrl && (
+            <div class="lg:col-span-5" data-motion="stage-scrub">
+              <div class="rounded-2xl bg-[#0A0B0E] p-3 border border-slate-900/10 shadow-lg">
+                <img
+                  src={optimizeSanityImage(service.heroMediaUrl, 1080, 88)}
+                  alt={service.heroMediaAlt || service.displayTitle}
+                  loading="eager"
+                  decoding="async"
+                  class="w-full h-auto rounded-xl block"
+                />
               </div>
             </div>
-          </div>
+          )}
         </div>
-      </div>
-    </section>
+      </header>
 
-    <!-- 2. Problems Addressed & Concrete Deliverables -->
-    <section class="py-16 sm:py-20 bg-white border-b border-black/[0.08]">
-      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div class="lg:col-span-5 rounded-2xl bg-[#F8FAFC] border border-black/[0.08] p-6 sm:p-8 space-y-5">
-          <div class="flex items-center gap-2.5">
-            <PiWarningCircleDuotone className="w-5 h-5 text-amber-600 shrink-0" />
-            <h2 class="font-grotesk font-bold text-xl sm:text-2xl text-[#0F172A]">Problems We Solve</h2>
-          </div>
-          <ul class="space-y-3.5 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
-            {service.problems.map((p) => (
-              <li class="flex items-start gap-2.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-600 mt-2 shrink-0" aria-hidden="true"></span>
-                <span>{p}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div class="divide-y divide-slate-200/90">
+        <!-- 3. Business Problems Addressed -->
+        {service.businessProblems.length > 0 && (
+          <section class="py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+            <div class="lg:col-span-4 space-y-1.5" data-motion-item>
+              <span class="text-xs font-mono text-slate-400">Chapter {nextCh()}</span>
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+                Problems We Solve
+              </h2>
+            </div>
+            <ul class="lg:col-span-8 divide-y divide-slate-200/70 border-t border-slate-200/70">
+              {service.businessProblems.map((item, idx) => (
+                <li class="py-4 flex items-start gap-4" data-motion-item>
+                  <span class="text-xs font-mono font-semibold text-[#5E6AD2] pt-1 shrink-0">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <div class="space-y-1">
+                    {!item.title.startsWith("Challenge ") && (
+                      <h3 class="font-grotesk font-semibold text-base text-[#0F172A]">{item.title}</h3>
+                    )}
+                    <p class="text-[15px] sm:text-base text-slate-700 leading-[1.68]">{item.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-        <div class="lg:col-span-7 rounded-2xl bg-white border border-black/[0.08] p-6 sm:p-8 space-y-5">
-          <div class="flex items-center gap-2.5">
-            <PiCheckCircleDuotone className="w-5 h-5 text-[#2563EB] shrink-0" />
-            <h2 class="font-grotesk font-bold text-xl sm:text-2xl text-[#0F172A]">What You Receive (Deliverables)</h2>
-          </div>
-          <ul class="space-y-3.5 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
-            {service.deliverables.map((d) => (
-              <li class="flex items-start gap-3">
-                <PiCheckCircleDuotone className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{d}</span>
-              </li>
-            ))}
-          </ul>
+        <!-- 4. Service Capabilities -->
+        {service.capabilities.length > 0 && (
+          <section class="py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+            <div class="lg:col-span-4 space-y-1.5" data-motion-item>
+              <span class="text-xs font-mono text-slate-400">Chapter {nextCh()}</span>
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+                Core Capabilities
+              </h2>
+            </div>
+            <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
+              {service.capabilities.map((cap, idx) => (
+                <div class="pt-4 border-t border-slate-200/90 space-y-1.5" data-motion-item>
+                  <span class="text-xs font-mono text-[#5E6AD2] font-semibold">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <h3 class="font-grotesk font-bold text-lg text-[#0F172A]">{cap.title}</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">{cap.description}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
-          <div class="pt-4 border-t border-black/[0.08]">
-            <span class="block text-xs font-mono uppercase tracking-[0.12em] text-slate-500 mb-3">Core Capabilities</span>
-            <div class="flex flex-wrap gap-2">
-              {service.capabilities.map((cap) => (
-                <span class="px-3 py-1.5 rounded-full bg-[#F8FAFC] border border-black/[0.08] text-xs font-mono text-[#0F172A]">
-                  {cap}
+        <!-- 5. Expected Deliverables & 6. Suitable Customers -->
+        {(service.deliverables.length > 0 || service.targetAudiences.length > 0) && (
+          <section class="py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+            <div class="lg:col-span-4 space-y-1.5" data-motion-item>
+              <span class="text-xs font-mono text-slate-400">Chapter {nextCh()}</span>
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+                Deliverables &amp; Fit
+              </h2>
+            </div>
+            <div class="lg:col-span-8 space-y-10">
+              {service.deliverables.length > 0 && (
+                <div class="space-y-4" data-motion-item>
+                  <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-[#5E6AD2] font-semibold">
+                    What You Receive
+                  </h3>
+                  <ul class="space-y-3 text-[15px] sm:text-base text-slate-700 leading-[1.68]">
+                    {service.deliverables.map((d) => (
+                      <li class="flex items-start gap-3">
+                        <span class="text-emerald-700 font-mono font-bold mt-0.5 shrink-0" aria-hidden="true">&#10003;</span>
+                        <span>
+                          {!d.title.startsWith("Deliverable ") && (
+                            <strong class="font-semibold text-[#0F172A]">{d.title}: </strong>
+                          )}
+                          {d.description}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {service.targetAudiences.length > 0 && (
+                <div class="space-y-4 pt-6 border-t border-slate-200/80" data-motion-item>
+                  <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-[#5E6AD2] font-semibold">
+                    Best Suited For
+                  </h3>
+                  <ul class="space-y-2.5 text-[15px] text-slate-700 leading-relaxed">
+                    {service.targetAudiences.map((aud) => (
+                      <li class="flex items-start gap-3">
+                        <span class="mt-2 h-1.5 w-1.5 rounded-full bg-[#5E6AD2] shrink-0" aria-hidden="true"></span>
+                        <span>
+                          {!aud.title.startsWith("Profile ") && (
+                            <strong class="font-semibold text-[#0F172A]">{aud.title}: </strong>
+                          )}
+                          {aud.description}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        <!-- 7. Technology Stack -->
+        {service.technologyStack.length > 0 && (
+          <section class="py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-4">
+              <span class="text-xs font-mono uppercase tracking-[0.12em] text-slate-500 font-semibold">
+                Technology Stack
+              </span>
+            </div>
+            <div class="lg:col-span-8 flex flex-wrap gap-2">
+              {service.technologyStack.map((tech) => (
+                <span class="px-3 py-1.5 rounded-lg bg-[#FAFAFB] border border-slate-200 text-xs font-mono text-[#0F172A]">
+                  {tech}
                 </span>
               ))}
             </div>
-          </div>
-        </div>
-      </div>
-    </section>
+          </section>
+        )}
 
-    <!-- 3. Ideal Clients & Relevant Project Proof -->
-    <section class="py-16 sm:py-20 bg-[#F8FAFC] border-b border-black/[0.08]">
-      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div class="lg:col-span-5 space-y-4">
-          <div class="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.12em] text-[#2563EB] font-semibold">
-            <PiUsersThreeDuotone className="w-4 h-4" />
-            <span>Best Fit</span>
-          </div>
-          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.02em]">
-            Who This Service Is Built For
-          </h2>
-          <ul class="space-y-3 text-sm sm:text-[15px] text-slate-700 leading-relaxed pt-2">
-            {service.idealFor.map((item) => (
-              <li class="flex items-start gap-2.5">
-                <PiCheckCircleDuotone className="w-4 h-4 text-[#2563EB] shrink-0 mt-1" aria-hidden="true" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <!-- 8. Relevant Engineering Work (Real CMS Projects & Templates Only — Zero Resume Cards) -->
+        {hasRelatedWork && (
+          <section id="related-work" class="scroll-mt-24 py-12 sm:py-16 space-y-8" data-motion="stagger-group">
+            <div class="space-y-1.5" data-motion-item>
+              <span class="text-xs font-mono text-slate-400">Chapter {nextCh()}</span>
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+                Relevant Engineering Work
+              </h2>
+            </div>
 
-        <div class="lg:col-span-7 space-y-4">
-          <span class="block text-xs font-mono uppercase tracking-[0.12em] text-[#2563EB] font-semibold">
-            Verified Evidence &amp; Case Studies
-          </span>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {service.proofProjects.map((proj) => (
-              <a
-                href={proj.href}
-                class="group rounded-2xl bg-white border border-black/[0.08] hover:border-[#2563EB]/50 p-6 flex flex-col justify-between gap-4 transition-all duration-200"
-              >
-                <div class="space-y-2">
-                  <span class="text-[11px] font-mono text-[#2563EB] font-semibold block">{proj.role}</span>
-                  <h3 class="font-grotesk font-bold text-lg text-[#0F172A] group-hover:text-[#2563EB] transition-colors">
-                    {proj.name}
-                  </h3>
-                  <p class="text-sm text-slate-600 leading-relaxed">{proj.summary}</p>
-                </div>
-                <span class="inline-flex items-center gap-1 text-xs font-mono font-semibold text-[#0F172A] group-hover:text-[#2563EB]">
-                  <span>Inspect Proof</span>
-                  <PiArrowUpRightBold className="w-3.5 h-3.5" />
-                </span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. 5-Step Process Strip -->
-    <section class="py-16 sm:py-20 bg-white border-b border-black/[0.08]">
-      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-2xl mb-8">
-          <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#2563EB] font-semibold block mb-2">
-            Transparent Delivery
-          </span>
-          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.02em]">
-            How We Execute From Scope to Launch
-          </h2>
-        </div>
-
-        <div class="rounded-2xl bg-[#F8FAFC] border border-black/[0.08] overflow-hidden">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-black/[0.08]">
-            {processSteps.map((st) => (
-              <div class="p-5 sm:p-6 space-y-2">
-                <span class="text-xs font-mono font-bold text-[#2563EB]">{st.num}</span>
-                <h3 class="font-grotesk font-bold text-base text-[#0F172A]">{st.title}</h3>
-                <p class="text-xs text-slate-600 leading-relaxed">{st.detail}</p>
+            {service.relatedProjects.length > 0 && (
+              <div class={`grid grid-cols-1 ${service.relatedProjects.length === 1 ? "max-w-2xl" : "md:grid-cols-2"} gap-7`}>
+                {service.relatedProjects.map((proj, idx) => (
+                  <ProjectCard project={proj} index={idx} context="portfolio" />
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
+            )}
 
-    <!-- 5. Service-Specific FAQs & Related Services -->
-    <section class="py-16 sm:py-20 bg-white">
-      <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
-        <div class="lg:col-span-7 space-y-5">
-          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.02em]">
-            Frequently Asked Questions
-          </h2>
-          <div class="divide-y divide-black/[0.08] border-y border-black/[0.08]">
-            {service.faqs.map((faq) => (
-              <details class="group py-4" open>
-                <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-grotesk font-semibold text-base text-[#0F172A]">
-                  <span>{faq.question}</span>
-                  <span class="text-[#2563EB] font-mono text-sm shrink-0 group-open:rotate-45 transition-transform">+</span>
-                </summary>
-                <p class="text-sm sm:text-[15px] text-slate-600 leading-[1.65] mt-2.5 pr-6">
-                  {faq.answer}
+            {service.relatedTemplates.length > 0 && (
+              <div class="space-y-4 pt-4">
+                <p class="text-xs font-mono uppercase tracking-[0.12em] text-slate-500">
+                  Commercial Templates Demonstrating This Capability
                 </p>
-              </details>
-            ))}
-          </div>
-        </div>
-
-        <div class="lg:col-span-5 space-y-4">
-          <h2 class="font-grotesk font-bold text-xl text-[#0F172A]">Related Services</h2>
-          <div class="space-y-3">
-            {relatedServices.map((rel) => (
-              <a
-                href={`/services/${rel.slug}`}
-                class="group flex items-center justify-between gap-4 p-4 rounded-xl bg-[#F8FAFC] border border-black/[0.08] hover:border-[#2563EB]/50 transition-colors"
-              >
-                <div>
-                  <span class="font-grotesk font-semibold text-sm text-[#0F172A] group-hover:text-[#2563EB] block">
-                    {rel.shortTitle}
-                  </span>
-                  <span class="text-xs font-mono text-slate-500">{rel.pricingGuidance}</span>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                  {service.relatedTemplates.map((tpl, idx) => (
+                    <TemplateCard template={tpl} index={idx} />
+                  ))}
                 </div>
-                <PiArrowUpRightBold className="w-4 h-4 text-[#2563EB] shrink-0" />
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
+              </div>
+            )}
+          </section>
+        )}
 
-    <!-- 6. Service-Aware Contact CTA -->
+        <!-- 9. Delivery Process -->
+        {service.deliveryProcess.length > 0 && (
+          <section class="py-12 sm:py-16 space-y-8" data-motion="stagger-group">
+            <div class="space-y-1.5" data-motion-item>
+              <span class="text-xs font-mono text-slate-400">Chapter {nextCh()}</span>
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+                Delivery Process
+              </h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {service.deliveryProcess.map((st, idx) => (
+                <div class="pt-4 border-t-2 border-[#0F172A] space-y-2" data-motion-item>
+                  <div class="flex items-center justify-between text-xs font-mono">
+                    <span class="text-[#5E6AD2] font-semibold">{String(idx + 1).padStart(2, "0")}</span>
+                    {st.duration && <span class="text-slate-500">{st.duration}</span>}
+                  </div>
+                  <h3 class="font-grotesk font-bold text-base text-[#0F172A]">{st.title}</h3>
+                  <p class="text-sm text-slate-600 leading-relaxed">{st.description}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- 10. Pricing & Engagement (Rendered ONLY when configured in Sanity CMS) -->
+        {service.pricing && (
+          <section class="py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-4 space-y-1.5">
+              <span class="text-xs font-mono text-slate-400">Chapter {nextCh()}</span>
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+                Engagement &amp; Pricing
+              </h2>
+            </div>
+            <div class="lg:col-span-8 rounded-2xl bg-[#0A0B0E] text-white p-6 sm:p-8 space-y-4">
+              {service.pricing.engagementLabel && (
+                <span class="text-xs font-mono uppercase tracking-[0.12em] text-[#828FFF]">
+                  {service.pricing.engagementLabel}
+                </span>
+              )}
+              {service.pricing.formattedPrice && (
+                <p class="font-grotesk font-bold text-2xl sm:text-3xl text-white">
+                  {service.pricing.formattedPrice}
+                </p>
+              )}
+              {service.pricing.scopeDescription && (
+                <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                  {service.pricing.scopeDescription}
+                </p>
+              )}
+              <div class="pt-2">
+                <a
+                  href={contactHref}
+                  class="inline-flex items-center justify-center min-h-[42px] px-5 py-2.5 rounded-xl bg-[#5E6AD2] hover:bg-[#4854B8] text-white font-grotesk font-semibold text-sm transition-colors"
+                >
+                  {service.pricing.pricingCtaLabel || "Discuss Scope"} &rarr;
+                </a>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <!-- 11–13. Related Services, Industries & Blog Posts -->
+        {hasRelatedContent && (
+          <section class="py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+            <div class="lg:col-span-4 space-y-1.5">
+              <span class="text-xs font-mono text-slate-400">Related</span>
+              <h2 class="font-grotesk font-bold text-2xl text-[#0F172A] tracking-[-0.025em]">
+                Connected Capabilities
+              </h2>
+            </div>
+            <div class="lg:col-span-8 space-y-8">
+              {service.relatedServices.length > 0 && (
+                <div class="space-y-3">
+                  <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-slate-500">Related Services</h3>
+                  <div class="divide-y divide-slate-200/80 border-t border-b border-slate-200/80">
+                    {service.relatedServices.map((rel) => (
+                      <a
+                        href={rel.href}
+                        data-track-event="view_service"
+                        data-track-label={rel.slug}
+                        class="group py-3.5 flex items-center justify-between gap-4 hover:text-[#5E6AD2] transition-colors"
+                      >
+                        <span class="font-grotesk font-semibold text-base text-[#0F172A] group-hover:text-[#5E6AD2]">
+                          {rel.title}
+                        </span>
+                        <span class="text-xs font-mono text-[#5E6AD2] shrink-0">&rarr;</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {service.relatedIndustries.length > 0 && (
+                <div class="space-y-3">
+                  <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-slate-500">Related Industries</h3>
+                  <div class="flex flex-wrap gap-2">
+                    {service.relatedIndustries.map((ind) => (
+                      <a
+                        href={ind.href}
+                        class="px-3.5 py-2 rounded-xl bg-[#FAFAFB] border border-slate-200 hover:border-[#5E6AD2] text-sm font-medium text-[#0F172A] hover:text-[#5E6AD2] transition-colors"
+                      >
+                        {ind.title} &rarr;
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {service.relatedBlogs.length > 0 && (
+                <div class="space-y-3">
+                  <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-slate-500">Related Articles</h3>
+                  <div class="space-y-2">
+                    {service.relatedBlogs.map((blog) => (
+                      <a href={blog.href} class="block text-sm font-medium text-[#0F172A] hover:text-[#5E6AD2] transition-colors">
+                        {blog.title} &rarr;
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        <!-- 14. Service-Specific FAQs (Accessible Collapsed Accordion) -->
+        {service.faqs.length > 0 && (
+          <section class="py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+            <div class="lg:col-span-4 space-y-1.5">
+              <span class="text-xs font-mono text-slate-400">Questions</span>
+              <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+                Frequently Asked Questions
+              </h2>
+            </div>
+            <div class="lg:col-span-8 divide-y divide-slate-200/80 border-t border-b border-slate-200/80">
+              {service.faqs.map((faq) => (
+                <details class="group py-4">
+                  <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-grotesk font-semibold text-base text-[#0F172A]">
+                    <span>{faq.question}</span>
+                    <span class="text-[#5E6AD2] font-mono text-sm shrink-0 group-open:rotate-45 transition-transform">+</span>
+                  </summary>
+                  <p class="text-sm sm:text-[15px] text-slate-600 leading-[1.68] mt-2.5 pr-6">
+                    {faq.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+
+    <!-- 15. Contextual Conversion CTA -->
     <ContactCTA
-      eyebrow={service.shortTitle}
-      heading={`Planning a ${service.shortTitle.toLowerCase()} project?`}
-      description={`Share your requirements, timeline, and existing setup to get a practical scope and quote for ${service.shortTitle.toLowerCase()}.`}
-      primaryLabel="Request a Quote"
+      eyebrow={service.displayTitle}
+      heading={service.conversionCta.heading}
+      description={service.conversionCta.description}
+      primaryLabel={service.conversionCta.ctaLabel}
       secondaryType="whatsapp"
       intent="project"
-      service={service.slug}
+      service={service.conversionCta.contactServicePreselect || service.slug}
       source="service"
       trackLocation={`service_cta_${service.slug}`}
     />

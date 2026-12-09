@@ -1,0 +1,44 @@
+---
+import type { EngineeringHighlight } from "../../../lib/projects/classification";
+
+interface Props {
+  highlights: EngineeringHighlight[];
+}
+
+const { highlights = [] } = Astro.props;
+
+const TYPE_LABELS: Record<EngineeringHighlight["highlightType"], string> = {
+  capability: "Implemented Capability",
+  scale: "Engineering Scope",
+  performance: "Measured Performance",
+  outcome: "Verified Outcome",
+};
+---
+
+{highlights.length > 0 && (
+  <section aria-label="Verified engineering highlights" class="mb-10 sm:mb-12">
+    <div class="mb-3.5 flex items-center gap-2">
+      <span class="w-4 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
+      <h2 class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold">
+        Engineering Highlights
+      </h2>
+    </div>
+    <div class={`grid grid-cols-1 sm:grid-cols-2 ${highlights.length >= 3 ? "lg:grid-cols-3" : ""} gap-4`}>
+      {highlights.map((item) => (
+        <div class="rounded-2xl bg-white border border-slate-200/90 p-5 space-y-1.5">
+          <span class="block text-[11px] font-mono uppercase tracking-[0.08em] text-slate-500">
+            {TYPE_LABELS[item.highlightType]}
+          </span>
+          <p class="font-grotesk font-semibold text-base sm:text-lg text-[#0F172A] leading-snug">
+            {item.value}
+          </p>
+          {item.label && (
+            <p class="text-xs text-slate-600 leading-relaxed">
+              {item.label}
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+)}

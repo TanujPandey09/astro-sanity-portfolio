@@ -9,6 +9,8 @@ import About from './components/About/About'
 import LogoSection from './components/LogoSection'
 import ChatBot from './components/ChatBot'
 import AgencySettings from './components/AgencySettings'
+import Service from './components/Service'
+import Industry from './components/Industry'
 import seo from './objects/seo'
 
 export const schemaTypes = [
@@ -23,6 +25,8 @@ export const schemaTypes = [
   LogoSection,
   ChatBot,
   AgencySettings,
+  Service,
+  Industry,
   seo,
 ]
 

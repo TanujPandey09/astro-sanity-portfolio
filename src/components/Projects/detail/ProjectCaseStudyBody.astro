@@ -1,0 +1,244 @@
+---
+import { optimizeSanityImage } from "../../../lib/optimizeImage";
+import type { ClassifiedProject } from "../../../lib/projects/classification";
+
+interface Props {
+  classified: ClassifiedProject;
+}
+
+const { classified } = Astro.props;
+
+const hasProblem = Boolean(classified.businessProblem);
+const hasApproach = Boolean(classified.engineeringApproach);
+const hasContributions = classified.individualContributions.length > 0;
+const hasCapabilities = classified.productCapabilities.length > 0;
+const hasPairs = classified.challengeSolutionPairs.length > 0;
+const hasChallenges = !hasPairs && classified.technicalChallenges.length > 0;
+const hasArchitecture = Boolean(classified.architectureOverview || classified.architectureDiagram);
+const hasDecisions = classified.engineeringDecisions.length > 0;
+const hasOutcomes = classified.verifiedOutcomes.length > 0;
+
+const hasAny =
+  hasProblem ||
+  hasApproach ||
+  hasContributions ||
+  hasCapabilities ||
+  hasPairs ||
+  hasChallenges ||
+  hasArchitecture ||
+  hasDecisions ||
+  hasOutcomes;
+
+let chapterCounter = 0;
+const nextChapter = () => String(++chapterCounter).padStart(2, "0");
+---
+
+{hasAny && (
+  <div class="divide-y divide-slate-200/90 border-t border-slate-200/90 mb-12">
+    <!-- Chapter: Business Problem & Engineering Approach (De-Carded Asymmetric Split) -->
+    {(hasProblem || hasApproach) && (
+      <section class="py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+        <div class="lg:col-span-4 space-y-2" data-motion-item>
+          <span class="text-xs font-mono text-slate-400">Chapter {nextChapter()}</span>
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+            Context &amp; Strategy
+          </h2>
+        </div>
+        <div class="lg:col-span-8 space-y-8">
+          {hasProblem && (
+            <div class="space-y-2.5" data-motion-item>
+              <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-[#5E6AD2] font-semibold">
+                Business Problem
+              </h3>
+              <p class="text-base sm:text-[17px] text-slate-700 leading-[1.75]">
+                {classified.businessProblem}
+              </p>
+            </div>
+          )}
+
+          {hasApproach && (
+            <div class={`space-y-2.5 ${hasProblem ? "pt-6 border-t border-slate-200/70" : ""}`} data-motion-item>
+              <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-[#5E6AD2] font-semibold">
+                Engineering Approach
+              </h3>
+              <p class="text-base sm:text-[17px] text-slate-700 leading-[1.75]">
+                {classified.engineeringApproach}
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+    )}
+
+    <!-- Chapter: Individual Engineering Contributions -->
+    {hasContributions && (
+      <section class="py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+        <div class="lg:col-span-4 space-y-2" data-motion-item>
+          <span class="text-xs font-mono text-slate-400">Chapter {nextChapter()}</span>
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+            {classified.category === "professional_case_study"
+              ? "Individual Engineering Contributions"
+              : "Key Engineering Deliverables"}
+          </h2>
+        </div>
+        <ul class="lg:col-span-8 divide-y divide-slate-200/70 border-t border-slate-200/70">
+          {classified.individualContributions.map((item, idx) => (
+            <li class="py-4 flex items-start gap-4 text-[15px] sm:text-base text-slate-700 leading-[1.68]" data-motion-item>
+              <span class="text-xs font-mono text-[#5E6AD2] font-semibold pt-1 shrink-0">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <!-- Chapter: Product Capabilities -->
+    {hasCapabilities && (
+      <section class="py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+        <div class="lg:col-span-4 space-y-2" data-motion-item>
+          <span class="text-xs font-mono text-slate-400">Chapter {nextChapter()}</span>
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+            Product Capabilities
+          </h2>
+        </div>
+        <ul class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
+          {classified.productCapabilities.map((cap) => (
+            <li class="pt-3 border-t border-slate-200/80 text-[15px] text-slate-700 leading-[1.65]" data-motion-item>
+              {cap}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <!-- Chapter: Challenge & Solution Pairs OR Technical Challenges -->
+    {hasPairs && (
+      <section class="py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+        <div class="lg:col-span-4 space-y-2" data-motion-item>
+          <span class="text-xs font-mono text-slate-400">Chapter {nextChapter()}</span>
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+            Technical Challenges &amp; Solutions
+          </h2>
+        </div>
+        <div class="lg:col-span-8 divide-y divide-slate-200/80 border-t border-slate-200/80">
+          {classified.challengeSolutionPairs.map((pair) => (
+            <div class="py-6 grid grid-cols-1 md:grid-cols-2 gap-6" data-motion-item>
+              <div class="space-y-1.5">
+                <span class="text-[11px] font-mono uppercase tracking-[0.08em] text-slate-500 block">Challenge</span>
+                <p class="text-[15px] font-medium text-[#0F172A] leading-relaxed">{pair.challenge}</p>
+              </div>
+              <div class="space-y-1.5 md:pl-6 md:border-l md:border-slate-200/80">
+                <span class="text-[11px] font-mono uppercase tracking-[0.08em] text-[#5E6AD2] font-semibold block">Solution</span>
+                <p class="text-[15px] text-slate-700 leading-relaxed">{pair.solution}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {hasChallenges && (
+      <section class="py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+        <div class="lg:col-span-4 space-y-2" data-motion-item>
+          <span class="text-xs font-mono text-slate-400">Chapter {nextChapter()}</span>
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+            Technical Challenges
+          </h2>
+        </div>
+        <ul class="lg:col-span-8 divide-y divide-slate-200/70 border-t border-slate-200/70">
+          {classified.technicalChallenges.map((item, idx) => (
+            <li class="py-4 flex items-start gap-4 text-[15px] sm:text-base text-slate-700 leading-[1.68]" data-motion-item>
+              <span class="text-xs font-mono text-slate-400 pt-1 shrink-0">
+                {String(idx + 1).padStart(2, "0")}
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <!-- Chapter: Architecture Overview & Authorized Diagram -->
+    {hasArchitecture && (
+      <section class="py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+        <div class="lg:col-span-4 space-y-2" data-motion-item>
+          <span class="text-xs font-mono text-slate-400">Chapter {nextChapter()}</span>
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+            Architecture Overview
+          </h2>
+        </div>
+        <div class="lg:col-span-8 space-y-6">
+          {classified.architectureOverview && (
+            <p class="text-base sm:text-[17px] text-slate-700 leading-[1.75]" data-motion-item>
+              {classified.architectureOverview}
+            </p>
+          )}
+          {classified.architectureDiagram && (
+            <figure class="space-y-2.5" data-motion-item>
+              <div class="rounded-2xl overflow-hidden bg-[#0A0B0E] p-3 sm:p-4 border border-slate-900/10">
+                <img
+                  src={optimizeSanityImage(classified.architectureDiagram.url, 1400, 90)}
+                  alt={classified.architectureDiagram.alt}
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-auto rounded-lg block"
+                />
+              </div>
+              {classified.architectureDiagram.caption && (
+                <figcaption class="text-xs text-slate-500">
+                  {classified.architectureDiagram.caption}
+                </figcaption>
+              )}
+            </figure>
+          )}
+        </div>
+      </section>
+    )}
+
+    <!-- Chapter: Engineering Decisions & Trade-offs -->
+    {hasDecisions && (
+      <section class="py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+        <div class="lg:col-span-4 space-y-2" data-motion-item>
+          <span class="text-xs font-mono text-slate-400">Chapter {nextChapter()}</span>
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+            Engineering Decisions
+          </h2>
+        </div>
+        <div class="lg:col-span-8 divide-y divide-slate-200/80 border-t border-slate-200/80">
+          {classified.engineeringDecisions.map((item) => (
+            <div class="py-5 space-y-2" data-motion-item>
+              <h3 class="font-grotesk font-semibold text-lg text-[#0F172A]">
+                {item.decision}
+              </h3>
+              <p class="text-[15px] text-slate-700 leading-relaxed">
+                {item.rationale}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Chapter: Verified Outcomes -->
+    {hasOutcomes && (
+      <section class="py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">
+        <div class="lg:col-span-4 space-y-2" data-motion-item>
+          <span class="text-xs font-mono text-emerald-700">Chapter {nextChapter()}</span>
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+            Verified Outcomes
+          </h2>
+        </div>
+        <ul class="lg:col-span-8 space-y-3.5">
+          {classified.verifiedOutcomes.map((item) => (
+            <li class="flex items-start gap-3 text-[15px] sm:text-base text-slate-800 leading-[1.68]" data-motion-item>
+              <span class="text-emerald-700 font-mono font-bold mt-0.5 shrink-0" aria-hidden="true">&#10003;</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+)}

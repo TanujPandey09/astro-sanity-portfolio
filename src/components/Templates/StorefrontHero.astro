@@ -1,0 +1,128 @@
+---
+import { optimizeSanityImage, buildSanitySrcSet } from "../../lib/optimizeImage";
+import type { TemplateItem } from "../../lib/templates";
+
+interface Props {
+  featuredTemplate?: TemplateItem;
+  totalCount: number;
+}
+
+const { featuredTemplate, totalCount } = Astro.props;
+
+const rawImg = featuredTemplate?.imageUrl || "";
+const coverUrl = rawImg ? optimizeSanityImage(rawImg, 1280, 88) : "";
+const coverSrcSet = rawImg ? buildSanitySrcSet(rawImg, [640, 960, 1280, 1600], 88) : "";
+const coverSizes = "(max-width: 1024px) 94vw, 600px";
+---
+
+<!-- Top Dark Header Spacer Band (matches fixed obsidian Header.astro cleanly) -->
+<div class="bg-[#0A0B0E] pt-24 pb-5 border-b border-white/10">
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-mono text-slate-400">
+      <a href="/" class="hover:text-white transition-colors">Home</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-white">Templates</span>
+    </nav>
+  </div>
+</div>
+
+<!-- Editorial Light Storefront Hero -->
+<section class="bg-white border-b border-slate-200/90 py-12 sm:py-16 lg:py-20">
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <!-- Left Editorial Copy -->
+      <div class="lg:col-span-6 space-y-6" data-motion="mask-reveal">
+        <div class="flex items-center gap-2.5" data-motion-line>
+          <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
+          <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2]">
+            Novastaq Templates · {totalCount} {totalCount === 1 ? "Release" : "Releases"}
+          </span>
+        </div>
+
+        <h1 class="font-grotesk font-bold text-4xl sm:text-5xl lg:text-[60px] text-[#0F172A] tracking-[-0.038em] leading-[1.02]" data-motion-line>
+          Exceptional websites. Ready to launch.
+        </h1>
+
+        <p class="text-base sm:text-[17px] text-slate-600 leading-[1.68] max-w-xl" data-motion-line>
+          Premium React and Next.js website templates for ambitious businesses, developers, and creative agencies — engineered with clean TypeScript source code and responsive editorial layouts.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1" data-motion-line>
+          <a
+            href="#templates-catalog"
+            class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-[#0F172A] hover:bg-[#5E6AD2] text-white font-grotesk font-semibold text-sm transition-colors"
+          >
+            <span>Explore Templates</span>
+            <span aria-hidden="true">&darr;</span>
+          </a>
+          <a
+            href="/contact?intent=project&service=web-development&source=templates"
+            data-track-event="project_cta_click"
+            data-track-location="templates_hero"
+            class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-white border border-slate-300 hover:border-[#5E6AD2] hover:text-[#5E6AD2] text-[#0F172A] font-grotesk font-semibold text-sm transition-colors"
+          >
+            <span>Request a Custom Build</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Dynamic Featured Product Showcase -->
+      <div class="lg:col-span-6" data-motion="stage-scrub">
+        {featuredTemplate && coverUrl ? (
+          <a
+            href={`/templates/${featuredTemplate.slug.current}`}
+            data-track-event="view_template"
+            data-track-label={featuredTemplate.displayName}
+            class="group block rounded-2xl bg-white border border-slate-200/90 hover:border-[#5E6AD2]/50 overflow-hidden transition-colors duration-200 shadow-lg"
+          >
+            <div class="bg-[#0A0B0E] p-3 sm:p-4">
+              <div class="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#11141E]">
+                <img
+                  src={coverUrl}
+                  srcset={coverSrcSet || undefined}
+                  sizes={coverSrcSet ? coverSizes : undefined}
+                  alt={`${featuredTemplate.displayName} storefront showcase`}
+                  loading="eager"
+                  decoding="async"
+                  class="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:transform-none"
+                />
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 flex items-center justify-between gap-4 border-t border-slate-200/80">
+              <div class="min-w-0 space-y-1">
+                <div class="flex items-center gap-2 text-xs text-slate-500">
+                  <span class="font-medium text-[#5E6AD2]">Featured</span>
+                  <span aria-hidden="true">&middot;</span>
+                  <span>{featuredTemplate.categoryLabel}</span>
+                </div>
+                <p class="font-grotesk font-bold text-lg sm:text-xl text-[#0F172A] group-hover:text-[#5E6AD2] transition-colors truncate">
+                  {featuredTemplate.displayName}
+                </p>
+              </div>
+
+              <div class="flex items-center gap-3 shrink-0">
+                {featuredTemplate.price && (
+                  <div class="text-right font-mono">
+                    <span class="text-lg font-bold text-[#0F172A] block leading-none">
+                      {featuredTemplate.price}
+                    </span>
+                    {featuredTemplate.originalPrice && (
+                      <span class="text-xs line-through text-slate-400">
+                        {featuredTemplate.originalPrice}
+                      </span>
+                    )}
+                  </div>
+                )}
+                <span class="inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[#FAFAFB] border border-slate-200 group-hover:border-[#5E6AD2] group-hover:text-[#5E6AD2] text-xs font-grotesk font-semibold text-[#0F172A] transition-colors">
+                  View &rarr;
+                </span>
+              </div>
+            </div>
+          </a>
+        ) : null}
+      </div>
+    </div>
+  </div>
+</section>

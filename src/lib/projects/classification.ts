@@ -93,10 +93,89 @@ export const AGENCY_GROUP_META: Record<
   },
 };
 
+export interface EngineeringHighlight {
+  value: string;
+  label: string;
+  highlightType: "capability" | "scale" | "performance" | "outcome";
+}
+
+export interface ChallengeSolutionPair {
+  challenge: string;
+  solution: string;
+}
+
+export interface EngineeringDecision {
+  decision: string;
+  tradeOff: string;
+}
+
+export interface ProjectGalleryItem {
+  url: string;
+  alt: string;
+  caption?: string;
+}
+
+export interface SanityProjectDocument {
+  _id?: string;
+  _type?: string;
+  _createdAt?: string;
+  _updatedAt?: string;
+  projectName?: string;
+  displayTitle?: string;
+  subtitle?: string;
+  projectStatus?: string;
+  templateName?: string;
+  slug?: { current?: string } | string;
+  category?: string;
+  role?: string;
+  individualRole?: string;
+  projectCategory?: string;
+  ownershipType?: string;
+  engagementType?: string;
+  contributionSummary?: string;
+  attribution?: string;
+  publicProductUrl?: string;
+  demoLink?: string | { current?: string; url?: string };
+  gitHubLink?: string | { current?: string; url?: string };
+  gumroadLink?: string | { current?: string; url?: string };
+  tags?: string[];
+  techStack?: string[];
+  projectTimeline?: string;
+  headlineMetrics?: string[];
+  engineeringHighlights?: Array<{ value?: string; label?: string; highlightType?: string }>;
+  productCapabilities?: string[];
+  businessProblem?: string;
+  individualContributions?: string[];
+  technicalChallenges?: string[];
+  challengeSolutionPairs?: Array<{ challenge?: string; solution?: string }>;
+  engineeringApproach?: string;
+  architectureOverview?: string;
+  architectureDiagram?: { alt?: string; caption?: string; asset?: { url?: string } };
+  engineeringDecisions?: Array<{ decision?: string; tradeOff?: string }>;
+  verifiedOutcomes?: string[];
+  recommendedServiceSlug?: string;
+  showOnPortfolio?: boolean;
+  showOnAgency?: boolean;
+  featured?: boolean;
+  excerpt?: unknown;
+  projectcontent?: unknown;
+  BackgroundImage?: { asset?: { url?: string } };
+  FeatureImage?: { asset?: { url?: string } };
+  thumbnailImage?: { asset?: { url?: string } };
+  gallery?: Array<{ alt?: string; caption?: string; asset?: { url?: string } }>;
+  relatedProjects?: SanityProjectDocument[];
+  demoVideo?: { asset?: { url?: string } };
+  demoVideoUrl?: string;
+  seo?: Record<string, unknown> | null;
+}
+
 export interface ClassifiedProject {
   id: string;
   slug: string;
   title: string;
+  displayTitle: string;
+  subtitle: string;
+  projectStatus: string;
   category: ProjectCategory;
   categoryLabel: string;
   agencyGroup: AgencyWorkGroup;
@@ -105,6 +184,7 @@ export interface ClassifiedProject {
   role: string;
   contributionSummary: string;
   agencyAttribution: string;
+  shortCardAttribution: string;
   detailedAttribution: string;
   primaryCtaLabel: string;
   secondaryCtaLabel: string | null;
@@ -114,6 +194,15 @@ export interface ClassifiedProject {
   gitHubUrl: string;
   domainLabel: string;
   tags: string[];
+  techStack: string[];
+  topicTags: string[];
+  projectTimeline: string;
+  headlineMetrics: string[];
+  engineeringHighlights: EngineeringHighlight[];
+  productCapabilities: string[];
+  galleryImages: ProjectGalleryItem[];
+  actionKind: "corporate_website" | "saas_product" | "template" | "personal";
+  commercialCtaLabel: string;
   showOnPortfolio: boolean;
   showOnAgency: boolean;
   featured: boolean;
@@ -123,7 +212,11 @@ export interface ClassifiedProject {
   businessProblem: string;
   individualContributions: string[];
   technicalChallenges: string[];
+  challengeSolutionPairs: ChallengeSolutionPair[];
   engineeringApproach: string;
+  architectureOverview: string;
+  architectureDiagram: { url: string; alt: string; caption?: string } | null;
+  engineeringDecisions: EngineeringDecision[];
   verifiedOutcomes: string[];
 }
 
@@ -306,13 +399,23 @@ const VALID_OWNERSHIP = new Set<string>([
 
 function normalizeUrl(val: unknown): string {
   if (!val) return "";
-  if (typeof val === "string") return val.trim();
-  if (typeof val === "object") {
+  let raw = "";
+  if (typeof val === "string") raw = val.trim();
+  else if (typeof val === "object") {
     const obj = val as Record<string, unknown>;
     const candidate = obj.url || obj.href || obj.current || "";
-    return typeof candidate === "string" ? candidate.trim() : "";
+    raw = typeof candidate === "string" ? candidate.trim() : "";
   }
-  return "";
+  if (!raw) return "";
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.href;
+    }
+    return "";
+  } catch {
+    return "";
+  }
 }
 
 function normalizeStringArray(val: unknown): string[] {
@@ -322,12 +425,160 @@ function normalizeStringArray(val: unknown): string[] {
     .filter(Boolean);
 }
 
+const TECH_STACK_PATTERNS = [
+  /react/i,
+  /next\.?js/i,
+  /astro/i,
+  /typescript/i,
+  /javascript/i,
+  /node\.?js/i,
+  /postgres/i,
+  /prisma/i,
+  /drizzle/i,
+  /supabase/i,
+  /tailwind/i,
+  /sanity/i,
+  /groq/i,
+  /graphql/i,
+  /openai|gpt|gemini|claude|llm/i,
+  /moyasar|stripe|myfatoorah/i,
+  /auth\.?js|oauth|google auth/i,
+  /shadcn/i,
+  /leaflet/i,
+  /gsap|framer/i,
+  /google analytics|ga4|gtm/i,
+  /socket\.?io|websocket|redis|docker|aws|netlify|vercel|edge cdn|vite|\bsql\b|mongodb|express|python|tailwind/i,
+];
+
+function isTechToken(label: string): boolean {
+  return TECH_STACK_PATTERNS.some((re) => re.test(label));
+}
+
+function splitTechAndTopicTags(
+  explicitTech: string[],
+  rawTags: string[]
+): { techStack: string[]; topicTags: string[] } {
+  if (explicitTech.length > 0) {
+    const techSet = new Set(explicitTech.map((t) => t.toLowerCase()));
+    return {
+      techStack: explicitTech,
+      topicTags: rawTags.filter((t) => !techSet.has(t.toLowerCase())),
+    };
+  }
+  const techStack: string[] = [];
+  const topicTags: string[] = [];
+  for (const item of rawTags) {
+    if (isTechToken(item)) techStack.push(item);
+    else topicTags.push(item);
+  }
+  return { techStack, topicTags };
+}
+
+function resolveActionKind(
+  category: ProjectCategory,
+  recommendedServiceSlug: string,
+  haystack: string
+): "corporate_website" | "saas_product" | "template" | "personal" {
+  if (category === "website_template") return "template";
+  if (category === "personal_project") return "personal";
+  if (category === "independent_product") return "saas_product";
+  if (
+    recommendedServiceSlug === "web-development" ||
+    haystack.includes("website") ||
+    haystack.includes("corporate")
+  ) {
+    return "corporate_website";
+  }
+  return "saas_product";
+}
+
+function splitDisplayTitleAndSubtitle(
+  fullName: string,
+  explicitDisplay?: string,
+  explicitSubtitle?: string
+): { displayTitle: string; subtitle: string } {
+  const cleanFull = fullName.trim();
+  const cleanExpDisplay = String(explicitDisplay || "").trim();
+  const cleanExpSub = String(explicitSubtitle || "").trim();
+  if (cleanExpDisplay) {
+    return { displayTitle: cleanExpDisplay, subtitle: cleanExpSub };
+  }
+  const parts = cleanFull.split(/\s+[—–•-]\s+/);
+  if (parts.length > 1 && parts[0].length >= 3 && parts[0].length <= 38) {
+    return {
+      displayTitle: parts[0].trim(),
+      subtitle: cleanExpSub || parts.slice(1).join(" — ").trim(),
+    };
+  }
+  return { displayTitle: cleanFull, subtitle: cleanExpSub };
+}
+
+function resolveCommercialCtaLabel(
+  category: ProjectCategory,
+  recommendedServiceSlug: string
+): string {
+  if (category === "website_template") return "View Template";
+  if (category === "personal_project") return "Get in Touch";
+  if (recommendedServiceSlug === "ai-integration") return "Discuss AI Integration";
+  if (recommendedServiceSlug === "saas-development" || category === "independent_product") {
+    return "Discuss Your SaaS Product";
+  }
+  if (recommendedServiceSlug === "web-development") return "Discuss Website Development";
+  return "Discuss Your Project";
+}
+
+function buildTypedHighlights(
+  structured: SanityProjectDocument["engineeringHighlights"],
+  legacyMetrics: string[],
+  isThirdParty: boolean
+): EngineeringHighlight[] {
+  if (Array.isArray(structured) && structured.length > 0) {
+    return structured
+      .filter((h) => h?.value && String(h.value).trim())
+      .map((h) => {
+        const t = String(h.highlightType || "capability");
+        const validType: EngineeringHighlight["highlightType"] =
+          t === "scale" || t === "performance" || t === "outcome" ? t : "capability";
+        return {
+          value: String(h.value).trim(),
+          label: String(h.label || "").trim(),
+          highlightType: validType,
+        };
+      });
+  }
+
+  // Safely classify legacy string metrics; filter out raw internal LOC/endpoint counts on third-party work
+  return legacyMetrics
+    .filter((m) => {
+      if (!m) return false;
+      if (isThirdParty && /(lines of|rest api endpoints|postgresql tables|typescript files)/i.test(m)) {
+        return false;
+      }
+      return true;
+    })
+    .map((m) => ({
+      value: m,
+      label: "",
+      highlightType: /(faster|ms|speed|latency|uptime|99)/i.test(m)
+        ? "performance"
+        : /(endpoints|lines|tables|pages|regions|dialects|multi-tenant)/i.test(m)
+          ? "scale"
+          : "capability",
+    }));
+}
+
 /**
  * Classifies any Sanity `projects` or `templates` document into a standardized,
  * ownership-accurate model without mutating slugs or canonical URLs.
  */
-export function classifyProject(doc: any): ClassifiedProject {
+export function classifyProject(doc: SanityProjectDocument | null | undefined): ClassifiedProject {
   const title = String(doc?.projectName || doc?.templateName || "Untitled Project").trim();
+  const { displayTitle, subtitle } = splitDisplayTitleAndSubtitle(
+    title,
+    doc?.displayTitle,
+    doc?.subtitle
+  );
+  const projectStatus = String(doc?.projectStatus || "").trim();
   const slug =
     typeof doc?.slug === "string"
       ? doc.slug.trim()
@@ -429,8 +680,13 @@ export function classifyProject(doc: any): ClassifiedProject {
   const secondaryCtaLabel =
     category === "website_template" && publicProductUrl ? "View Demo" : null;
 
-  const tags = normalizeStringArray(doc?.tags || doc?.techStack);
-  const domainLabel = String(doc?.category || "").trim() || tags[0] || "Full-Stack Engineering";
+  const explicitTech = normalizeStringArray(doc?.techStack);
+  const rawTags = normalizeStringArray(doc?.tags);
+  const { techStack, topicTags } = splitTechAndTopicTags(explicitTech, rawTags);
+  const tags = rawTags.length > 0 ? rawTags : explicitTech;
+  const headlineMetrics = normalizeStringArray(doc?.headlineMetrics);
+  const projectTimeline = String(doc?.projectTimeline || "").trim();
+  const domainLabel = String(doc?.category || "").trim() || topicTags[0] || techStack[0] || "Full-Stack Engineering";
 
   const showOnPortfolio =
     typeof doc?.showOnPortfolio === "boolean"
@@ -452,10 +708,82 @@ export function classifyProject(doc: any): ClassifiedProject {
     matchedRule?.recommendedServiceSlug ||
     "web-development";
 
+  const actionKind = resolveActionKind(category, recommendedServiceSlug, `${haystack} ${domainLabel.toLowerCase()}`);
+  const commercialCtaLabel = resolveCommercialCtaLabel(category, recommendedServiceSlug);
+
+  const shortCardAttribution = isThirdPartyProduct
+    ? FOUNDER_CONTRIBUTION_ATTRIBUTION
+    : category === "independent_product"
+      ? "Independently developed product."
+      : category === "client_project"
+        ? "Verified Novastaq client engagement."
+        : category === "website_template"
+          ? "Commercial template."
+          : "Personal engineering project.";
+
+  const engineeringHighlights = buildTypedHighlights(
+    doc?.engineeringHighlights,
+    headlineMetrics,
+    isThirdPartyProduct
+  );
+
+  // Deduplicated gallery images from BackgroundImage, FeatureImage, thumbnailImage, and gallery[]
+  const seenImgUrls = new Set<string>();
+  const galleryImages: ProjectGalleryItem[] = [];
+  const addGalleryImg = (url?: string, alt?: string, caption?: string) => {
+    const cleanUrl = String(url || "").trim();
+    if (!cleanUrl || seenImgUrls.has(cleanUrl)) return;
+    seenImgUrls.add(cleanUrl);
+    galleryImages.push({
+      url: cleanUrl,
+      alt: String(alt || "").trim() || `${displayTitle} interface showcase`,
+      ...(caption && caption.trim() ? { caption: caption.trim() } : {}),
+    });
+  };
+  addGalleryImg(doc?.BackgroundImage?.asset?.url, `${displayTitle} primary interface`);
+  addGalleryImg(doc?.FeatureImage?.asset?.url, `${displayTitle} feature view`);
+  addGalleryImg(doc?.thumbnailImage?.asset?.url, `${displayTitle} overview`);
+  if (Array.isArray(doc?.gallery)) {
+    doc.gallery.forEach((g, idx) => {
+      addGalleryImg(g?.asset?.url, g?.alt || `${displayTitle} screen ${idx + 1}`, g?.caption);
+    });
+  }
+
+  const challengeSolutionPairs: ChallengeSolutionPair[] = Array.isArray(doc?.challengeSolutionPairs)
+    ? doc.challengeSolutionPairs
+        .filter((p) => p?.challenge && p?.solution)
+        .map((p) => ({
+          challenge: String(p.challenge).trim(),
+          solution: String(p.solution).trim(),
+        }))
+    : [];
+
+  const engineeringDecisions: EngineeringDecision[] = Array.isArray(doc?.engineeringDecisions)
+    ? doc.engineeringDecisions
+        .filter((d) => d?.decision && d?.tradeOff)
+        .map((d) => ({
+          decision: String(d.decision).trim(),
+          tradeOff: String(d.tradeOff).trim(),
+        }))
+    : [];
+
+  const architectureDiagram = doc?.architectureDiagram?.asset?.url
+    ? {
+        url: doc.architectureDiagram.asset.url,
+        alt: String(doc.architectureDiagram.alt || `${displayTitle} architecture diagram`).trim(),
+        ...(doc.architectureDiagram.caption
+          ? { caption: String(doc.architectureDiagram.caption).trim() }
+          : {}),
+      }
+    : null;
+
   return {
     id: String(doc?._id || slug || title),
     slug,
     title,
+    displayTitle,
+    subtitle,
+    projectStatus,
     category,
     categoryLabel: categoryMeta.label,
     agencyGroup: categoryMeta.agencyGroup,
@@ -464,6 +792,7 @@ export function classifyProject(doc: any): ClassifiedProject {
     role,
     contributionSummary,
     agencyAttribution,
+    shortCardAttribution,
     detailedAttribution,
     primaryCtaLabel,
     secondaryCtaLabel,
@@ -473,6 +802,15 @@ export function classifyProject(doc: any): ClassifiedProject {
     gitHubUrl,
     domainLabel,
     tags: tags.length > 0 ? tags : ["Full-Stack", "TypeScript"],
+    techStack,
+    topicTags,
+    projectTimeline,
+    headlineMetrics,
+    engineeringHighlights,
+    productCapabilities: normalizeStringArray(doc?.productCapabilities),
+    galleryImages,
+    actionKind,
+    commercialCtaLabel,
     showOnPortfolio,
     showOnAgency,
     featured,
@@ -481,7 +819,11 @@ export function classifyProject(doc: any): ClassifiedProject {
     businessProblem: String(doc?.businessProblem || "").trim(),
     individualContributions: normalizeStringArray(doc?.individualContributions),
     technicalChallenges: normalizeStringArray(doc?.technicalChallenges),
+    challengeSolutionPairs,
     engineeringApproach: String(doc?.engineeringApproach || "").trim(),
+    architectureOverview: String(doc?.architectureOverview || "").trim(),
+    architectureDiagram,
+    engineeringDecisions,
     verifiedOutcomes: normalizeStringArray(doc?.verifiedOutcomes),
   };
 }
