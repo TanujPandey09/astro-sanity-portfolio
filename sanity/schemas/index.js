@@ -12,6 +12,8 @@ import AgencySettings from './components/AgencySettings'
 import Service from './components/Service'
 import Industry from './components/Industry'
 import seo from './objects/seo'
+import productTheme from './objects/productTheme'
+import storyModules from './objects/storyModules'
 
 export const schemaTypes = [
   Banner,
@@ -28,5 +30,7 @@ export const schemaTypes = [
   Service,
   Industry,
   seo,
+  productTheme,
+  storyModules,
 ]
 

@@ -1,0 +1,48 @@
+---
+import ScrollNarrativeModule from "./modules/ScrollNarrativeModule.astro";
+import FeatureComparisonModule from "./modules/FeatureComparisonModule.astro";
+import WorkflowVisualizationModule from "./modules/WorkflowVisualizationModule.astro";
+import EditorialMediaModule from "./modules/EditorialMediaModule.astro";
+import ProblemSolutionModule from "./modules/ProblemSolutionModule.astro";
+import {
+  sanitizeHex,
+  type ProductThemeTokens,
+  type StoryModuleData,
+} from "../../lib/storytelling/types";
+
+interface Props {
+  modules?: StoryModuleData[] | null;
+  theme?: ProductThemeTokens | null;
+}
+
+const { modules = [], theme } = Astro.props;
+const validModules = Array.isArray(modules) ? modules.filter((m) => m && typeof m._type === "string") : [];
+
+const stageBg = sanitizeHex(theme?.stageBg, "#0A0B0E");
+const accent = sanitizeHex(theme?.accent, "#C8FF2E");
+const accentInk = sanitizeHex(theme?.accentInk, "#0E061F");
+const themeStyle = `--prod-stage-bg: ${stageBg}; --prod-accent: ${accent}; --prod-accent-ink: ${accentInk};`;
+---
+
+{validModules.length > 0 && (
+  <div data-story-renderer style={themeStyle}>
+    {validModules.map((mod, idx) => {
+      const moduleId = mod._key || `story-mod-${idx}`;
+      switch (mod._type) {
+        case "scrollNarrativeModule":
+          return <ScrollNarrativeModule module={mod as any} moduleId={moduleId} />;
+        case "featureComparisonModule":
+          return <FeatureComparisonModule module={mod as any} moduleId={moduleId} />;
+        case "workflowVisualizationModule":
+          return <WorkflowVisualizationModule module={mod as any} moduleId={moduleId} />;
+        case "editorialMediaModule":
+          return <EditorialMediaModule module={mod as any} />;
+        case "problemSolutionModule":
+          return <ProblemSolutionModule module={mod as any} />;
+        default:
+          // Unsupported module types degrade safely without breaking layout or throwing
+          return null;
+      }
+    })}
+  </div>
+)}

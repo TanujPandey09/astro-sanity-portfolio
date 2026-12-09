@@ -439,23 +439,25 @@ export default {
     },
 
     {
-      name: 'interactiveDemoKey',
-      title: 'Interactive Storytelling Demo (Optional)',
-      type: 'string',
+      name: 'productTheme',
+      title: 'Product Showcase Theme (Optional)',
+      type: 'productTheme',
       group: 'content',
-      description:
-        'Optional curated interactive product walkthrough mounted on this case study page.',
-      options: {
-        list: [
-          { title: 'None', value: 'none' },
-          { title: 'Tablory — QR Menu to Kitchen Sync', value: 'tablory-qr-kds' },
-          { title: 'QuillSet — Notes to Exam Paper', value: 'quillset-transform' },
-          { title: 'Sawt — Multi-LLM Failover Concept', value: 'multi-llm-router' },
-        ],
-      },
-      initialValue: 'none',
+    },
+    {
+      name: 'storyModules',
+      title: 'Interactive Storytelling Modules (CMS-Driven)',
+      type: 'storyModules',
+      group: 'content',
     },
 
+    {
+      name: 'brandAccentHex',
+      title: 'Product Brand Accent Hex (Optional)',
+      type: 'string',
+      group: 'content',
+      description: 'Optional hex color (e.g. #10B981) preserving the product’s own brand identity inside storytelling stages.',
+    },
     {
       name: 'backgroundColor',
       title: 'Background Color',

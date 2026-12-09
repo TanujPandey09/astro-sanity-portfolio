@@ -1,0 +1,78 @@
+---
+import { optimizeSanityImage } from "../../../lib/optimizeImage";
+import AutoVideo from "../AutoVideo.astro";
+import type { EditorialMediaModuleData } from "../../../lib/storytelling/types";
+
+interface Props {
+  module: EditorialMediaModuleData;
+}
+
+const { module } = Astro.props;
+const imgUrl = module.media?.asset?.url ? optimizeSanityImage(module.media.asset.url, 1360, 88) : "";
+const videoUrl = module.video?.asset?.url || "";
+const hasMedia = Boolean(imgUrl || videoUrl);
+const layout = module.layoutVariant || "split-right";
+---
+
+<section
+  class="py-12 sm:py-16 border-t border-slate-200/90"
+  data-motion={module.motionPreset === "none" ? undefined : "stagger-group"}
+>
+  {layout === "full-width" || !hasMedia ? (
+    <div class="space-y-8">
+      <div class="max-w-3xl space-y-3" data-motion-item>
+        {module.kicker && (
+          <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2] block">
+            {module.kicker}
+          </span>
+        )}
+        <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+          {module.heading}
+        </h2>
+        <p class="text-base sm:text-[17px] text-slate-700 leading-[1.75]">
+          {module.body}
+        </p>
+      </div>
+
+      {hasMedia && (
+        <figure class="space-y-2.5" data-motion-item>
+          <div class="rounded-2xl bg-[var(--prod-stage-bg,#0A0B0E)] p-3 sm:p-4 border border-slate-900/10 shadow-lg overflow-hidden">
+            {videoUrl ? (
+              <AutoVideo src={videoUrl} poster={imgUrl} label={module.heading} aspectClass="aspect-[16/9]" />
+            ) : (
+              <img src={imgUrl} alt={module.media?.alt || module.heading} loading="lazy" decoding="async" class="w-full h-auto rounded-xl block" />
+            )}
+          </div>
+          {module.media?.caption && <figcaption class="text-xs text-slate-500">{module.media.caption}</figcaption>}
+        </figure>
+      )}
+    </div>
+  ) : (
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <div class={`lg:col-span-5 space-y-3 ${layout === "split-left" ? "lg:order-2" : ""}`} data-motion-item>
+        {module.kicker && (
+          <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2] block">
+            {module.kicker}
+          </span>
+        )}
+        <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+          {module.heading}
+        </h2>
+        <p class="text-base text-slate-700 leading-[1.75]">
+          {module.body}
+        </p>
+      </div>
+
+      <figure class={`lg:col-span-7 space-y-2.5 ${layout === "split-left" ? "lg:order-1" : ""}`} data-motion-item>
+        <div class="rounded-2xl bg-[var(--prod-stage-bg,#0A0B0E)] p-3 sm:p-4 border border-slate-900/10 shadow-lg overflow-hidden">
+          {videoUrl ? (
+            <AutoVideo src={videoUrl} poster={imgUrl} label={module.heading} aspectClass="aspect-[16/10]" />
+          ) : (
+            <img src={imgUrl} alt={module.media?.alt || module.heading} loading="lazy" decoding="async" class="w-full h-auto rounded-xl block" />
+          )}
+        </div>
+        {module.media?.caption && <figcaption class="text-xs text-slate-500">{module.media.caption}</figcaption>}
+      </figure>
+    </div>
+  )}
+</section>

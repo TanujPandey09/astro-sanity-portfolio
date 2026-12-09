@@ -1,0 +1,43 @@
+---
+import type { ProblemSolutionModuleData } from "../../../lib/storytelling/types";
+
+interface Props {
+  module: ProblemSolutionModuleData;
+}
+
+const { module } = Astro.props;
+const pairs = Array.isArray(module.pairs) ? module.pairs.filter((p) => p?.challenge && p?.solution) : [];
+---
+
+{pairs.length > 0 && (
+  <section
+    class="py-12 sm:py-16 border-t border-slate-200/90 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12"
+    data-motion={module.motionPreset === "none" ? undefined : "stagger-group"}
+  >
+    <div class="lg:col-span-4 space-y-1.5" data-motion-item>
+      {module.kicker && (
+        <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2] block">
+          {module.kicker}
+        </span>
+      )}
+      <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
+        {module.heading}
+      </h2>
+    </div>
+
+    <div class="lg:col-span-8 divide-y divide-slate-200/80 border-t border-slate-200/80">
+      {pairs.map((pair) => (
+        <div class="py-6 grid grid-cols-1 md:grid-cols-2 gap-6" data-motion-item>
+          <div class="space-y-1.5">
+            <span class="text-[11px] font-mono uppercase tracking-[0.08em] text-slate-500 block">Challenge</span>
+            <p class="text-[15px] font-medium text-[#0F172A] leading-relaxed">{pair.challenge}</p>
+          </div>
+          <div class="space-y-1.5 md:pl-6 md:border-l md:border-slate-200/80">
+            <span class="text-[11px] font-mono uppercase tracking-[0.08em] text-[#5E6AD2] font-semibold block">Solution</span>
+            <p class="text-[15px] text-slate-700 leading-relaxed">{pair.solution}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+)}

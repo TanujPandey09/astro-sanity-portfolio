@@ -243,6 +243,12 @@ export default {
       ],
     },
     {
+      name: 'storyModules',
+      title: 'Interactive Storytelling Modules (Optional)',
+      type: 'storyModules',
+      group: 'details',
+    },
+    {
       name: 'technologyStack',
       title: 'Technology Stack',
       type: 'array',

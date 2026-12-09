@@ -151,7 +151,7 @@ ${serviceLines || `- [Explore Commercial Services](${siteUrl}/services)`}
 ${industryLines || `- [Explore Industry Solutions](${siteUrl}/industries)`}
 
 ## Commercial Website Templates & Digital Products (${siteUrl}/templates)
-Production-ready Next.js, React, TypeScript, and Tailwind CSS templates with 99+ Lighthouse performance, lifetime updates, and commercial licenses for agencies, freelancers, and startups:
+Production-ready Next.js, React, TypeScript, and Tailwind CSS templates with clean TypeScript source code, responsive layouts, and commercial licenses for agencies, freelancers, and startups:
 ${templateLines || `- [Browse All Commercial Templates](${siteUrl}/templates)`}
 
 ## Featured Engineering Case Studies (${siteUrl}/projects)

@@ -1,0 +1,113 @@
+---
+import { optimizeSanityImage } from "../../../lib/optimizeImage";
+import type { FeatureComparisonModuleData } from "../../../lib/storytelling/types";
+
+interface Props {
+  module: FeatureComparisonModuleData;
+  moduleId: string;
+}
+
+const { module, moduleId } = Astro.props;
+const stages = Array.isArray(module.stages) ? module.stages.filter((s) => s?.label && s?.content) : [];
+const lastIdx = Math.max(0, stages.length - 1);
+---
+
+{stages.length > 0 && (
+  <section
+    data-story-comparison={moduleId}
+    class="py-12 sm:py-16 border-t border-slate-200/90"
+    aria-label={module.heading}
+  >
+    <div class="max-w-3xl mb-8 space-y-2.5" data-motion={module.motionPreset === "none" ? undefined : "mask-reveal"}>
+      {module.kicker && (
+        <p class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2]">
+          {module.kicker}
+        </p>
+      )}
+      <h2 class="font-grotesk font-bold text-2xl sm:text-3xl lg:text-4xl text-[#0F172A] tracking-[-0.03em] leading-[1.08]">
+        {module.heading}
+      </h2>
+      {module.intro && (
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed pt-1">
+          {module.intro}
+        </p>
+      )}
+    </div>
+
+    <div class="rounded-2xl bg-[var(--prod-stage-bg,#0A0B0E)] text-white border border-white/10 p-6 sm:p-8 shadow-xl space-y-6">
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400">
+          {stages.map((st, idx) => (
+            <button
+              type="button"
+              data-comp-jump={idx}
+              class={`cursor-pointer transition-colors ${idx === lastIdx ? "text-[var(--prod-accent,#C8FF2E)] font-semibold" : "hover:text-white"}`}
+            >
+              {st.label}
+            </button>
+          ))}
+        </div>
+        <input
+          type="range"
+          min="0"
+          max={lastIdx}
+          step="1"
+          value={lastIdx}
+          data-comp-range
+          aria-label={`Select stage for ${module.heading}`}
+          class="w-full accent-[#5E6AD2] cursor-pointer"
+        />
+      </div>
+
+      {stages.map((st, idx) => {
+        const imgUrl = st.media?.asset?.url ? optimizeSanityImage(st.media.asset.url, 1200, 88) : "";
+        return (
+          <div data-comp-pane={idx} class={idx === lastIdx ? "space-y-4" : "hidden space-y-4"}>
+            {imgUrl && (
+              <div class="rounded-xl overflow-hidden border border-white/10">
+                <img src={imgUrl} alt={st.media?.alt || st.label} loading="lazy" decoding="async" class="w-full h-auto block" />
+              </div>
+            )}
+            <div class="rounded-xl bg-white/[0.04] border border-white/10 p-5 space-y-2">
+              {st.badge && (
+                <span class="block text-xs font-mono uppercase tracking-wider text-[var(--prod-accent,#C8FF2E)] font-semibold">
+                  {st.badge}
+                </span>
+              )}
+              <pre class="text-xs sm:text-sm font-mono text-slate-200 leading-relaxed whitespace-pre-wrap">{st.content}</pre>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+)}
+
+<script>
+  function initFeatureComparisons() {
+    document.querySelectorAll<HTMLElement>("[data-story-comparison]").forEach((root) => {
+      if (root.dataset.bound === "true") return;
+      root.dataset.bound = "true";
+
+      const range = root.querySelector<HTMLInputElement>("[data-comp-range]");
+      const panes = Array.from(root.querySelectorAll<HTMLElement>("[data-comp-pane]"));
+      const jumps = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-comp-jump]"));
+
+      const setStage = (idx: number) => {
+        panes.forEach((p, i) => p.classList.toggle("hidden", i !== idx));
+        jumps.forEach((j, i) => {
+          const active = i === idx;
+          j.classList.toggle("text-[var(--prod-accent,#C8FF2E)]", active);
+          j.classList.toggle("font-semibold", active);
+        });
+        if (range) range.value = String(idx);
+      };
+
+      range?.addEventListener("input", () => setStage(Number(range.value || 0)));
+      jumps.forEach((btn, idx) => btn.addEventListener("click", () => setStage(idx)));
+    });
+  }
+
+  initFeatureComparisons();
+  document.addEventListener("astro:page-load", initFeatureComparisons);
+</script>

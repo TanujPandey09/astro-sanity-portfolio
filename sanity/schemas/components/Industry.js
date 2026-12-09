@@ -148,6 +148,12 @@ export default {
       ],
     },
     {
+      name: 'storyModules',
+      title: 'Interactive Storytelling Modules (Optional)',
+      type: 'storyModules',
+      group: 'solutions',
+    },
+    {
       name: 'targetAudiences',
       title: 'Best Suited For',
       type: 'array',

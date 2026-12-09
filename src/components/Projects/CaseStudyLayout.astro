@@ -8,9 +8,7 @@ import ProjectCaseStudyBody from "./detail/ProjectCaseStudyBody.astro";
 import ProjectEditorialNotes from "./detail/ProjectEditorialNotes.astro";
 import ProjectTechAndAttribution from "./detail/ProjectTechAndAttribution.astro";
 import ProjectRelatedWork from "./detail/ProjectRelatedWork.astro";
-import TabloryFlowDemo from "../Storytelling/demos/TabloryFlowDemo.astro";
-import QuillsetTransformDemo from "../Storytelling/demos/QuillsetTransformDemo.astro";
-import MultiLlmRouterDemo from "../Storytelling/demos/MultiLlmRouterDemo.astro";
+import StoryRenderer from "../Storytelling/StoryRenderer.astro";
 import { classifyProject, type SanityProjectDocument } from "../../lib/projects/classification";
 import { buildContactHref } from "../../lib/contact/config";
 import { getServiceBySlug } from "../../data/services";
@@ -68,17 +66,10 @@ const ctaEyebrow =
       ? "Start a Conversation"
       : "Work With Novastaq";
 
-const explicitDemoKey = (detailsData as any)?.interactiveDemoKey || "";
-const interactiveDemoKey =
-  explicitDemoKey && explicitDemoKey !== "none"
-    ? explicitDemoKey
-    : classified.slug.startsWith("tablory")
-      ? "tablory-qr-kds"
-      : classified.slug === "quillset"
-        ? "quillset-transform"
-        : classified.slug.startsWith("sawt")
-          ? "multi-llm-router"
-          : "none";
+const storyModules = Array.isArray((detailsData as any)?.storyModules)
+  ? (detailsData as any).storyModules
+  : [];
+const productTheme = (detailsData as any)?.productTheme || null;
 ---
 
 <div class="relative min-h-screen bg-white text-[#0F172A] selection:bg-[#5E6AD2]/20 overflow-x-clip">
@@ -113,9 +104,7 @@ const interactiveDemoKey =
 
     <ProjectMetricsStrip highlights={classified.engineeringHighlights} />
 
-    {interactiveDemoKey === "tablory-qr-kds" && <TabloryFlowDemo />}
-    {interactiveDemoKey === "quillset-transform" && <QuillsetTransformDemo />}
-    {interactiveDemoKey === "multi-llm-router" && <MultiLlmRouterDemo />}
+    <StoryRenderer modules={storyModules} theme={productTheme} />
 
     <ProjectCaseStudyBody classified={classified} />
 

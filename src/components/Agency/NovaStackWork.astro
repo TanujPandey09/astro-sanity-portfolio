@@ -89,12 +89,12 @@ const extractSummary = (rawExcerpt: any, fallbackTagline?: string): string => {
 
 const resolveProjectAccent = (title: string, idx: number): string => {
   const hay = title.toLowerCase();
-  if (hay.includes("sawt")) return "#2563EB";
+  if (hay.includes("sawt")) return "#7C3AED";
   if (hay.includes("omnexia") || hay.includes("omenixa")) return "#0284C7";
   if (hay.includes("cxisuite")) return "#0D9488";
   if (hay.includes("paper")) return "#38BDF8";
 
-  const fallbacks = ["#2563EB", "#0284C7", "#0D9488", "#3B82F6"];
+  const fallbacks = ["#7C3AED", "#0284C7", "#0D9488", "#3B82F6"];
   return fallbacks[idx % fallbacks.length];
 };
 
@@ -865,7 +865,7 @@ const agencyWorkGroups = AGENCY_GROUP_ORDER.map((groupId) => ({
       const role = activeRow.getAttribute("data-case-role") || "";
       const host = activeRow.getAttribute("data-case-host") || "";
       const url = activeRow.getAttribute("data-case-url") || "/projects";
-      const accent = activeRow.getAttribute("data-case-accent") || "#2563EB";
+      const accent = activeRow.getAttribute("data-case-accent") || "#7C3AED";
       const demoKind = activeRow.getAttribute("data-case-demo-kind") || "";
       const demoSrc = activeRow.getAttribute("data-case-demo-src") || "";
 

@@ -1,18 +1,15 @@
 ---
-// NovaStack Studio Hero + Verified Proof Strip
-// Left-aligned oversized H1 (word stagger) + Compact Founder Credibility Chip + 3 Layered Real Sanity Browser Frames + Real Proof Bar
+// Novastaq Studio Creative Hero (ENG-09-R6: Deep-Violet · Ultraviolet · Acid-Lime)
+// Original geometric SVG isometric prism + coordinate grid + GSAP masked typography + interactive real Sanity product/video stage
 import { optimizeSanityImage } from "../../lib/optimizeImage";
-import { SiOpenai, SiAnthropic } from "react-icons/si";
-import HeroProductShowcase, {
-  type HeroProductItem,
-} from "./HeroProductShowcase";
+import AutoVideo from "../Storytelling/AutoVideo.astro";
 
 interface Props {
   sanityProjects?: any[];
   founderPortraitUrl?: string;
 }
 
-const { sanityProjects = [], founderPortraitUrl = "" } = Astro.props;
+const { sanityProjects = [] } = Astro.props;
 
 const getImg = (doc: any): string =>
   doc?.BackgroundImage?.asset?.url ||
@@ -21,270 +18,279 @@ const getImg = (doc: any): string =>
   (Array.isArray(doc?.gallery) && doc.gallery[0]?.asset?.url) ||
   "";
 
-const normalizeUrl = (val: any): string => {
-  if (!val) return "";
-  if (typeof val === "string") return val.trim();
-  if (typeof val === "object") {
-    const c = val.url || val.href || val.current || "";
-    return typeof c === "string" ? c.trim() : "";
-  }
-  return "";
-};
+interface ShowcaseItem {
+  key: string;
+  num: string;
+  kicker: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  videoUrl?: string;
+  href: string;
+  caption: string;
+}
 
-const toHeroItem = (doc: any): HeroProductItem | null => {
-  const rawImg = getImg(doc);
-  if (!rawImg) return null;
-  const title = String(doc?.projectName || doc?.templateName || "").trim();
-  if (!title) return null;
-
-  const isTemplate = doc?._type === "templates" || Boolean(doc?.gumroadLink);
-  const slug = typeof doc?.slug === "string" ? doc.slug : doc?.slug?.current || "";
-  const detailUrl = slug ? `${isTemplate ? "/templates/" : "/projects/"}${slug}` : "/projects";
-  const demoUrl = normalizeUrl(doc?.demoLink);
-  const displayUrl = demoUrl
-    ? demoUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")
-    : `tanujbuilds.site${detailUrl}`;
-  const tag =
-    String(doc?.agencyHeroTag || doc?.category || (Array.isArray(doc?.tags) ? doc.tags[0] : "") || "").trim() ||
-    (isTemplate ? "Commercial Template" : "Production Software");
-
-  return {
-    title,
-    tag,
-    url: detailUrl || demoUrl || "/projects",
-    displayUrl,
-    imageUrl: optimizeSanityImage(rawImg, 1400, 92),
-    isExternal: false,
-  };
-};
-
-// Prioritize real verified products in Sanity: Sawt AI, Omnexia CRM, CxiSuite / Paperfloow
-const preferredMatchers = ["sawt", "omenixa", "omnexia", "cxisuite", "paperfloow"];
-const selectedDocs: any[] = [];
-const seenIds = new Set<string>();
-
-for (const matcher of preferredMatchers) {
-  if (selectedDocs.length >= 3) break;
-  const match = (sanityProjects || []).find((doc) => {
-    const id = String(doc?._id || doc?.slug || "");
-    if (seenIds.has(id) || !getImg(doc)) return false;
-    const hay = `${doc?.projectName || ""} ${doc?.templateName || ""} ${doc?.slug || ""}`.toLowerCase();
-    return hay.includes(matcher);
+// 100% CMS-driven hero showcase selection: prioritizes Sanity `showInAgencyHero` and `featured` flags (zero hardcoded project slugs or descriptions)
+const eligibleDocs = (sanityProjects || [])
+  .filter((doc) => Boolean(getImg(doc)) && Boolean(doc?.displayTitle || doc?.projectName || doc?.templateName))
+  .sort((a, b) => {
+    const score = (d: any) =>
+      (d?.showInAgencyHero ? 4 : 0) + (d?.featured ? 2 : 0) + (d?.demoVideo?.asset?.url ? 1 : 0);
+    return score(b) - score(a);
   });
-  if (match) {
-    seenIds.add(String(match?._id || match?.slug || ""));
-    selectedDocs.push(match);
-  }
-}
 
-for (const doc of sanityProjects || []) {
-  if (selectedDocs.length >= 3) break;
+const showcaseItems: ShowcaseItem[] = [];
+const usedIds = new Set<string>();
+
+for (const doc of eligibleDocs) {
+  if (showcaseItems.length >= 3) break;
   const id = String(doc?._id || doc?.slug || "");
-  if (!seenIds.has(id) && getImg(doc)) {
-    seenIds.add(id);
-    selectedDocs.push(doc);
-  }
+  if (usedIds.has(id)) continue;
+  usedIds.add(id);
+  const isTemplate = doc._type === "templates" || Boolean(doc.gumroadLink);
+  const slug = typeof doc.slug === "string" ? doc.slug : doc.slug?.current || "";
+  const title = String(doc.displayTitle || doc.projectName || doc.templateName || "Production Build")
+    .split("—")[0]
+    .split("–")[0]
+    .trim();
+  const kicker =
+    String(doc.agencyHeroTag || "").trim() ||
+    (isTemplate
+      ? "Commercial Template"
+      : doc.projectCategory === "professional_case_study"
+        ? "Professional Work"
+        : doc.projectCategory === "independent_product"
+          ? "Independent Product"
+          : "Production Software");
+  const desc = String(
+    doc.subtitle || doc.contributionSummary || doc.tagline || "Engineered in strict TypeScript for production scale."
+  ).slice(0, 125);
+
+  showcaseItems.push({
+    key: id,
+    num: String(showcaseItems.length + 1).padStart(2, "0"),
+    kicker,
+    title,
+    description: desc,
+    imageUrl: optimizeSanityImage(getImg(doc), 1440, 90),
+    videoUrl: doc?.demoVideo?.asset?.url || undefined,
+    href: slug ? `${isTemplate ? "/templates/" : "/projects/"}${slug}` : "/projects",
+    caption: `${title.toUpperCase()} · ${kicker.toUpperCase()}`,
+  });
 }
 
-const heroProducts: HeroProductItem[] = selectedDocs
-  .map(toHeroItem)
-  .filter((item): item is HeroProductItem => Boolean(item));
+const initialItem = showcaseItems[0];
 
-// Real project count from Sanity CMS (non-fabricated)
-const realSanityProjectCount = (sanityProjects || []).filter(
-  (doc) => Boolean(doc?.projectName || doc?.templateName) && Boolean(getImg(doc))
-).length;
-
-// Real technologies used across shipped projects with official multi-color brand icons
-const DEVICON = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons";
-
-const builtWithStack = [
-  { name: "Next.js", iconUrl: `${DEVICON}/nextjs/nextjs-original.svg` },
-  { name: "React", iconUrl: `${DEVICON}/react/react-original.svg` },
-  { name: "TypeScript", iconUrl: `${DEVICON}/typescript/typescript-original.svg` },
-  { name: "Astro", iconUrl: `${DEVICON}/astro/astro-original.svg` },
-  { name: "Node.js", iconUrl: `${DEVICON}/nodejs/nodejs-original.svg` },
-  { name: "PostgreSQL", iconUrl: `${DEVICON}/postgresql/postgresql-original.svg` },
-  { name: "Sanity CMS", iconUrl: `${DEVICON}/sanity/sanity-original.svg` },
-  { name: "OpenAI / Claude", brandKey: "ai" as const },
-];
-
-// Real verified proof facts already stated on this site + live Sanity project count
 const verifiedProofFacts = [
-  {
-    value: "4+ Years",
-    label: "Production Engineering",
-    detail: "Shipping web apps, SaaS & AI systems",
-  },
-  ...(realSanityProjectCount > 0
-    ? [
-        {
-          value: String(realSanityProjectCount).padStart(2, "0"),
-          label: "Verified Builds",
-          detail: "Published directly in Sanity CMS",
-        },
-      ]
-    : []),
-  {
-    value: "2–6 Weeks",
-    label: "Fixed-Scope Sprints",
-    detail: "Milestone-gated staging releases",
-  },
-  {
-    value: "< 24 Hours",
-    label: "Founder Response",
-    detail: "Written technical scope & estimate",
-  },
+  { value: "4+ Yrs", label: "Production Engineering", detail: "Full-stack web, SaaS & applied AI" },
+  { value: "100%", label: "Client Repo Ownership", detail: "Zero vendor lock-in or black boxes" },
+  { value: "1:1", label: "Founder-Led Execution", detail: "Direct senior architect collaboration" },
+  { value: "1 Day", label: "Typical Response", detail: "Clear technical scope & roadmap" },
 ];
 ---
 
 <section
   id="hero"
-  class="relative w-full bg-[var(--surface)] text-[var(--ink)] border-b border-[var(--border)] overflow-hidden"
+  class="relative w-full bg-[#0E061F] text-[#F7F5FF] border-b border-[rgba(168,85,247,0.24)] overflow-hidden"
 >
-  <!-- Single allowed subtle radial wash (< 8% opacity) behind hero -->
+  <!-- Precision Coordinate Grid -->
   <div
     class="pointer-events-none absolute inset-0"
-    style="background: radial-gradient(ellipse 65% 55% at 74% 28%, rgba(37, 99, 235, 0.065), transparent 72%);"
+    style="background-image: linear-gradient(to right, rgba(168, 85, 247, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(168, 85, 247, 0.08) 1px, transparent 1px); background-size: 72px 72px; mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);"
     aria-hidden="true"
   ></div>
 
-  <div class="relative z-10 ns-container pt-8 pb-10 lg:pt-12 lg:pb-14">
-    <!-- Asymmetric 12-Col Composition: Tight, Readable Above-the-Fold Rhythm -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-      <!-- Left Column (6 cols): Who, What, Proof, Action -->
-      <div class="lg:col-span-6 space-y-5">
-        <div class="ns-hero-enter inline-flex items-center gap-2.5" style="--hero-delay: 0ms;">
-          <span class="ns-status-dot w-2 h-2 rounded-full bg-[var(--blue-600)]" aria-hidden="true"></span>
-          <span class="ns-mono-label text-[var(--muted)] font-medium">
-            Novastaq Studio · Founder-Led Engineering
+  <!-- Original Parametric Geometric Isometric Prism SVG -->
+  <svg
+    class="pointer-events-none absolute -top-12 right-0 w-[340px] sm:w-[440px] h-auto opacity-45"
+    viewBox="0 0 420 420"
+    fill="none"
+    aria-hidden="true"
+  >
+    <polygon points="210,18 392,122 392,298 210,402 28,298 28,122" stroke="#7C3AED" stroke-width="1.25" stroke-dasharray="6 6" />
+    <polygon points="210,74 334,146 334,274 210,346 86,274 86,146" stroke="#C8FF2E" stroke-width="1.2" opacity="0.7" />
+    <line x1="210" y1="18" x2="210" y2="402" stroke="#A855F7" stroke-width="0.9" opacity="0.45" />
+    <line x1="28" y1="122" x2="392" y2="298" stroke="#A855F7" stroke-width="0.9" opacity="0.45" />
+    <line x1="392" y1="122" x2="28" y2="298" stroke="#A855F7" stroke-width="0.9" opacity="0.45" />
+  </svg>
+
+  <div class="relative z-10 ns-container pt-12 pb-14 lg:pt-16 lg:pb-20">
+    <!-- Top Editorial Headline + Direct Founder Positioning -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+      <div class="lg:col-span-8 space-y-5" data-motion="mask-reveal">
+        <div class="inline-flex items-center gap-2.5" data-motion-line>
+          <span class="w-2 h-2 bg-[#C8FF2E] shadow-[0_0_14px_rgba(200,255,46,0.75)]" aria-hidden="true"></span>
+          <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#C8FF2E]">
+            Novastaq · Software &amp; Applied AI Studio
           </span>
         </div>
 
-        <!-- Oversized Left-Aligned H1 (Instant SSR Paint + Subtle Stagger Rise) -->
-        <h1 class="ns-hero-enter ns-h1 text-[var(--ink)] tracking-[-0.03em] font-semibold" style="--hero-delay: 55ms;">
-          Engineering <span class="text-[var(--blue-600)]">Digital Products</span><br class="hidden sm:inline" />
-          Built for <span class="text-[var(--blue-600)]">Real Businesses.</span>
+        <h1 class="font-grotesk font-bold text-4xl sm:text-5xl lg:text-[68px] tracking-[-0.04em] leading-[0.96] text-[#F7F5FF]" data-motion-line>
+          Products engineered for <span class="text-[#A855F7]">velocity</span> &amp; <span class="text-[#C8FF2E]">production scale.</span>
         </h1>
+      </div>
 
-        <!-- Concise 2-Line Subcopy (18px / 1.65 desktop, 16px mobile) -->
-        <p class="ns-hero-enter ns-body max-w-[540px]" style="--hero-delay: 110ms;">
-          Novastaq is a founder-led digital development studio building high-performance websites, scalable SaaS platforms, and intelligent AI solutions for ambitious businesses.
+      <div class="lg:col-span-4 lg:border-l lg:border-[rgba(168,85,247,0.28)] lg:pl-6 space-y-5" data-motion="mask-reveal">
+        <p class="text-sm sm:text-base text-[#B8ABD6] leading-[1.68]" data-motion-line>
+          Direct founder-led engineering across multi-tenant SaaS platforms, resilient multi-LLM workflows, and custom web architecture — shipped with 100% repository ownership.
         </p>
 
-        <!-- Primary Filled Blue CTA + Secondary Text Link with Arrow -->
-        <div class="ns-hero-enter flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3.5 sm:gap-6 pt-1" style="--hero-delay: 165ms;">
-          <a href="/contact?intent=project&source=agency" class="ns-btn-primary w-full sm:w-auto px-6 py-3.5 text-base">
+        <div class="flex flex-wrap items-center gap-3" data-motion-line>
+          <a
+            href="/contact?intent=project&source=agency"
+            data-track-event="project_cta_click"
+            data-track-location="agency_hero_primary"
+            class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-[#C8FF2E] hover:bg-[#D9FF66] text-[#0E061F] font-grotesk font-bold text-sm transition-colors"
+          >
             <span>Start a Project</span>
-            <span class="ns-arrow" aria-hidden="true">→</span>
+            <span aria-hidden="true">&rarr;</span>
           </a>
-
           <a
             href="#work"
-            class="ns-link-arrow inline-flex items-center justify-center sm:justify-start gap-2 text-base font-medium text-[var(--ink)] hover:text-[var(--blue-600)] transition-colors duration-150 py-2"
+            class="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-xl bg-[#7C3AED]/20 hover:bg-[#7C3AED]/35 border border-[#A855F7]/50 text-[#F7F5FF] font-grotesk font-semibold text-sm transition-colors"
           >
-            <span>Explore Selected Work</span>
-            <span class="ns-arrow text-[var(--blue-600)]" aria-hidden="true">→</span>
+            <span>Selected Work</span>
+            <span aria-hidden="true">&darr;</span>
           </a>
         </div>
+      </div>
+    </div>
 
-        <!-- Compact Founder Credibility Chip (Real Avatar, Name, Role, Existing Fact) -->
-        <div class="ns-hero-enter pt-1" style="--hero-delay: 220ms;">
-          <a
-            href="#about"
-            class="group flex sm:inline-flex w-full sm:w-auto items-center gap-3.5 p-2.5 pr-4 sm:pr-5 rounded-[16px] bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--blue-600)] hover:-translate-y-0.5 transition-[transform,border-color,box-shadow] duration-200 hover:shadow-[0_10px_24px_-12px_rgba(11,17,26,0.14)]"
-          >
-            <div class="w-11 h-11 rounded-full overflow-hidden border border-[var(--border)] bg-[var(--surface)] shrink-0">
-              {founderPortraitUrl ? (
-                <img
-                  src={founderPortraitUrl}
-                  alt="Tanuj Pandey — Founder & Full-Stack Engineer"
-                  loading="eager"
-                  decoding="async"
-                  class="w-full h-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-105"
-                />
-              ) : (
-                <div class="w-full h-full flex items-center justify-center bg-[var(--ink)] text-white font-semibold text-xs">
-                  TP
+    <!-- Interactive Real Sanity Product & Video Stage (CSS 3D Scroll Unfold) -->
+    {initialItem && (
+      <div class="mt-12 lg:mt-14" data-agency-stage data-motion="stage-scrub">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-8 rounded-2xl bg-[#160A2E] border border-[rgba(168,85,247,0.28)] p-3 sm:p-4 shadow-2xl flex flex-col justify-between">
+            <div class="relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-[#0A0812]">
+              {showcaseItems.map((item, idx) => (
+                <div
+                  data-agency-pane={idx}
+                  class={`absolute inset-0 transition-opacity duration-300 ${idx === 0 ? "opacity-100 z-10" : "opacity-0 pointer-events-none z-0"}`}
+                >
+                  {item.videoUrl ? (
+                    <AutoVideo
+                      src={item.videoUrl}
+                      poster={item.imageUrl}
+                      label={`${item.title} live walkthrough`}
+                      aspectClass="aspect-[16/9]"
+                    />
+                  ) : (
+                    <img
+                      src={item.imageUrl}
+                      alt={`${item.title} interface showcase`}
+                      loading={idx === 0 ? "eager" : "lazy"}
+                      decoding="async"
+                      class="w-full h-full object-cover object-top block"
+                    />
+                  )}
                 </div>
-              )}
+              ))}
             </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-semibold text-[15px] text-[var(--ink)] group-hover:text-[var(--blue-600)] transition-colors">
-                  Tanuj Pandey
-                </span>
-                <span class="px-2.5 py-0.5 rounded-full bg-[var(--blue-50)] text-[var(--blue-700)] text-[11px] font-mono font-medium">
-                  Founder &amp; Engineer
-                </span>
-              </div>
-              <p class="text-[13px] font-mono text-[var(--muted)] mt-0.5">
-                4+ yrs production experience · Remote Worldwide
-              </p>
+
+            <div class="pt-3 px-1 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+              <span data-agency-caption class="text-[#C8FF2E] font-semibold">
+                {initialItem.caption}
+              </span>
+              <a
+                data-agency-link
+                href={initialItem.href}
+                class="text-[#B8ABD6] hover:text-white transition-colors"
+              >
+                Inspect Case Study &rarr;
+              </a>
             </div>
-          </a>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col justify-between gap-3">
+            {showcaseItems.map((item, idx) => (
+              <button
+                type="button"
+                data-agency-tab={idx}
+                data-caption={item.caption}
+                data-href={item.href}
+                aria-pressed={idx === 0 ? "true" : "false"}
+                class={`text-left rounded-2xl p-4 sm:p-5 border transition-all duration-200 cursor-pointer ${
+                  idx === 0
+                    ? "bg-[#221145] border-[#C8FF2E] shadow-lg"
+                    : "bg-[#160A2E]/75 border-[rgba(168,85,247,0.28)] hover:border-[#A855F7]"
+                }`}
+              >
+                <span class="block text-[10px] font-mono uppercase tracking-[0.12em] text-[#C8FF2E] mb-1">
+                  {item.num} &middot; {item.kicker}
+                </span>
+                <span class="block font-grotesk font-bold text-lg text-[#F7F5FF] leading-snug">
+                  {item.title}
+                </span>
+                <span class="block text-xs text-[#B8ABD6] mt-1 leading-relaxed">
+                  {item.description}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
+    )}
 
-      <!-- Right Column (6 cols): 3 Layered Real Product Browser Frames -->
-      <div class="lg:col-span-6 ns-hero-enter" style="--hero-delay: 140ms;">
-        <HeroProductShowcase client:load products={heroProducts} />
-      </div>
-    </div>
-
-    <!-- "Built With" Real Technology Strip with Official Multi-Color Brand Icons -->
-    <div class="mt-9 pt-6 border-t border-[var(--border)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-      <span class="ns-mono-label text-[var(--muted)] shrink-0">
-        Built with
-      </span>
-      <ul class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-        {builtWithStack.map((tech) => (
-          <li class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--blue-600)]/40 transition-colors">
-            {"iconUrl" in tech && tech.iconUrl ? (
-              <img
-                src={tech.iconUrl}
-                alt={tech.name}
-                width="16"
-                height="16"
-                loading="lazy"
-                decoding="async"
-                class="w-4 h-4 object-contain shrink-0"
-              />
-            ) : (
-              <span class="inline-flex items-center gap-1 shrink-0" aria-hidden="true">
-                <SiOpenai className="w-3.5 h-3.5 text-[#10A37F]" />
-                <SiAnthropic className="w-3.5 h-3.5 text-[#D97757]" />
-              </span>
-            )}
-            <span class="text-xs font-mono font-medium text-[var(--ink)]">{tech.name}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </div>
-
-  <!-- Verified Proof Strip (Only Existing Site Facts + Live Sanity Project Count) -->
-  <div class="bg-[var(--bg)] border-t border-[var(--border)]">
-    <div class="ns-container py-6 lg:py-7">
-      <dl
-        class={`grid grid-cols-2 gap-5 lg:gap-6 ${
-          verifiedProofFacts.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"
-        }`}
-      >
-        {verifiedProofFacts.map((fact) => (
-          <div class="group pl-3 border-l-2 border-[var(--border)] hover:border-[var(--blue-600)] transition-colors duration-200 space-y-0.5 sm:space-y-1">
-            <dt class="ns-mono-label text-[11px] sm:text-[12px] text-[var(--blue-600)] font-medium">
-              {fact.label}
-            </dt>
-            <dd class="text-xl sm:text-3xl font-semibold tracking-[-0.025em] text-[var(--ink)]">
-              {fact.value}
-            </dd>
-            <p class="text-xs sm:text-sm text-[var(--muted)] leading-snug">
-              {fact.detail}
-            </p>
+    <!-- Verified Proof Strip (Supported Facts Only — Zero Fabricated Claims) -->
+    <div class="mt-10 pt-8 border-t border-[rgba(168,85,247,0.24)] grid grid-cols-2 lg:grid-cols-4 gap-6">
+      {verifiedProofFacts.map((fact) => (
+        <div>
+          <div class="font-grotesk font-bold text-2xl sm:text-3xl text-[#C8FF2E] tracking-[-0.03em]">
+            {fact.value}
           </div>
-        ))}
-      </dl>
+          <div class="text-xs font-mono font-semibold text-[#F7F5FF] mt-1">
+            {fact.label}
+          </div>
+          <div class="text-xs text-[#B8ABD6] mt-0.5">
+            {fact.detail}
+          </div>
+        </div>
+      ))}
     </div>
   </div>
 </section>
+
+<script>
+  function initAgencyHeroStage() {
+    const stage = document.querySelector<HTMLElement>("[data-agency-stage]");
+    if (!stage || stage.dataset.bound === "true") return;
+    stage.dataset.bound = "true";
+
+    const tabs = Array.from(stage.querySelectorAll<HTMLButtonElement>("[data-agency-tab]"));
+    const panes = Array.from(stage.querySelectorAll<HTMLElement>("[data-agency-pane]"));
+    const captionEl = stage.querySelector<HTMLElement>("[data-agency-caption]");
+    const linkEl = stage.querySelector<HTMLAnchorElement>("[data-agency-link]");
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t, i) => {
+          const active = i === idx;
+          t.setAttribute("aria-pressed", active ? "true" : "false");
+          t.classList.toggle("bg-[#221145]", active);
+          t.classList.toggle("border-[#C8FF2E]", active);
+          t.classList.toggle("shadow-lg", active);
+          t.classList.toggle("bg-[#160A2E]/75", !active);
+          t.classList.toggle("border-[rgba(168,85,247,0.28)]", !active);
+        });
+        panes.forEach((p, i) => {
+          const active = i === idx;
+          p.classList.toggle("opacity-100", active);
+          p.classList.toggle("z-10", active);
+          p.classList.toggle("opacity-0", !active);
+          p.classList.toggle("pointer-events-none", !active);
+          p.classList.toggle("z-0", !active);
+          const vid = p.querySelector<HTMLVideoElement>("video");
+          if (vid) {
+            if (active) vid.play().catch(() => {});
+            else vid.pause();
+          }
+        });
+        if (captionEl && tab.dataset.caption) captionEl.textContent = tab.dataset.caption;
+        if (linkEl && tab.dataset.href) linkEl.href = tab.dataset.href;
+      });
+    });
+  }
+
+  initAgencyHeroStage();
+  document.addEventListener("astro:page-load", initAgencyHeroStage);
+</script>

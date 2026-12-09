@@ -1,0 +1,145 @@
+---
+import type { WorkflowVisualizationModuleData } from "../../../lib/storytelling/types";
+
+interface Props {
+  module: WorkflowVisualizationModuleData;
+  moduleId: string;
+}
+
+const { module, moduleId } = Astro.props;
+const nodes = Array.isArray(module.nodes) ? module.nodes.filter((n) => n?.name) : [];
+const firstNode = nodes[0];
+---
+
+{nodes.length > 0 && (
+  <section
+    data-story-workflow={moduleId}
+    class="py-12 sm:py-16 border-t border-slate-200/90"
+    aria-label={module.heading}
+  >
+    <div class="max-w-3xl mb-8 space-y-2.5" data-motion={module.motionPreset === "none" ? undefined : "mask-reveal"}>
+      {module.kicker && (
+        <p class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2]">
+          {module.kicker}
+        </p>
+      )}
+      <h2 class="font-grotesk font-bold text-2xl sm:text-3xl lg:text-4xl text-[#0F172A] tracking-[-0.03em] leading-[1.08]">
+        {module.heading}
+      </h2>
+      {module.description && (
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed pt-1">
+          {module.description}
+        </p>
+      )}
+    </div>
+
+    <div class="rounded-2xl bg-[var(--prod-stage-bg,#0A0B0E)] text-white border border-white/10 p-6 sm:p-8 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-5 space-y-2.5">
+        <p class="text-[11px] font-mono uppercase tracking-[0.12em] text-[var(--prod-accent,#C8FF2E)] font-semibold mb-3">
+          Click Any Node to Simulate Failover
+        </p>
+        {nodes.map((node, idx) => (
+          <button
+            type="button"
+            data-wf-node={node.name}
+            class={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-left transition-colors cursor-pointer ${
+              idx === 0
+                ? "bg-white/10 border-[var(--prod-accent,#C8FF2E)] text-white"
+                : "bg-white/[0.04] border-white/10 text-slate-200 hover:border-white/25"
+            }`}
+          >
+            <div>
+              <span class="block text-sm font-grotesk font-semibold">{node.name}</span>
+              {node.tier && <span class="block text-[11px] font-mono text-slate-400">{node.tier}</span>}
+            </div>
+            <span data-wf-status class="text-[11px] font-mono text-[var(--prod-accent,#C8FF2E)]">
+              {idx === 0 ? "ACTIVE" : "STANDBY"}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div class="lg:col-span-7 space-y-4">
+        <div class="rounded-xl bg-white/[0.04] border border-white/10 p-5">
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 pb-3 mb-3 border-b border-white/10">
+            <span>ACTIVE ROUTE</span>
+            <span data-wf-active class="text-[var(--prod-accent,#C8FF2E)] font-semibold">{firstNode?.name}</span>
+          </div>
+          <pre data-wf-log class="text-xs font-mono text-slate-200 leading-relaxed whitespace-pre-wrap">{JSON.stringify(
+            {
+              status: "200 OK",
+              activeNode: firstNode?.name || "",
+              failoverTriggered: false,
+            },
+            null,
+            2
+          )}</pre>
+        </div>
+
+        {module.footnote && (
+          <p class="text-xs font-mono text-slate-400 leading-relaxed">
+            {module.footnote}
+          </p>
+        )}
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  function initWorkflowModules() {
+    document.querySelectorAll<HTMLElement>("[data-story-workflow]").forEach((root) => {
+      if (root.dataset.bound === "true") return;
+      root.dataset.bound = "true";
+
+      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-wf-node]"));
+      const activeEl = root.querySelector<HTMLElement>("[data-wf-active]");
+      const logEl = root.querySelector<HTMLElement>("[data-wf-log]");
+
+      const sync = () => {
+        const healthy = buttons.find((b) => b.dataset.down !== "true");
+        buttons.forEach((b) => {
+          const isDown = b.dataset.down === "true";
+          const isActive = b === healthy;
+          b.classList.toggle("bg-white/10", isActive);
+          b.classList.toggle("border-[var(--prod-accent,#C8FF2E)]", isActive);
+          b.classList.toggle("bg-white/[0.04]", !isActive);
+          b.classList.toggle("border-white/10", !isActive && !isDown);
+          b.classList.toggle("border-red-500/50", isDown);
+          b.classList.toggle("opacity-60", isDown);
+          const st = b.querySelector<HTMLElement>("[data-wf-status]");
+          if (st) st.textContent = isDown ? "OUTAGE" : isActive ? "ACTIVE" : "STANDBY";
+        });
+
+        if (activeEl && logEl) {
+          if (healthy) {
+            const name = healthy.dataset.wfNode || "";
+            activeEl.textContent = name;
+            logEl.textContent = JSON.stringify(
+              { status: "200 OK", activeNode: name, failoverTriggered: healthy !== buttons[0] },
+              null,
+              2
+            );
+          } else {
+            activeEl.textContent = "Deterministic Fallback";
+            logEl.textContent = JSON.stringify(
+              { status: "200 DEGRADED_SAFE", activeNode: "Deterministic Fallback", failoverTriggered: true },
+              null,
+              2
+            );
+          }
+        }
+      };
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          btn.dataset.down = btn.dataset.down === "true" ? "false" : "true";
+          sync();
+        });
+      });
+    });
+  }
+
+  initWorkflowModules();
+  document.addEventListener("astro:page-load", initWorkflowModules);
+</script>

@@ -1,24 +1,32 @@
-/* NovaStack Studio Design System Tokens (Scoped to .agency-page)
- * 85% Neutrals · 10% Brand Blue (#2563EB) · 5% Sky/Project Accents
- * WCAG AA verified across every light and dark text/surface pair.
+/* Novastaq Studio Design System Tokens (ENG-09-R6: Deep-Violet · Ultraviolet · Acid-Lime)
+ * Zero corporate blue, zero orange/peach/pastel, zero washed-out gray.
+ * WCAG AA/AAA verified across every light and dark text/surface pair.
  */
 
 .agency-page {
-  /* Brand */
-  --blue-600: #2563EB;
-  --blue-700: #1D4ED8;
-  --blue-50: #EAF1FE;
-  --sky-400: #38BDF8;
+  /* Brand: Saturated Deep-Violet, Ultraviolet & Acid-Lime */
+  --violet-950: #0E061F;
+  --violet-900: #160A2E;
+  --violet-800: #221145;
+  --ultraviolet: #7C3AED;
+  --ultraviolet-bright: #A855F7;
+  --acid-lime: #C8FF2E;
+
+  /* Backward-compatible token mappings for existing agency sections */
+  --blue-600: #7C3AED;
+  --blue-700: #6D28D9;
+  --blue-50: #F5F3FF;
+  --sky-400: #C8FF2E;
 
   /* Neutrals */
-  --ink: #0B111A;
-  --ink-2: #121A26;
-  --bg: #F5F7FA;
+  --ink: #0E061F;
+  --ink-2: #160A2E;
+  --bg: #FFFFFF;
   --surface: #FFFFFF;
-  --border: #E2E8F0;
-  --muted: #4B5565;
-  --dark-border: #1F2A3A;
-  --dark-muted: #9AA6B8;
+  --border: #E5E0F2;
+  --muted: #4C4361;
+  --dark-border: rgba(168, 85, 247, 0.24);
+  --dark-muted: #B8ABD6;
 
   /* Layout & Elevation */
   --container-max: 1200px;

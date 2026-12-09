@@ -36,7 +36,7 @@ export default function ProcessTimeline({ steps }: Props) {
 
   return (
     <div ref={railRef} className="relative">
-      {/* 1px Vertical Track Rail (--border) + Blue Scroll-Driven Fill (#2563EB) — Visible on Mobile, Tablet & Desktop */}
+      {/* 1px Vertical Track Rail (--border) + Blue Scroll-Driven Fill (#7C3AED) — Visible on Mobile, Tablet & Desktop */}
       <div
         className="block absolute left-[13px] sm:left-[17px] top-5 bottom-5 w-px bg-[#E2E8F0]"
         aria-hidden="true"
@@ -47,7 +47,7 @@ export default function ProcessTimeline({ steps }: Props) {
             scaleY: prefersReducedMotion ? 1 : smoothScaleY,
             transformOrigin: "top",
           }}
-          className="w-full h-full bg-[#2563EB]"
+          className="w-full h-full bg-[#7C3AED]"
         />
       </div>
 
@@ -55,14 +55,14 @@ export default function ProcessTimeline({ steps }: Props) {
         {steps.map((item) => (
           <li key={item.step} className="relative pl-10 sm:pl-14 ns-reveal">
             {/* Blue Numbered Timeline Marker (01–05) — Storytelling Spine on All Viewports */}
-            <div className="flex absolute left-0 top-5 w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white border border-[#2563EB] text-[#2563EB] font-mono font-semibold text-[11px] sm:text-xs items-center justify-center z-10">
+            <div className="flex absolute left-0 top-5 w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white border border-[#7C3AED] text-[#7C3AED] font-mono font-semibold text-[11px] sm:text-xs items-center justify-center z-10">
               {item.step}
             </div>
 
             {/* Step Card */}
             <div className="ns-card p-4 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span className="ns-mono-label text-[#2563EB] font-medium">
+                <span className="ns-mono-label text-[#7C3AED] font-medium">
                   Step {item.step} · {item.phase}
                 </span>
                 <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-[#F5F7FA] border border-[#E2E8F0] text-[11px] sm:text-xs font-mono text-[#4B5565]">
@@ -84,7 +84,7 @@ export default function ProcessTimeline({ steps }: Props) {
 
               {/* Mono Deliverable Chip */}
               <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-2 rounded-[12px] bg-[#F5F7FA] border border-[#E2E8F0] text-[13px] font-mono">
-                <span className="text-[#2563EB] font-semibold uppercase tracking-[0.06em]">
+                <span className="text-[#7C3AED] font-semibold uppercase tracking-[0.06em]">
                   Deliverable:
                 </span>
                 <span className="text-[#0B111A] font-sans text-sm font-medium">

@@ -250,6 +250,18 @@ export default {
       of: [{ type: 'block' }],
     },
     {
+      title: 'Product Showcase Theme (Optional)',
+      name: 'productTheme',
+      type: 'productTheme',
+      group: 'content',
+    },
+    {
+      title: 'Interactive Storytelling Modules (CMS-Driven)',
+      name: 'storyModules',
+      type: 'storyModules',
+      group: 'content',
+    },
+    {
       title: 'Setup & Installation Guide (Optional)',
       name: 'setupGuide',
       type: 'array',
