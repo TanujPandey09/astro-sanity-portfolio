@@ -1,6 +1,11 @@
 import { useSanityClient, groq } from "astro-sanity";
 import { client as fallbackSanityClient } from "./sanityClient.js";
 import { SEO_GROQ_PROJECTION, type SanitySeoData } from "./seo/resolveSeo";
+import {
+  STORY_MODULES_GROQ_PROJECTION,
+  type ProductThemeTokens,
+  type StoryModuleData,
+} from "./storytelling/types";
 
 export interface TemplateFaqItem {
   question: string;
@@ -45,6 +50,9 @@ export interface TemplateItem {
   recommendedServiceSlug: string;
   excerpt?: unknown;
   content?: unknown;
+  setupGuide?: unknown;
+  productTheme?: ProductThemeTokens | null;
+  storyModules?: StoryModuleData[];
   seo?: SanitySeoData | null;
   _createdAt?: string;
   _updatedAt?: string;
@@ -297,6 +305,9 @@ export const normalizeTemplate = (item: any): TemplateItem => {
       String(item.recommendedServiceSlug || "").trim() || "web-development",
     excerpt: item.excerpt,
     content: item.templateContent || item.projectcontent,
+    setupGuide: item.setupGuide || undefined,
+    productTheme: item.productTheme || null,
+    storyModules: Array.isArray(item.storyModules) ? item.storyModules : [],
     seo: item.seo || null,
     _createdAt: item._createdAt,
     _updatedAt: item._updatedAt,
@@ -350,6 +361,7 @@ export async function fetchTemplateBySlug(slug: string): Promise<TemplateItem | 
   const templateQuery = groq`*[_type == "templates" && !(_id in path("drafts.**")) && slug.current == $slug][0]{
     ...,
     ${SEO_GROQ_PROJECTION},
+    ${STORY_MODULES_GROQ_PROJECTION},
     thumbnailImage{ asset->{ url } },
     BackgroundImage{ asset->{ url } },
     demoVideo{ asset->{ url } },
@@ -359,6 +371,7 @@ export async function fetchTemplateBySlug(slug: string): Promise<TemplateItem | 
   const projectQuery = groq`*[_type == "projects" && !(_id in path("drafts.**")) && slug.current == $slug][0]{
     ...,
     ${SEO_GROQ_PROJECTION},
+    ${STORY_MODULES_GROQ_PROJECTION},
     BackgroundImage{ asset->{ url } },
     demoVideo{ asset->{ url } }
   }`;

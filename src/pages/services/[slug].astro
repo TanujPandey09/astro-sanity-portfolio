@@ -5,6 +5,7 @@ import Layout from "../../layouts/Layout.astro";
 import ContactCTA from "../../components/Contact/ContactCTA.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
 import TemplateCard from "../../components/TemplateCard.astro";
+import StoryRenderer from "../../components/Storytelling/StoryRenderer.astro";
 import { fetchServiceBySlug } from "../../lib/services";
 import { resolvePageSeo } from "../../lib/seo/resolveSeo";
 import { buildContactHref } from "../../lib/contact/config";
@@ -158,6 +159,9 @@ const nextCh = () => String(++ch).padStart(2, "0");
       </header>
 
       <div class="divide-y divide-slate-200/90">
+        {service.storyModules && service.storyModules.length > 0 && (
+          <StoryRenderer modules={service.storyModules} theme={service.productTheme} />
+        )}
         <!-- 3. Business Problems Addressed -->
         {service.businessProblems.length > 0 && (
           <section class="py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">

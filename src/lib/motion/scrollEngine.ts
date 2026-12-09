@@ -80,48 +80,46 @@ export function initStoryMotion(): void {
 
   if (reducedMotion) return;
 
-  // 2. Masked display line reveals (never leaves text stuck invisible)
+  // 2. Masked display line reveals (NEVER sets opacity: 0/0.01 — always 100% readable)
   document.querySelectorAll<HTMLElement>('[data-motion="mask-reveal"]').forEach((el, idx) => {
     const lines = el.querySelectorAll<HTMLElement>("[data-motion-line]");
     const targets = lines.length > 0 ? lines : [el];
     gsap.fromTo(
       targets,
-      { y: 28, opacity: 0.01 },
+      { y: 18 },
       {
         y: 0,
-        opacity: 1,
-        duration: 0.85,
-        stagger: 0.09,
+        duration: 0.75,
+        stagger: 0.08,
         ease: "power3.out",
-        clearProps: "transform,opacity",
+        clearProps: "transform",
         scrollTrigger: {
           id: `story-mask-${idx}`,
           trigger: el,
-          start: "top 92%",
+          start: "top 95%",
           once: true,
         },
       }
     );
   });
 
-  // 3. Staggered editorial chapter/card reveals
+  // 3. Staggered editorial chapter/card reveals (NEVER hides content at opacity: 0)
   document.querySelectorAll<HTMLElement>('[data-motion="stagger-group"]').forEach((group, idx) => {
     const items = group.querySelectorAll<HTMLElement>("[data-motion-item]");
     if (items.length === 0) return;
     gsap.fromTo(
       items,
-      { y: 22, opacity: 0.01 },
+      { y: 16 },
       {
         y: 0,
-        opacity: 1,
-        duration: 0.7,
-        stagger: 0.08,
+        duration: 0.65,
+        stagger: 0.06,
         ease: "power2.out",
-        clearProps: "transform,opacity",
+        clearProps: "transform",
         scrollTrigger: {
           id: `story-stagger-${idx}`,
           trigger: group,
-          start: "top 90%",
+          start: "top 96%",
           once: true,
         },
       }

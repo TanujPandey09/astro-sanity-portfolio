@@ -2,6 +2,11 @@ import { useSanityClient, groq } from "astro-sanity";
 import { client as fallbackSanityClient } from "./sanityClient.js";
 import { INDUSTRY_SOLUTIONS, type IndustrySolution } from "../data/industries";
 import { SEO_GROQ_PROJECTION, type SanitySeoData } from "./seo/resolveSeo";
+import {
+  STORY_MODULES_GROQ_PROJECTION,
+  type ProductThemeTokens,
+  type StoryModuleData,
+} from "./storytelling/types";
 import { fetchAllTemplates, type TemplateItem } from "./templates";
 
 export interface IndustryStructuredItem {
@@ -40,6 +45,8 @@ export interface IndustryDocument {
     contactServicePreselect: string;
   };
   seo?: SanitySeoData | null;
+  productTheme?: ProductThemeTokens | null;
+  storyModules?: StoryModuleData[];
   source: "sanity" | "transitional";
 }
 
@@ -92,7 +99,8 @@ const INDUSTRY_PROJECTION = `{
   },
   faqs[]{ question, answer },
   conversionCta,
-  ${SEO_GROQ_PROJECTION}
+  ${SEO_GROQ_PROJECTION},
+  ${STORY_MODULES_GROQ_PROJECTION}
 }`;
 
 async function fetchSafe<T>(query: string, params: Record<string, unknown> = {}): Promise<T | null> {
@@ -174,6 +182,8 @@ function normalizeSanityIndustry(doc: any): IndustryDocument {
       contactServicePreselect: recommendedServiceSlug,
     },
     seo: doc?.seo || null,
+    productTheme: doc?.productTheme || null,
+    storyModules: Array.isArray(doc?.storyModules) ? doc.storyModules : [],
     source: "sanity",
   };
 }

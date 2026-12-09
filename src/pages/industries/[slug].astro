@@ -5,6 +5,7 @@ import Layout from "../../layouts/Layout.astro";
 import ContactCTA from "../../components/Contact/ContactCTA.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
 import TemplateCard from "../../components/TemplateCard.astro";
+import StoryRenderer from "../../components/Storytelling/StoryRenderer.astro";
 import { fetchAllIndustries, fetchIndustryBySlug } from "../../lib/industries";
 import { fetchServiceBySlug } from "../../lib/services";
 import { resolvePageSeo } from "../../lib/seo/resolveSeo";
@@ -142,6 +143,9 @@ const hasRelatedWork = industry.relatedProjects.length > 0 || industry.relatedTe
       </header>
 
       <div class="divide-y divide-slate-200/90">
+        {industry.storyModules && industry.storyModules.length > 0 && (
+          <StoryRenderer modules={industry.storyModules} theme={industry.productTheme} />
+        )}
         <!-- Industry Business Problems (Conditional) -->
         {industry.businessProblems.length > 0 && (
           <section class="py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12" data-motion="stagger-group">

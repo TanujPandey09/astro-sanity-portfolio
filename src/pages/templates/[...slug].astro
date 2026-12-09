@@ -5,6 +5,7 @@ import Layout from "../../layouts/Layout.astro";
 import TemplateGallery from "../../components/Templates/TemplateGallery.astro";
 import TemplatePurchasePanel from "../../components/Templates/TemplatePurchasePanel.astro";
 import TemplateDetailSections from "../../components/Templates/TemplateDetailSections.astro";
+import StoryRenderer from "../../components/Storytelling/StoryRenderer.astro";
 import TemplateCard from "../../components/TemplateCard.astro";
 import ContactCTA from "../../components/Contact/ContactCTA.astro";
 import { fetchAllTemplates, fetchTemplateBySlug, type TemplateFaqItem, type TemplateItem } from "../../lib/templates";
@@ -186,8 +187,15 @@ const breadcrumbs = [
         </div>
       </div>
 
+      <!-- CMS-Driven Interactive Storytelling Modules (Rendered Prominently When Configured in Sanity) -->
+      {template.storyModules && template.storyModules.length > 0 && (
+        <div class="pt-4">
+          <StoryRenderer modules={template.storyModules} theme={template.productTheme} />
+        </div>
+      )}
+
       <!-- Full-Width Editorial Product Breakdown (Zero Empty Right-Column Void) -->
-      <div class="pt-12 sm:pt-16">
+      <div class="pt-10 sm:pt-12">
         <TemplateDetailSections template={template} faqs={activeFaqs} />
       </div>
 

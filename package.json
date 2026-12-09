@@ -39,6 +39,7 @@
   },
   "devDependencies": {
     "@iconify-json/mdi": "^1.1.64",
-    "@types/aos": "^3.0.8"
+    "@types/aos": "^3.0.8",
+    "playwright-core": "^1.65.2"
   }
 }
