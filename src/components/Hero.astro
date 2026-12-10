@@ -1,381 +1,210 @@
 ---
-// Editorial Hero: Obsidian Canvas + Linear Indigo Interactive Dot Grid & Threads + 3D Portrait Anchor
-import { optimizePortraitImage } from "../lib/optimizeImage";
-import PortfolioThreadsCanvas from "./Effects/PortfolioThreadsCanvas.astro";
-
+// Personal Freelancer Hero: Minimal Editorial Typography + Open Geometric SVG Composition
 interface Props {
   portraitUrl?: string;
+  heroProducts?: unknown[];
 }
-
-const { portraitUrl } = Astro.props;
-const heroPortrait = optimizePortraitImage(portraitUrl, "home");
-const currentYear = new Date().getFullYear();
 ---
 
-<section id="hero" class="relative w-full overflow-hidden bg-[#F4F1E7] text-[#142728] pt-24 sm:pt-28 lg:pt-32 pb-14 sm:pb-20 border-b border-[#D7DDD5]">
-  <!-- Architectural Coordinate Grid -->
-  <div
-    class="pointer-events-none absolute inset-0 opacity-45"
-    style="background-image: linear-gradient(to right, #D7DDD5 1px, transparent 1px), linear-gradient(to bottom, #D7DDD5 1px, transparent 1px); background-size: 72px 72px;"
-    aria-hidden="true"
-  ></div>
-
+<section
+  id="hero"
+  class="relative w-full overflow-hidden bg-[#F4F1E7] text-[#142728] pt-24 sm:pt-28 lg:pt-32 pb-14 sm:pb-20 lg:pb-24 border-b border-[#D7DDD5]"
+>
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-      <!-- LEFT 7 COLS: Editorial Personal Positioning -->
-      <div class="lg:col-span-7 space-y-6" data-gsap-hero="wordmark">
-        <div class="flex flex-wrap items-center gap-3">
-          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#073B3D] text-[#F4F1E7] text-[11px] font-mono uppercase tracking-[0.14em] font-semibold">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#DCEB39]"></span>
-            Independent Software Engineer &amp; AI Developer
-          </span>
-          <span class="text-xs font-mono text-[#52605D] tabular-nums" id="local-clock">-- : -- IST</span>
-        </div>
-
-        <h1 class="font-grotesk font-bold text-[2.4rem] sm:text-[3.35rem] lg:text-[4.4rem] text-[#142728] tracking-[-0.038em] leading-[1.01]">
-          I design and build software that solves <span class="text-[#073B3D] underline decoration-[#DCEB39] decoration-[5px] underline-offset-[6px]">real business</span> problems.
-        </h1>
-
-        <p class="text-lg sm:text-xl text-[#52605D] font-sans leading-[1.6] max-w-2xl" data-gsap-hero="bio">
-          I&rsquo;m <strong class="text-[#142728] font-semibold">Tanuj Pandey</strong>, a full-stack software engineer building modern websites, scalable SaaS platforms and AI-powered applications.
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+      <!-- Asymmetric Editorial Column (7 cols) -->
+      <div class="lg:col-span-7 space-y-6 sm:space-y-7" data-gsap-hero="wordmark">
+        <p class="text-sm font-sans font-medium tracking-[0.02em] text-[#073B3D]">
+          Independent Software Engineer &middot; Full-Stack &amp; AI
         </p>
 
-        <!-- Primary & Secondary Freelance CTAs -->
-        <div class="flex flex-wrap items-center gap-3.5 pt-2">
+        <h1 class="hero-headline font-grotesk font-semibold text-[#142728] tracking-[-0.035em] leading-[1.04] max-w-[15ch]">
+          Building digital products with clarity and purpose.
+        </h1>
+
+        <p
+          class="text-base sm:text-lg lg:text-[1.1875rem] text-[#52605D] font-sans leading-[1.6] max-w-xl"
+          data-gsap-hero="bio"
+        >
+          I&rsquo;m <span class="text-[#142728] font-medium">Tanuj Pandey</span>, an independent software engineer building modern websites, scalable SaaS products and AI-powered applications.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-4 pt-1">
           <a
             href="/contact?intent=project&source=homepage"
             data-track-event="project_cta_click"
             data-track-location="hero_primary"
-            class="magnetic-btn group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#073B3D] hover:bg-[#052F31] text-[#F4F1E7] font-grotesk font-bold text-sm tracking-[-0.01em] transition-all shadow-sm active:scale-95"
+            class="group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#073B3D] hover:bg-[#052F31] text-[#F4F1E7] font-grotesk font-semibold text-sm tracking-[-0.01em] transition-colors active:scale-[0.99]"
           >
-            <span>Hire Me</span>
-            <span class="text-[#DCEB39] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
+            <span>Let&rsquo;s Work Together</span>
+            <span class="text-[#DCEB39] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">&#8599;</span>
           </a>
 
           <a
             href="#selected-work"
-            class="group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white border border-[#D7DDD5] hover:border-[#073B3D] text-[#142728] font-grotesk font-semibold text-sm transition-colors"
+            class="group inline-flex items-center justify-center gap-2 px-5 py-3.5 text-[#142728] hover:text-[#073B3D] font-grotesk font-semibold text-sm transition-colors"
           >
             <span>Explore My Work</span>
-            <span class="transition-transform group-hover:translate-y-0.5" aria-hidden="true">↓</span>
-          </a>
-
-          <a
-            href="/Resume.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-track-event="resume_download"
-            data-track-location="hero_recruiter_link"
-            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono text-[#073B3D] hover:underline font-semibold"
-          >
-            <span>Resume PDF</span>
-            <span aria-hidden="true">↗</span>
+            <span class="transition-transform duration-200 group-hover:translate-y-0.5" aria-hidden="true">&darr;</span>
           </a>
         </div>
 
-        <!-- Factual Experience Bar (Zero Invented Counts) -->
-        <div class="pt-6 mt-4 border-t border-[#D7DDD5] grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-          <div>
-            <span class="font-mono uppercase tracking-[0.12em] text-[#52605D] block">EXPERIENCE</span>
-            <span class="font-grotesk font-bold text-sm text-[#142728] mt-0.5 block">4+ Years Full-Stack &amp; AI</span>
-          </div>
-          <div>
-            <span class="font-mono uppercase tracking-[0.12em] text-[#52605D] block">OWNED PRODUCTS</span>
-            <span class="font-grotesk font-bold text-sm text-[#142728] mt-0.5 block">Tablory · Omenixa · QuillSet</span>
-          </div>
-          <div>
-            <span class="font-mono uppercase tracking-[0.12em] text-[#52605D] block">COLLABORATION</span>
-            <span class="font-grotesk font-bold text-sm text-[#142728] mt-0.5 block">Direct 1:1 · Remote Worldwide</span>
-          </div>
-        </div>
+        <p class="pt-2 text-sm font-sans text-[#52605D]">
+          4+ years production engineering &middot; Founder of <a href="/agency" class="text-[#073B3D] font-medium underline decoration-[#D7DDD5] underline-offset-4 hover:decoration-[#073B3D] transition-colors">Novastaq Studio</a>
+        </p>
       </div>
 
-      <!-- RIGHT 5 COLS: Layered Natural Founder Photography + Original Systems SVG -->
-      <div class="lg:col-span-5 relative" data-gsap-hero="portrait">
-        <div class="relative mx-auto max-w-[460px] lg:max-w-none">
-          <!-- Original Geometric Petrol & Citron Architecture Backdrop -->
-          <div class="relative rounded-[28px] bg-[#073B3D] p-4 sm:p-5 overflow-hidden border border-[#073B3D]">
-            <svg
-              class="w-full h-auto mb-3 opacity-90"
-              viewBox="0 0 420 96"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path d="M 18 48 C 95 48, 115 18, 195 18 C 275 18, 295 48, 402 48" stroke="#DCEB39" stroke-width="2" />
-              <path d="M 18 48 C 95 48, 115 78, 195 78 C 275 78, 295 48, 402 48" stroke="rgba(244,241,231,0.35)" stroke-width="1.5" stroke-dasharray="5 5" />
-              <rect x="12" y="33" width="76" height="30" rx="8" fill="#10494B" stroke="#DCEB39" stroke-width="1.2" />
-              <text x="50" y="52" fill="#F4F1E7" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">ASTRO / NEXT</text>
-              <rect x="156" y="3" width="84" height="30" rx="8" fill="#DCEB39" />
-              <text x="198" y="22" fill="#142728" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" text-anchor="middle">SAAS &amp; APIs</text>
-              <rect x="156" y="63" width="84" height="30" rx="8" fill="#10494B" stroke="rgba(244,241,231,0.3)" />
-              <text x="198" y="82" fill="#F4F1E7" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">MULTI-LLM</text>
-              <rect x="330" y="33" width="78" height="30" rx="8" fill="#10494B" stroke="#F4F1E7" />
-              <text x="369" y="52" fill="#DCEB39" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">SANITY CMS</text>
-            </svg>
+      <!-- Open Geometric Systems SVG Composition (5 cols, transparent canvas) -->
+      <div class="lg:col-span-5 flex items-center justify-center lg:justify-end" data-gsap-hero="portrait">
+        <svg
+          viewBox="0 0 420 400"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Abstract geometric composition representing modular software systems"
+          class="w-full max-w-[290px] sm:max-w-[350px] lg:max-w-[420px] h-auto select-none overflow-visible"
+        >
+          <!-- Subtle architectural coordinate axes -->
+          <line x1="40" y1="200" x2="380" y2="200" stroke="#073B3D" stroke-opacity="0.12" stroke-width="1" />
+          <line x1="210" y1="24" x2="210" y2="376" stroke="#073B3D" stroke-opacity="0.12" stroke-width="1" />
 
-            <!-- Natural Editorial Founder Photograph -->
-            <div class="relative aspect-[4/4.3] w-full rounded-[20px] overflow-hidden bg-[#052F31]">
-              <img
-                src={heroPortrait}
-                alt="Tanuj Pandey — Independent Full-Stack Software Engineer and AI Developer"
-                width="900"
-                height="968"
-                loading="eager"
-                fetchpriority="high"
-                decoding="async"
-                class="w-full h-full object-cover object-top"
-              />
-              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#073B3D]/60 via-transparent to-transparent"></div>
-              <div class="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 text-[11px] font-mono text-[#F4F1E7] px-3.5 py-2 rounded-xl bg-[#073B3D]/85 backdrop-blur-sm border border-[#F4F1E7]/15">
-                <span class="font-semibold">Tanuj Pandey · Founder, <a href="/agency" class="text-[#DCEB39] hover:underline">Novastaq</a></span>
-                <span class="text-[#DCEB39]">India · Remote</span>
-              </div>
-            </div>
-          </div>
-        </div>
+          <!-- Outer architectural ring -->
+          <circle
+            cx="210"
+            cy="200"
+            r="146"
+            stroke="#073B3D"
+            stroke-opacity="0.18"
+            stroke-width="1"
+            stroke-dasharray="4 6"
+            class="hero-geo-orbit-slow"
+          />
+
+          <!-- Asymmetric modular block (top-left) -->
+          <g class="hero-geo-float-a">
+            <rect
+              x="66"
+              y="62"
+              width="112"
+              height="112"
+              rx="20"
+              stroke="#073B3D"
+              stroke-width="1.5"
+            />
+            <circle cx="94" cy="90" r="6" fill="#073B3D" />
+          </g>
+
+          <!-- Primary deep petrol quarter-arc / solid geometric form -->
+          <g class="hero-geo-float-b">
+            <path
+              d="M210 54C290.634 54 356 119.366 356 200H210V54Z"
+              fill="#073B3D"
+            />
+            <!-- Precision cutout ring inside petrol arc -->
+            <circle cx="268" cy="142" r="24" stroke="#F4F1E7" stroke-opacity="0.35" stroke-width="1.5" />
+          </g>
+
+          <!-- Citron focal accent block -->
+          <g class="hero-geo-float-c">
+            <rect
+              x="148"
+              y="148"
+              width="96"
+              height="96"
+              rx="48"
+              fill="#DCEB39"
+            />
+            <circle cx="196" cy="196" r="14" fill="#073B3D" />
+          </g>
+
+          <!-- Lower balanced geometric frame -->
+          <g class="hero-geo-float-a">
+            <rect
+              x="210"
+              y="224"
+              width="132"
+              height="92"
+              rx="16"
+              stroke="#073B3D"
+              stroke-width="1.5"
+            />
+            <line x1="234" y1="258" x2="318" y2="258" stroke="#073B3D" stroke-opacity="0.35" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="234" y1="282" x2="290" y2="282" stroke="#073B3D" stroke-opacity="0.2" stroke-width="1.5" stroke-linecap="round" />
+          </g>
+
+          <!-- Connecting precision vector path -->
+          <path
+            d="M122 174V268C122 281.255 132.745 292 146 292H210"
+            stroke="#073B3D"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+          <circle cx="122" cy="174" r="4.5" fill="#DCEB39" stroke="#073B3D" stroke-width="1.5" />
+          <circle cx="210" cy="292" r="4.5" fill="#073B3D" />
+        </svg>
       </div>
     </div>
   </div>
 </section>
 
-<script>
-  const initHeroClock = () => {
-    const clockEl = document.getElementById('local-clock');
-    if (clockEl) {
-      const fmt = new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Kolkata',
-        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
-      });
-      const tick = () => { clockEl.textContent = `${fmt.format(new Date())} IST`; };
-      tick();
-      const w = window as any;
-      if (w.__heroClock) clearInterval(w.__heroClock);
-      w.__heroClock = setInterval(tick, 1000);
-    }
-
-    const copyBtn = document.getElementById('hero-copy-email');
-    const copyLabel = document.getElementById('hero-copy-label');
-    if (copyBtn && !copyBtn.hasAttribute('data-bound')) {
-      copyBtn.setAttribute('data-bound', 'true');
-      copyBtn.addEventListener('click', async () => {
-        const email = copyBtn.getAttribute('data-email') || 'tanujp09@gmail.com';
-        try {
-          await navigator.clipboard.writeText(email);
-          if (copyLabel) {
-            copyLabel.textContent = 'Copied tanujp09@gmail.com ✓';
-            setTimeout(() => { copyLabel.textContent = email; }, 2200);
-          }
-        } catch {
-          window.location.href = `mailto:${email}`;
-        }
-      });
-    }
-  };
-
-  const initVisitorTelemetry = () => {
-    const activeEl = document.getElementById('visitor-active-count');
-    const totalEl = document.getElementById('visitor-total-count');
-    if (!activeEl || !totalEl) return;
-
-    const w = window as any;
-    if (w.__visitorHeartbeat) clearInterval(w.__visitorHeartbeat);
-
-    const numFmt = new Intl.NumberFormat('en-US');
-    const storageKeyId = 'tp_visitor_sid';
-    const storageKeyCounted = 'tp_visitor_counted';
-
-    let sessionId = '';
-    let isNewSession = false;
-    try {
-      sessionId = sessionStorage.getItem(storageKeyId) || '';
-      if (!sessionId) {
-        sessionId =
-          typeof crypto !== 'undefined' && crypto.randomUUID
-            ? crypto.randomUUID().replace(/-/g, '').slice(0, 20)
-            : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
-        sessionStorage.setItem(storageKeyId, sessionId);
-      }
-      if (!sessionStorage.getItem(storageKeyCounted)) {
-        isNewSession = true;
-      }
-    } catch {
-      sessionId = `s${Date.now().toString(36)}`;
-    }
-
-    const updateDom = (data: { active?: number; total?: number }) => {
-      if (typeof data.active === 'number') {
-        activeEl.textContent = numFmt.format(Math.max(1, data.active));
-      }
-      if (typeof data.total === 'number') {
-        totalEl.textContent = numFmt.format(Math.max(1, data.total));
-      }
-    };
-
-    const sendHeartbeat = async (markNew: boolean) => {
-      try {
-        const res = await fetch('/api/visitors', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sessionId, action: 'heartbeat', isNewSession: markNew }),
-        });
-        if (!res.ok) return;
-        const json = await res.json();
-        updateDom(json);
-        if (markNew) {
-          isNewSession = false;
-          try {
-            sessionStorage.setItem(storageKeyCounted, '1');
-          } catch {}
-        }
-      } catch {}
-    };
-
-    sendHeartbeat(isNewSession);
-    w.__visitorHeartbeat = setInterval(() => {
-      if (document.visibilityState !== 'hidden') {
-        sendHeartbeat(false);
-      }
-    }, 35_000);
-
-    w.__visitorSendHeartbeat = () => sendHeartbeat(false);
-    if (!w.__visitorLifecycleBound) {
-      w.__visitorLifecycleBound = true;
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && typeof w.__visitorSendHeartbeat === 'function') {
-          w.__visitorSendHeartbeat();
-        }
-      });
-      window.addEventListener('pagehide', () => {
-        const sid = (() => {
-          try {
-            return sessionStorage.getItem(storageKeyId) || '';
-          } catch {
-            return '';
-          }
-        })();
-        if (!sid || typeof navigator.sendBeacon !== 'function') return;
-        const blob = new Blob([JSON.stringify({ sessionId: sid, action: 'leave' })], {
-          type: 'application/json',
-        });
-        navigator.sendBeacon('/api/visitors', blob);
-      });
-    }
-  };
-
-  const initPortraitTiltAndRoles = () => {
-    const tiltCard = document.getElementById('hero-portrait-tilt');
-    const sheenEl = document.getElementById('hero-portrait-sheen');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (tiltCard && !reduceMotion && tiltCard.dataset.tiltBound !== 'true') {
-      tiltCard.dataset.tiltBound = 'true';
-      tiltCard.addEventListener('pointermove', (e: PointerEvent) => {
-        if (window.innerWidth < 768) return;
-        const rect = tiltCard.getBoundingClientRect();
-        const px = (e.clientX - rect.left) / rect.width;
-        const py = (e.clientY - rect.top) / rect.height;
-        const rotateY = (px - 0.5) * 14;
-        const rotateX = (0.5 - py) * 12;
-        tiltCard.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`;
-        if (sheenEl) {
-          sheenEl.style.setProperty('--tilt-x', `${(px * 100).toFixed(1)}%`);
-          sheenEl.style.setProperty('--tilt-y', `${(py * 100).toFixed(1)}%`);
-        }
-      });
-      tiltCard.addEventListener('pointerleave', () => {
-        tiltCard.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-      });
-    }
-
-    const roleEl = document.getElementById('hero-rotating-role');
-    if (roleEl && !reduceMotion) {
-      const roles = [
-        'Full-Stack Architect',
-        'Multi-LLM AI Engineer',
-        'Next.js Systems Lead',
-        'SaaS Product Builder',
-      ];
-      const w = window as any;
-      if (w.__heroRoleInterval) clearInterval(w.__heroRoleInterval);
-      let idx = 0;
-      w.__heroRoleInterval = setInterval(() => {
-        idx = (idx + 1) % roles.length;
-        roleEl.style.opacity = '0';
-        roleEl.style.transform = 'translateY(-8px)';
-        setTimeout(() => {
-          roleEl.textContent = roles[idx];
-          roleEl.style.opacity = '1';
-          roleEl.style.transform = 'translateY(0px)';
-        }, 200);
-      }, 2800);
-    }
-  };
-
-  initHeroClock();
-  initVisitorTelemetry();
-  initPortraitTiltAndRoles();
-  document.addEventListener('astro:page-load', () => {
-    initHeroClock();
-    initVisitorTelemetry();
-    initPortraitTiltAndRoles();
-  });
-</script>
-
 <style>
-  @keyframes rbShineSweep {
-    0% { background-position: 140% center; }
-    100% { background-position: -140% center; }
+  .hero-headline {
+    font-size: clamp(2.45rem, 5.1vw, 4.75rem);
   }
 
-  @keyframes rbBlurIn {
-    from {
-      opacity: 0.25;
-      filter: blur(8px);
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      filter: blur(0);
-      transform: translateY(0);
-    }
+  @keyframes heroFloatA {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
   }
 
-  .rb-blur-text {
-    animation: rbBlurIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  @keyframes heroFloatB {
+    0%, 100% { transform: translate(0px, 0px); }
+    50% { transform: translate(3px, -5px); }
   }
 
-  .rb-shiny-indigo {
-    background: linear-gradient(110deg, #ffffff 30%, #828fff 48%, #5e6ad2 54%, #ffffff 72%);
-    background-size: 240% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: rbShineSweep 5.5s linear infinite;
+  @keyframes heroFloatC {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
   }
 
-  .rb-shiny-emerald {
-    background: linear-gradient(110deg, #34d399 30%, #ffffff 50%, #34d399 70%);
-    background-size: 240% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: rbShineSweep 4.8s linear infinite;
+  @keyframes heroOrbitSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .hero-geo-float-a {
+    animation: heroFloatA 7s ease-in-out infinite;
+  }
+
+  .hero-geo-float-b {
+    animation: heroFloatB 8.5s ease-in-out infinite;
+  }
+
+  .hero-geo-float-c {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: heroFloatC 6.5s ease-in-out infinite;
+  }
+
+  .hero-geo-orbit-slow {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: heroOrbitSlow 56s linear infinite;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .rb-blur-text {
-      animation: none;
-      opacity: 1;
-      filter: none;
-      transform: none;
+    .hero-geo-float-a,
+    .hero-geo-float-b,
+    .hero-geo-float-c,
+    .hero-geo-orbit-slow {
+      animation: none !important;
     }
-    .rb-shiny-indigo,
-    .rb-shiny-emerald {
-      animation: none;
-      background: none;
-      color: inherit;
-    }
-    .rb-shiny-indigo { color: #828FFF; }
-    .rb-shiny-emerald { color: #34D399; }
+  }
+</style>
+
+<style is:global>
+  body:has(#hero) #magnetic-cursor,
+  body:has(#hero) .cursor2 {
+    display: none !important;
   }
 </style>

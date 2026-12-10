@@ -1,29 +1,40 @@
 ---
-// Verified Headless CMS & Sanity MCP Showcase (ENG-13 + CMS-AUTO-02 Evidence)
+// Interactive Visual Demonstration: Sanity Studio -> Structured Content -> AI MCP -> Human Approval -> Astro SSR
 const stages = [
   {
-    num: "01 · MANAGE",
-    title: "Sanity Studio Schemas",
-    detail: "Structured schemas for Projects, Templates, Services, Industries, SEO, productTheme, and 5 reusable storyModules.",
-    highlight: false,
+    num: "01",
+    label: "Sanity Studio",
+    title: "Structured Content Schemas",
+    detail: "Editors author Projects, Templates, Services, SEO metadata, and 5 reusable storyModules inside Sanity Studio v3—validated locally with 0 errors and 0 warnings.",
+    artifact: "sanity/schemas/{Project,Template,Service,Industry,storyModules,productTheme}.js",
   },
   {
-    num: "02 · AI ASSIST",
-    title: "Sanity MCP Operations",
-    detail: "Official Sanity MCP draft mutations validated against local schemas with revision checks (ifRevisionId) and zero auto-publish.",
-    highlight: false,
+    num: "02",
+    label: "Structured Content",
+    title: "Shared GROQ Projections",
+    detail: "A single projection fragment resolves SEO fields, product showcase themes, and nested narrative steps without duplicating frontend queries.",
+    artifact: "STORY_MODULES_GROQ_PROJECTION + SEO_GROQ_PROJECTION",
   },
   {
-    num: "03 · APPROVE",
-    title: "Human Editorial Review",
-    detail: "Authenticated draft preview bypasses CDN caching with noindex protection until explicit founder sign-off in Studio.",
-    highlight: false,
+    num: "03",
+    label: "AI-Assisted Editing",
+    title: "Sanity MCP Draft Mutations",
+    detail: "Official Sanity MCP (mcp.sanity.io) researches live product URLs and applies revision-aware draft patches across 10 CMS documents atomically.",
+    artifact: "patch_documents (ifRevisionId) → drafts.* only",
   },
   {
-    num: "04 · RENDER",
-    title: "Astro 5 SSR & StoryRenderer",
-    detail: "Shared GROQ projections render scoped product themes and storytelling modules on Netlify without per-project components.",
-    highlight: true,
+    num: "04",
+    label: "Human Approval",
+    title: "Authenticated Draft Preview",
+    detail: "Editors inspect unpublished drafts via server-side HttpOnly preview cookies (noindex, CDN cache bypassed) and publish manually in Studio.",
+    artifact: "/api/preview/enable → Human Sign-Off → Publish",
+  },
+  {
+    num: "05",
+    label: "Astro Website",
+    title: "Shared StoryRenderer & Scoped Themes",
+    detail: "Dynamic Astro 5 SSR routes on Netlify render each document's configured modules and isolated productTheme variables without per-project code.",
+    artifact: "StoryRenderer.astro → Netlify SSR",
   },
 ];
 ---
@@ -33,56 +44,88 @@ const stages = [
     <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
       <div class="max-w-2xl space-y-3">
         <span class="ns-mono-label text-[#DCEB39] font-semibold block">
-          VERIFIED ARCHITECTURE · HEADLESS CMS + AI MCP PIPELINE
+          HEADLESS CMS ARCHITECTURE
         </span>
-        <h2 class="font-grotesk font-bold text-3xl sm:text-4xl tracking-[-0.03em] text-[#F4F1E7] leading-[1.1]">
-          Structured content operations without frontend bottlenecks.
+        <h2 class="font-grotesk font-bold text-3xl sm:text-4xl lg:text-[42px] tracking-[-0.03em] text-[#F4F1E7] leading-[1.08]">
+          Centralized content operations from Studio to edge SSR.
         </h2>
       </div>
-      <p class="text-sm sm:text-base text-[#F4F1E7]/80 max-w-md leading-relaxed">
-        Proven in production across 10 CMS documents (9 projects + 1 commercial template) with 0 schema errors and full draft-first editorial control.
-      </p>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {stages.map((st) => (
-        <div
-          class={`rounded-2xl p-5 border transition-colors ${
-            st.highlight
-              ? "bg-[#DCEB39] text-[#142728] border-[#DCEB39]"
-              : "bg-[#10494B] text-[#F4F1E7] border-[#F4F1E7]/15"
-          }`}
-        >
-          <span
-            class={`block text-[11px] font-mono uppercase tracking-[0.12em] font-semibold ${
-              st.highlight ? "text-[#142728]" : "text-[#DCEB39]"
-            }`}
-          >
-            {st.num}
-          </span>
-          <h3 class="font-grotesk font-bold text-lg mt-2">{st.title}</h3>
-          <p
-            class={`text-sm mt-2 leading-relaxed ${
-              st.highlight ? "text-[#142728]/90" : "text-[#F4F1E7]/80"
-            }`}
-          >
-            {st.detail}
-          </p>
-        </div>
-      ))}
-    </div>
-
-    <div class="mt-8 pt-6 border-t border-[#F4F1E7]/15 flex flex-wrap items-center justify-between gap-4">
-      <span class="text-xs font-mono text-[#F4F1E7]/75">
-        Content Management → AI-Assisted Editing → Editorial Approval → Astro 5 SSR Rendering
-      </span>
       <a
         href="/projects/tanujbuilds-astro-sanity-portfolio"
-        class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#DCEB39] hover:underline"
+        class="shrink-0 inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#DCEB39] hover:underline"
       >
-        <span>Read TanujBuilds Architecture Case Study</span>
+        <span>Read TanujBuilds Case Study</span>
         <span aria-hidden="true">→</span>
       </a>
     </div>
+
+    <!-- Interactive 5-Stage Visual Pipeline -->
+    <div data-cms-demo class="rounded-2xl bg-[#10494B] border border-[#F4F1E7]/15 p-6 sm:p-8 space-y-6">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        {stages.map((st, idx) => (
+          <button
+            type="button"
+            data-cms-step={idx}
+            aria-pressed={idx === 0 ? "true" : "false"}
+            class={`text-left rounded-xl px-3.5 py-3 border transition-all cursor-pointer ${
+              idx === 0
+                ? "bg-[#DCEB39] text-[#142728] border-[#DCEB39]"
+                : "bg-[#073B3D] text-[#F4F1E7] border-[#F4F1E7]/15 hover:border-[#DCEB39]/60"
+            }`}
+          >
+            <span class="block text-[10px] font-mono uppercase tracking-wider opacity-80">{st.num}</span>
+            <span class="block font-grotesk font-bold text-sm mt-0.5">{st.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {stages.map((st, idx) => (
+        <div
+          data-cms-pane={idx}
+          class={idx === 0 ? "grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-2" : "hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-2"}
+        >
+          <div class="lg:col-span-7 space-y-2.5">
+            <span class="text-xs font-mono text-[#DCEB39] uppercase tracking-[0.12em]">
+              STAGE {st.num} · {st.label}
+            </span>
+            <h3 class="font-grotesk font-bold text-2xl text-[#F4F1E7]">{st.title}</h3>
+            <p class="text-sm sm:text-base text-[#F4F1E7]/85 leading-relaxed">{st.detail}</p>
+          </div>
+          <div class="lg:col-span-5 rounded-xl bg-[#073B3D] border border-[#F4F1E7]/15 p-4 font-mono text-xs text-[#DCEB39] break-all">
+            <span class="text-[10px] text-[#F4F1E7]/60 block mb-1">VERIFIED IMPLEMENTATION</span>
+            {st.artifact}
+          </div>
+        </div>
+      ))}
+    </div>
   </div>
 </section>
+
+<script>
+  function initAgencyCmsDemo() {
+    document.querySelectorAll<HTMLElement>("[data-cms-demo]").forEach((root) => {
+      if (root.dataset.bound === "true") return;
+      root.dataset.bound = "true";
+      const btns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-cms-step]"));
+      const panes = Array.from(root.querySelectorAll<HTMLElement>("[data-cms-pane]"));
+
+      btns.forEach((btn, idx) => {
+        btn.addEventListener("click", () => {
+          btns.forEach((b, i) => {
+            const active = i === idx;
+            b.setAttribute("aria-pressed", active ? "true" : "false");
+            b.classList.toggle("bg-[#DCEB39]", active);
+            b.classList.toggle("text-[#142728]", active);
+            b.classList.toggle("border-[#DCEB39]", active);
+            b.classList.toggle("bg-[#073B3D]", !active);
+            b.classList.toggle("text-[#F4F1E7]", !active);
+            b.classList.toggle("border-[#F4F1E7]/15", !active);
+          });
+          panes.forEach((p, i) => p.classList.toggle("hidden", i !== idx));
+        });
+      });
+    });
+  }
+  initAgencyCmsDemo();
+  document.addEventListener("astro:page-load", initAgencyCmsDemo);
+</script>

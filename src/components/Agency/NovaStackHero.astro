@@ -140,17 +140,10 @@ const verifiedProofFacts = [
             href="/contact?intent=project&source=agency"
             data-track-event="project_cta_click"
             data-track-location="agency_hero_primary"
-            class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-[#DCEB39] hover:bg-[#C9D82D] text-[#142728] font-grotesk font-bold text-sm transition-colors"
+            class="inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 py-3.5 rounded-xl bg-[#DCEB39] hover:bg-[#C9D82D] text-[#142728] font-grotesk font-bold text-sm transition-colors"
           >
             <span>Start a Project</span>
             <span aria-hidden="true">&rarr;</span>
-          </a>
-          <a
-            href="#work"
-            class="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-xl bg-[#10494B] hover:bg-[#052F31] border border-[#F4F1E7]/25 text-[#F4F1E7] font-grotesk font-semibold text-sm transition-colors"
-          >
-            <span>Selected Work</span>
-            <span aria-hidden="true">&darr;</span>
           </a>
         </div>
       </div>
@@ -266,11 +259,11 @@ const verifiedProofFacts = [
         tabs.forEach((t, i) => {
           const active = i === idx;
           t.setAttribute("aria-pressed", active ? "true" : "false");
-          t.classList.toggle("bg-[#221145]", active);
-          t.classList.toggle("border-[#C8FF2E]", active);
+          t.classList.toggle("bg-[#10494B]", active);
+          t.classList.toggle("border-[#DCEB39]", active);
           t.classList.toggle("shadow-lg", active);
-          t.classList.toggle("bg-[#160A2E]/75", !active);
-          t.classList.toggle("border-[rgba(168,85,247,0.28)]", !active);
+          t.classList.toggle("bg-[#052F31]/80", !active);
+          t.classList.toggle("border-[#F4F1E7]/15", !active);
         });
         panes.forEach((p, i) => {
           const active = i === idx;

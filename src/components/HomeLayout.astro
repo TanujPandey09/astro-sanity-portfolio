@@ -7,7 +7,6 @@ import SelectedWorkExhibition from "./Home/SelectedWorkExhibition.astro";
 import WhatICanBuild from "./Home/WhatICanBuild.astro";
 import EngineeringExpertise from "./Home/EngineeringExpertise.astro";
 import EditorialExperience from "./Home/EditorialExperience.astro";
-import IndependentProductsShowcase from "./Home/IndependentProductsShowcase.astro";
 import TemplatesShowcase from "./Home/TemplatesShowcase.astro";
 import TechnicalJournal from "./Home/TechnicalJournal.astro";
 import { fetchAllTemplates } from "../lib/templates";
@@ -98,11 +97,29 @@ const discussHref = buildContactHref({
   intent: "project",
   source: "homepage",
 });
+
+const heroProductSlugs = [
+  { slug: "tablory-multi-tenant-qr-menu-saas", discipline: "SaaS Systems", fallbackTitle: "Tablory" },
+  { slug: "omenixa-autonomous-ai-receptionist-and-omnichannel-crm", discipline: "AI & Multi-LLM", fallbackTitle: "Omenixa" },
+  { slug: "tanujbuilds-astro-sanity-portfolio", discipline: "Headless CMS", fallbackTitle: "TanujBuilds" },
+];
+const heroProducts = heroProductSlugs
+  .map((item) => {
+    const match = projectData.find((p: any) => p?.slug?.current === item.slug);
+    if (!match) return null;
+    return {
+      title: match.displayTitle || item.fallbackTitle,
+      discipline: item.discipline,
+      slug: item.slug,
+      imageUrl: match.BackgroundImage?.asset?.url || match.FeatureImage?.asset?.url || "",
+    };
+  })
+  .filter(Boolean) as Array<{ title: string; discipline: string; slug: string; imageUrl?: string }>;
 ---
 
 <div class="relative min-h-screen w-full max-w-[100vw] overflow-x-clip bg-[#F4F1E7] text-[#142728] selection:bg-[#DCEB39]/40">
-  <!-- 01. PERSONAL HERO -->
-  <Hero portraitUrl={homePortraitUrl} />
+  <!-- 01. PERSONAL HERO (Oversized Typography + SVG Blueprint + Live CMS Product Preview) -->
+  <Hero heroProducts={heroProducts} />
 
   <!-- 02. SELECTED WORK (Editorial Exhibition) -->
   <SelectedWorkExhibition projects={projectData} />
@@ -116,45 +133,42 @@ const discussHref = buildContactHref({
   <!-- 05. PROFESSIONAL EXPERIENCE (Editorial Career Narrative) -->
   <EditorialExperience />
 
-  <!-- 06. INDEPENDENT PRODUCTS (Tablory, Omenixa, QuillSet) -->
-  <IndependentProductsShowcase projects={projectData} />
-
-  <!-- 07. PREMIUM TEMPLATES (ALPINEX, Lumina Dental, Apex Luxury) -->
+  <!-- 06. PREMIUM TEMPLATES (ALPINEX, Lumina Dental, Apex Luxury) -->
   <TemplatesShowcase templates={templatesData} />
 
-  <!-- 08. TECHNICAL JOURNAL (Editorial Technology Publication) -->
+  <!-- 07. TECHNICAL JOURNAL (Editorial Technology Publication) -->
   <TechnicalJournal blogs={blogData} />
 
-  <!-- 09. DISCUSS YOUR PROJECT (Bold Petrol, Citron & Warm Ivory Conversion Section) -->
-  <section id="contact" class="py-16 sm:py-24 bg-[#FFFFFF] relative z-10">
+  <!-- 08. DISCUSS YOUR PROJECT (Bold Petrol, Citron & Warm Ivory Conversion Section) -->
+  <section id="contact" class="py-20 sm:py-28 bg-[#FFFFFF] relative z-10">
     <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div class="rounded-3xl bg-[#073B3D] text-[#F4F1E7] p-8 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border border-[#073B3D]">
-        <div class="lg:col-span-8 space-y-4">
-          <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#DCEB39] block">
-            09 / START A PROJECT
+      <div class="rounded-3xl bg-[#073B3D] text-[#F4F1E7] p-10 sm:p-14 lg:p-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center border border-[#073B3D]">
+        <div class="lg:col-span-8 space-y-5">
+          <span class="text-xs font-mono font-semibold uppercase tracking-[0.16em] text-[#DCEB39] block">
+            START A PROJECT
           </span>
-          <h2 class="font-grotesk font-bold text-3xl sm:text-4xl lg:text-5xl text-[#F4F1E7] tracking-[-0.03em] leading-[1.06]">
+          <h2 class="font-grotesk font-bold text-4xl sm:text-5xl lg:text-6xl text-[#F4F1E7] tracking-[-0.035em] leading-[1.02]">
             Have a project in mind? Let&rsquo;s build it.
           </h2>
-          <p class="text-base sm:text-lg text-[#F4F1E7]/85 max-w-2xl leading-relaxed">
+          <p class="text-lg sm:text-xl text-[#F4F1E7]/85 max-w-2xl leading-relaxed">
             Whether you&rsquo;re launching a new website, building a SaaS product or integrating AI into your business, I can help turn your idea into working software.
           </p>
         </div>
 
-        <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3.5 lg:items-end">
+        <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-4 lg:items-end">
           <a
             href={discussHref}
             data-track-event="project_cta_click"
             data-track-location="homepage_closing_cta"
             data-track-label="Discuss Your Project"
-            class="w-full sm:w-auto lg:w-full inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-[#DCEB39] hover:bg-[#C9D82D] text-[#142728] font-grotesk font-bold text-sm transition-colors"
+            class="w-full sm:w-auto lg:w-full inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-xl bg-[#DCEB39] hover:bg-[#C9D82D] text-[#142728] font-grotesk font-bold text-base transition-colors"
           >
             <span>Discuss Your Project</span>
             <span aria-hidden="true">→</span>
           </a>
           <a
             href="/agency"
-            class="w-full sm:w-auto lg:w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#10494B] hover:bg-[#052F31] border border-[#F4F1E7]/20 text-[#F4F1E7] font-grotesk font-semibold text-sm transition-colors"
+            class="w-full sm:w-auto lg:w-full inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-[#10494B] hover:bg-[#052F31] border border-[#F4F1E7]/20 text-[#F4F1E7] font-grotesk font-semibold text-sm transition-colors"
           >
             <span>Explore Novastaq</span>
             <span aria-hidden="true">↗</span>

@@ -1,8 +1,10 @@
 ---
+// Consolidated Selected Work Exhibition (Zero Duplication with Independent Products)
 import { classifyProject, type SanityProjectDocument } from "../../lib/projects/classification";
 import { optimizeSanityImage } from "../../lib/optimizeImage";
 import { sanitizeHex } from "../../lib/storytelling/types";
 import { portableTextToPlainText } from "../../lib/text";
+import AutoVideo from "../Storytelling/AutoVideo.astro";
 
 interface Props {
   projects: SanityProjectDocument[];
@@ -16,7 +18,7 @@ const classifiedList = (projects || []).map((p) => ({
   stageBg: sanitizeHex((p as any)?.productTheme?.stageBg, "#073B3D"),
   accent: sanitizeHex((p as any)?.productTheme?.accent, "#DCEB39"),
   businessProblem: String((p as any)?.businessProblem || "").trim(),
-  excerptPlain: portableTextToPlainText(p?.excerpt).slice(0, 210),
+  excerptPlain: portableTextToPlainText(p?.excerpt).slice(0, 175),
   coverUrl:
     (p as any)?.BackgroundImage?.asset?.url ||
     (p as any)?.FeatureImage?.asset?.url ||
@@ -24,7 +26,6 @@ const classifiedList = (projects || []).map((p) => ({
   videoUrl: (p as any)?.demoVideo?.asset?.url || "",
 }));
 
-// Partition into Founder-Owned Independent Products vs Professional Contributions
 const founderOwned = classifiedList.filter(
   (item) => item.c.category === "independent_product" || item.c.ownershipType === "founder_owned"
 );
@@ -32,7 +33,6 @@ const professionalWork = classifiedList.filter(
   (item) => item.c.category === "professional_case_study"
 );
 
-// Flagship = Tablory first if present, else first founder product
 const flagship =
   founderOwned.find((x) => x.c.slug.includes("tablory")) ||
   founderOwned[0] ||
@@ -44,46 +44,36 @@ const professionalHighlights = professionalWork.slice(0, 2);
 
 <section id="selected-work" class="py-16 sm:py-24 bg-[#FFFFFF] border-b border-[#D7DDD5] relative z-10">
   <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-    <!-- Section Header -->
+    <!-- Editorial Section Header -->
     <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-[#D7DDD5]">
-      <div class="max-w-2xl space-y-3">
+      <div class="max-w-2xl space-y-2.5">
         <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#073B3D] block">
-          02 / SELECTED WORK
+          SELECTED WORK
         </span>
         <h2 class="font-grotesk font-bold text-3xl sm:text-4xl lg:text-5xl text-[#142728] tracking-[-0.03em] leading-[1.05]">
-          Production systems I&rsquo;ve architected and shipped.
+          Products I built &amp; systems I contributed to.
         </h2>
       </div>
-      <div class="flex items-center gap-4">
-        <p class="text-sm text-[#52605D] max-w-sm">
-          Founder-owned SaaS products shown alongside clearly attributed professional engineering contributions.
-        </p>
-        <a
-          href="/projects"
-          class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F4F1E7] border border-[#D7DDD5] hover:border-[#073B3D] text-xs font-mono font-semibold text-[#142728] transition-colors"
-        >
-          <span>All Work</span>
-          <span aria-hidden="true">→</span>
-        </a>
-      </div>
+      <a
+        href="/projects"
+        class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#F4F1E7] border border-[#D7DDD5] hover:border-[#073B3D] text-xs font-mono font-semibold text-[#142728] transition-colors"
+      >
+        <span>Full Project Archive</span>
+        <span aria-hidden="true">→</span>
+      </a>
     </div>
 
-    <!-- A. FLAGSHIP EDITORIAL SHOWCASE (Full-Width Asymmetric Split) -->
+    <!-- A. FLAGSHIP PRODUCT EXHIBITION (Large Media + Video Support) -->
     {flagship && (
       <article
         class="mt-12 rounded-3xl overflow-hidden border border-[#D7DDD5] bg-[#F4F1E7] grid grid-cols-1 lg:grid-cols-12"
         style={`--item-stage:${flagship.stageBg}; --item-accent:${flagship.accent};`}
       >
-        <div class="lg:col-span-6 p-7 sm:p-10 lg:p-12 flex flex-col justify-between gap-6">
+        <div class="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between gap-6">
           <div class="space-y-4">
-            <div class="flex flex-wrap items-center gap-2.5">
-              <span class="px-3 py-1 rounded-full bg-[#073B3D] text-[#F4F1E7] text-[11px] font-mono uppercase tracking-[0.1em] font-semibold">
-                {flagship.c.categoryLabel}
-              </span>
-              <span class="text-xs font-mono text-[#52605D]">
-                {flagship.c.individualRole}
-              </span>
-            </div>
+            <span class="text-[11px] font-mono uppercase tracking-[0.12em] text-[#073B3D] font-semibold block">
+              {flagship.c.categoryLabel} · {flagship.c.ownershipLabel}
+            </span>
 
             <h3 class="font-grotesk font-bold text-3xl sm:text-4xl text-[#142728] tracking-[-0.03em]">
               <a href={`/projects/${flagship.c.slug}`} class="hover:text-[#073B3D] transition-colors">
@@ -95,64 +85,48 @@ const professionalHighlights = professionalWork.slice(0, 2);
               {flagship.c.subtitle || flagship.excerptPlain}
             </p>
 
-            {flagship.businessProblem && (
-              <div class="pt-3 border-t border-[#D7DDD5]">
-                <span class="text-[11px] font-mono uppercase tracking-[0.1em] text-[#073B3D] font-semibold block mb-1">
-                  Business Problem Solved
-                </span>
-                <p class="text-sm text-[#52605D] leading-relaxed">{flagship.businessProblem}</p>
-              </div>
-            )}
-
             {flagship.c.contributionSummary && (
-              <div>
-                <span class="text-[11px] font-mono uppercase tracking-[0.1em] text-[#073B3D] font-semibold block mb-1">
-                  My Engineering Contribution
-                </span>
-                <p class="text-sm text-[#52605D] leading-relaxed">{flagship.c.contributionSummary}</p>
-              </div>
+              <p class="text-sm text-[#52605D] leading-relaxed border-l-2 border-[#073B3D] pl-3.5">
+                {flagship.c.contributionSummary}
+              </p>
             )}
           </div>
 
-          <div class="space-y-4 pt-2">
-            {flagship.c.techStack.length > 0 && (
-              <div class="flex flex-wrap gap-1.5">
-                {flagship.c.techStack.slice(0, 6).map((tech) => (
-                  <span class="px-2.5 py-1 rounded-md bg-white border border-[#D7DDD5] text-[11px] font-mono text-[#142728]">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <div class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a
+              href={`/projects/${flagship.c.slug}`}
+              class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#073B3D] hover:bg-[#052F31] text-[#F4F1E7] font-grotesk font-semibold text-sm transition-colors"
+            >
+              <span>Read Case Study</span>
+              <span class="text-[#DCEB39]" aria-hidden="true">→</span>
+            </a>
+            {flagship.c.publicProductUrl && (
               <a
-                href={`/projects/${flagship.c.slug}`}
-                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#073B3D] hover:bg-[#052F31] text-[#F4F1E7] font-grotesk font-semibold text-sm transition-colors"
+                href={flagship.c.publicProductUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-white border border-[#D7DDD5] hover:border-[#073B3D] text-[#142728] font-grotesk font-semibold text-sm transition-colors"
               >
-                <span>Read Case Study</span>
-                <span class="text-[#DCEB39]" aria-hidden="true">→</span>
+                <span>Live Product ↗</span>
               </a>
-              {flagship.c.publicProductUrl && (
-                <a
-                  href={flagship.c.publicProductUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-[#D7DDD5] hover:border-[#073B3D] text-[#142728] font-grotesk font-semibold text-sm transition-colors"
-                >
-                  <span>Explore Live Product ↗</span>
-                </a>
-              )}
-            </div>
+            )}
           </div>
         </div>
 
-        <!-- Product-Specific Stage Backdrop + Actual Product Media -->
         <div
-          class="lg:col-span-6 p-6 sm:p-8 flex items-center justify-center relative"
+          class="lg:col-span-7 p-6 sm:p-8 flex items-center justify-center"
           style="background-color: var(--item-stage);"
         >
-          {flagship.coverUrl ? (
+          {flagship.videoUrl ? (
+            <div class="w-full rounded-2xl overflow-hidden border border-white/15 shadow-2xl">
+              <AutoVideo
+                src={flagship.videoUrl}
+                poster={flagship.coverUrl ? optimizeSanityImage(flagship.coverUrl, 1280, 88) : undefined}
+                label={`${flagship.c.displayTitle} walkthrough`}
+                aspectClass="aspect-[16/10]"
+              />
+            </div>
+          ) : flagship.coverUrl ? (
             <a href={`/projects/${flagship.c.slug}`} class="block w-full rounded-2xl overflow-hidden border border-white/15 shadow-2xl group">
               <img
                 src={optimizeSanityImage(flagship.coverUrl, 1280, 88)}
@@ -162,30 +136,35 @@ const professionalHighlights = professionalWork.slice(0, 2);
                 class="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.02]"
               />
             </a>
-          ) : (
-            <div class="w-full aspect-[16/10] rounded-2xl border border-white/15 flex items-center justify-center text-white/70 font-mono text-xs">
-              {flagship.c.displayTitle}
-            </div>
-          )}
+          ) : null}
         </div>
       </article>
     )}
 
-    <!-- B. ALTERNATING EDITORIAL PRODUCT STORIES (Omenixa & QuillSet) -->
+    <!-- B. ALTERNATING FOUNDER-OWNED PRODUCTS (Omenixa & QuillSet) -->
     {secondaryOwned.length > 0 && (
-      <div class="mt-12 space-y-10">
+      <div class="mt-14 space-y-12">
         {secondaryOwned.map((item, idx) => {
           const mediaFirst = idx % 2 === 0;
           return (
             <article
-              class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-10 border-t border-[#D7DDD5]"
-              style={`--item-stage:${item.stageBg}; --item-accent:${item.accent};`}
+              class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-12 border-t border-[#D7DDD5]"
+              style={`--item-stage:${item.stageBg};`}
             >
               <div
-                class={`lg:col-span-6 rounded-2xl p-5 sm:p-6 ${mediaFirst ? "lg:order-1" : "lg:order-2"}`}
+                class={`lg:col-span-7 rounded-2xl p-5 sm:p-7 ${mediaFirst ? "lg:order-1" : "lg:order-2"}`}
                 style="background-color: var(--item-stage);"
               >
-                {item.coverUrl && (
+                {item.videoUrl ? (
+                  <div class="rounded-xl overflow-hidden border border-white/15">
+                    <AutoVideo
+                      src={item.videoUrl}
+                      poster={item.coverUrl ? optimizeSanityImage(item.coverUrl, 1100, 86) : undefined}
+                      label={`${item.c.displayTitle} walkthrough`}
+                      aspectClass="aspect-[16/10]"
+                    />
+                  </div>
+                ) : item.coverUrl ? (
                   <a href={`/projects/${item.c.slug}`} class="block rounded-xl overflow-hidden border border-white/15 group">
                     <img
                       src={optimizeSanityImage(item.coverUrl, 1100, 86)}
@@ -195,16 +174,13 @@ const professionalHighlights = professionalWork.slice(0, 2);
                       class="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                     />
                   </a>
-                )}
+                ) : null}
               </div>
 
-              <div class={`lg:col-span-6 space-y-4 ${mediaFirst ? "lg:order-2" : "lg:order-1"}`}>
-                <div class="flex flex-wrap items-center gap-2.5">
-                  <span class="px-2.5 py-0.5 rounded-full bg-[#E9EDE4] border border-[#D7DDD5] text-[#073B3D] text-[11px] font-mono uppercase tracking-[0.08em] font-semibold">
-                    {item.c.categoryLabel}
-                  </span>
-                  <span class="text-xs font-mono text-[#52605D]">{item.c.ownershipLabel}</span>
-                </div>
+              <div class={`lg:col-span-5 space-y-4 ${mediaFirst ? "lg:order-2" : "lg:order-1"}`}>
+                <span class="text-[11px] font-mono uppercase tracking-[0.1em] text-[#073B3D] font-semibold block">
+                  {item.c.categoryLabel} · {item.c.ownershipLabel}
+                </span>
 
                 <h3 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#142728] tracking-[-0.025em]">
                   <a href={`/projects/${item.c.slug}`} class="hover:text-[#073B3D] transition-colors">
@@ -216,26 +192,18 @@ const professionalHighlights = professionalWork.slice(0, 2);
                   {item.c.subtitle || item.excerptPlain}
                 </p>
 
-                {item.c.contributionSummary && (
-                  <p class="text-sm text-[#142728] border-l-2 border-[#073B3D] pl-3.5 leading-relaxed">
-                    {item.c.contributionSummary}
+                {item.c.techStack.length > 0 && (
+                  <p class="text-xs font-mono text-[#52605D]">
+                    {item.c.techStack.slice(0, 4).join(" · ")}
                   </p>
                 )}
 
-                <div class="flex flex-wrap gap-1.5 pt-1">
-                  {item.c.techStack.slice(0, 5).map((t) => (
-                    <span class="px-2.5 py-0.5 rounded-md bg-[#F4F1E7] border border-[#D7DDD5] text-[11px] font-mono text-[#142728]">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-
-                <div class="flex flex-wrap items-center gap-3 pt-2">
+                <div class="flex flex-wrap items-center gap-4 pt-1">
                   <a
                     href={`/projects/${item.c.slug}`}
                     class="inline-flex items-center gap-2 text-sm font-grotesk font-bold text-[#073B3D] hover:underline"
                   >
-                    <span>View Case Study</span>
+                    <span>Case Study</span>
                     <span aria-hidden="true">→</span>
                   </a>
                   {item.c.publicProductUrl && (
@@ -256,16 +224,16 @@ const professionalHighlights = professionalWork.slice(0, 2);
       </div>
     )}
 
-    <!-- C. PROFESSIONAL CONTRIBUTIONS (Separately Labeled Third-Party / Employer Work) -->
+    <!-- C. PROFESSIONAL CONTRIBUTIONS (Clearly Separated & Attributed) -->
     {professionalHighlights.length > 0 && (
-      <div class="mt-14 pt-10 border-t border-[#D7DDD5]">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <div class="mt-16 pt-12 border-t border-[#D7DDD5]">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <span class="text-xs font-mono uppercase tracking-[0.12em] text-[#52605D] font-semibold block">
-              AUTHORIZED PROFESSIONAL CONTRIBUTIONS
+              PROFESSIONAL CONTRIBUTIONS
             </span>
-            <h3 class="font-grotesk font-bold text-2xl text-[#142728] mt-1">
-              Contractual &amp; team engineering work
+            <h3 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#142728] mt-1">
+              Previous contractual &amp; team engineering work
             </h3>
           </div>
           <span class="text-xs font-mono text-[#52605D]">
@@ -273,26 +241,25 @@ const professionalHighlights = professionalWork.slice(0, 2);
           </span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
           {professionalHighlights.map((item) => (
-            <article class="rounded-2xl border border-[#D7DDD5] bg-[#F4F1E7]/70 p-6 flex flex-col justify-between gap-5">
-              <div class="space-y-3">
-                {item.coverUrl && (
-                  <a href={`/projects/${item.c.slug}`} class="block rounded-xl overflow-hidden border border-[#D7DDD5] aspect-[16/9] bg-white">
-                    <img
-                      src={optimizeSanityImage(item.coverUrl, 960, 84)}
-                      alt={`${item.c.displayTitle} contribution`}
-                      loading="lazy"
-                      decoding="async"
-                      class="w-full h-full object-cover object-top"
-                    />
-                  </a>
-                )}
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                  <span class="text-[#073B3D] font-semibold">{item.c.categoryLabel}</span>
-                  <span class="text-[#52605D]">{item.c.individualRole}</span>
-                </div>
-                <h4 class="font-grotesk font-bold text-xl text-[#142728]">
+            <article class="group space-y-4">
+              {item.coverUrl && (
+                <a href={`/projects/${item.c.slug}`} class="block rounded-2xl overflow-hidden border border-[#D7DDD5] aspect-[16/10] bg-[#F4F1E7]">
+                  <img
+                    src={optimizeSanityImage(item.coverUrl, 1000, 86)}
+                    alt={`${item.c.displayTitle} contribution`}
+                    loading="lazy"
+                    decoding="async"
+                    class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                </a>
+              )}
+              <div class="space-y-2">
+                <span class="text-xs font-mono text-[#073B3D] font-semibold block">
+                  {item.c.individualRole} · {item.c.categoryLabel}
+                </span>
+                <h4 class="font-grotesk font-bold text-xl sm:text-2xl text-[#142728]">
                   <a href={`/projects/${item.c.slug}`} class="hover:text-[#073B3D] transition-colors">
                     {item.c.displayTitle}
                   </a>
@@ -300,17 +267,10 @@ const professionalHighlights = professionalWork.slice(0, 2);
                 <p class="text-sm text-[#52605D] leading-relaxed">
                   {item.c.contributionSummary || item.c.subtitle}
                 </p>
-                <p class="text-[11px] font-mono text-[#52605D] border-t border-[#D7DDD5] pt-2.5">
+                <p class="text-[11px] font-mono text-[#52605D]">
                   {item.c.shortCardAttribution}
                 </p>
               </div>
-              <a
-                href={`/projects/${item.c.slug}`}
-                class="inline-flex items-center gap-1.5 text-sm font-grotesk font-bold text-[#073B3D] hover:underline"
-              >
-                <span>Read Contribution Case Study</span>
-                <span aria-hidden="true">→</span>
-              </a>
             </article>
           ))}
         </div>
