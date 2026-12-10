@@ -18,9 +18,9 @@ interface Props {
 const { modules = [], theme } = Astro.props;
 const validModules = Array.isArray(modules) ? modules.filter((m) => m && typeof m._type === "string") : [];
 
-const stageBg = sanitizeHex(theme?.stageBg, "#0A0B0E");
-const accent = sanitizeHex(theme?.accent, "#C8FF2E");
-const accentInk = sanitizeHex(theme?.accentInk, "#0E061F");
+const stageBg = sanitizeHex(theme?.stageBg, "#073B3D");
+const accent = sanitizeHex(theme?.accent, "#DCEB39");
+const accentInk = sanitizeHex(theme?.accentInk, "#142728");
 const themeStyle = `--prod-stage-bg: ${stageBg}; --prod-accent: ${accent}; --prod-accent-ink: ${accentInk};`;
 ---
 

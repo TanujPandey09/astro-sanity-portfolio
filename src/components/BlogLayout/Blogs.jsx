@@ -193,33 +193,31 @@ export default function Blogs({ blogData = [] }) {
 
   return (
     <div className="relative min-h-screen selection:bg-accent-primary/30">
-      {/* ACT 1: OBSIDIAN DARK HERO + INTERACTIVE SQUARES GRID */}
-      <section className="relative w-full overflow-hidden bg-[#0A0B0E] text-white pt-24 sm:pt-28 md:pt-32 pb-10 sm:pb-14 border-b border-white/[0.08]">
-        <SquaresBackdropCanvas />
-
+      {/* ACT 1: WARM IVORY EDITORIAL PUBLICATION HERO */}
+      <section className="relative w-full overflow-hidden bg-[#F4F1E7] text-[#142728] pt-24 sm:pt-28 md:pt-32 pb-10 sm:pb-14 border-b border-[#D7DDD5]">
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-white/[0.08]">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-8 border-b border-[#D7DDD5]">
             <div>
               <div className="flex flex-wrap items-center gap-3 mb-3">
-                <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#828FFF]">
-                  ENGINEERING JOURNAL // 01 — {String(safeBlogs.length).padStart(2, "0")}
+                <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#073B3D] font-semibold">
+                  ENGINEERING PUBLICATION // 01 — {String(safeBlogs.length).padStart(2, "0")}
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-white/10 text-[10px] font-mono uppercase tracking-wider text-emerald-300">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E9EDE4] border border-[#D7DDD5] text-[10px] font-mono uppercase tracking-wider text-[#073B3D] font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />
                   {safeBlogs.length} Published
                 </span>
               </div>
-              <h1 className="font-grotesk font-extrabold text-[3rem] sm:text-[5rem] md:text-[6.25rem] lg:text-[7rem] text-white tracking-[-0.055em] leading-[0.88] select-none">
-                Technical<br />Articles
+              <h1 className="font-grotesk font-bold text-4xl sm:text-5xl lg:text-[4rem] text-[#142728] tracking-[-0.035em] leading-[1.03]">
+                Notes on Headless CMS, SaaS &amp; AI.
               </h1>
             </div>
 
             <div className="max-w-md w-full space-y-5">
-              <p className="text-sm sm:text-base text-slate-300 font-sans leading-relaxed">
-                Architecture deep dives, headless CMS workflows, React &amp; Astro optimization patterns, and production AI systems written from real client builds.
+              <p className="text-sm sm:text-base text-[#52605D] font-sans leading-relaxed">
+                Architecture deep dives, Sanity &amp; Astro workflows, multi-tenant SaaS patterns, and applied AI engineering from production builds.
               </p>
 
-              {/* Dark Search Bar */}
+              {/* Editorial Search Bar */}
               <div className="relative w-full">
                 <input
                   type="search"
@@ -227,10 +225,10 @@ export default function Blogs({ blogData = [] }) {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search articles, topics, tags..."
                   aria-label="Search blog articles"
-                  className="w-full rounded-full bg-white/[0.06] border border-white/15 focus:bg-white/[0.1] focus:border-[#828FFF] focus:outline-none px-5 py-3 pl-11 text-sm text-white placeholder:text-slate-400 transition-colors font-sans"
+                  className="w-full rounded-full bg-white border border-[#D7DDD5] focus:border-[#073B3D] focus:outline-none px-5 py-3 pl-11 text-sm text-[#142728] placeholder:text-[#52605D] transition-colors font-sans"
                 />
                 <svg
-                  className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                  className="w-4 h-4 text-[#52605D] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -258,15 +256,15 @@ export default function Blogs({ blogData = [] }) {
                     onClick={() => setActiveFilter(category)}
                     className={`relative isolate px-4 py-1.5 rounded-full font-mono text-xs transition-colors cursor-pointer ${
                       isActive
-                        ? "text-[#0A0B0E] font-bold"
-                        : "text-slate-300 hover:text-white bg-white/[0.06] border border-white/10 hover:bg-white/15"
+                        ? "text-[#F4F1E7] font-semibold"
+                        : "text-[#52605D] hover:text-[#142728] bg-white border border-[#D7DDD5] hover:border-[#073B3D]"
                     }`}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="activeBlogCategoryPill"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                        className="absolute inset-0 rounded-full bg-white shadow-xs z-0"
+                        className="absolute inset-0 rounded-full bg-[#073B3D] shadow-xs z-0"
                       />
                     )}
                     <span className="relative z-10">

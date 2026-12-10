@@ -1,0 +1,73 @@
+---
+// Section 05: Concise Editorial Career Narrative (Preserves Factual Employment Roles)
+const roles = [
+  {
+    period: "2023 – 2025",
+    org: "CXI Suite (Contractual Engagement)",
+    role: "Full-Stack & AI Systems Engineer",
+    summary:
+      "Contributed to Sawt (bilingual EN/AR RTL multi-LLM synthetic survey SaaS) and CXI Suite corporate web engineering.",
+    stack: ["React", "TypeScript", "Node.js", "PostgreSQL", "Multi-LLM"],
+  },
+  {
+    period: "2022 – 2023",
+    org: "Nasya IT",
+    role: "Frontend Architect",
+    summary:
+      "Owned frontend delivery across multi-role healthcare portals (Super Admin, Doctor, Patient, Clinic) and real-time scheduling flows.",
+    stack: ["Next.js", "TypeScript", "Zustand", "REST APIs"],
+  },
+  {
+    period: "2021 – 2022",
+    org: "Scube.co & Techmatys",
+    role: "Frontend Developer",
+    summary:
+      "Built responsive React and Next.js interfaces, reusable component systems, and dashboard performance optimizations.",
+    stack: ["React.js", "Next.js", "Tailwind CSS", "Redux"],
+  },
+];
+---
+
+<section id="experience" class="py-16 sm:py-24 bg-[#F4F1E7] border-b border-[#D7DDD5] relative z-10">
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-[#D7DDD5]">
+      <div class="max-w-2xl space-y-3">
+        <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#073B3D] block">
+          05 / PROFESSIONAL EXPERIENCE
+        </span>
+        <h2 class="font-grotesk font-bold text-3xl sm:text-4xl text-[#142728] tracking-[-0.03em] leading-[1.08]">
+          Four years shipping production software before founding Novastaq.
+        </h2>
+      </div>
+      <a
+        href="/about"
+        class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#073B3D] hover:bg-[#052F31] text-[#F4F1E7] font-grotesk font-semibold text-sm transition-colors"
+      >
+        <span>Full Engineering Background</span>
+        <span class="text-[#DCEB39]" aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <div class="divide-y divide-[#D7DDD5]">
+      {roles.map((r) => (
+        <div class="py-7 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start">
+          <div class="md:col-span-3 space-y-1">
+            <span class="font-mono text-xs font-semibold text-[#073B3D] block">{r.period}</span>
+            <span class="text-sm font-medium text-[#52605D] block">{r.org}</span>
+          </div>
+          <div class="md:col-span-6 space-y-2">
+            <h3 class="font-grotesk font-bold text-xl text-[#142728]">{r.role}</h3>
+            <p class="text-sm sm:text-base text-[#52605D] leading-relaxed">{r.summary}</p>
+          </div>
+          <div class="md:col-span-3 flex flex-wrap md:justify-end gap-1.5">
+            {r.stack.map((tech) => (
+              <span class="px-2.5 py-0.5 rounded-md bg-white border border-[#D7DDD5] text-[11px] font-mono text-[#142728]">
+                {tech}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

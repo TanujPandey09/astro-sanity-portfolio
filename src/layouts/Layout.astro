@@ -7,6 +7,10 @@ import {
   SITE_SEO_DEFAULTS,
   type SanitySeoData,
 } from "../lib/seo/resolveSeo";
+import {
+  isPreviewActive,
+  applyPreviewResponseHeaders,
+} from "../lib/sanity/preview";
 
 interface Props {
   title: string;
@@ -61,6 +65,10 @@ const {
 
 const pathname = Astro.url.pathname;
 const isHome = pathname === "/" || pathname === "";
+const isPreview = isPreviewActive(Astro);
+if (isPreview) {
+  applyPreviewResponseHeaders(Astro);
+}
 
 const resolvedSeo = resolvePageSeo({
   pathname,
@@ -72,7 +80,7 @@ const resolvedSeo = resolvePageSeo({
   ogDescription: explicitOgDescription,
   ogImageAlt: explicitOgImageAlt,
   canonicalOverride,
-  noindex,
+  noindex: isPreview ? true : noindex,
 });
 
 const resolvedTitle = resolvedSeo.title;
@@ -228,8 +236,8 @@ const structuredData = {
     <meta name="robots" content={robotsContent} />
     <meta name="googlebot" content={robotsContent} />
     <meta name="bingbot" content={robotsContent} />
-    <meta name="theme-color" content="#0F121C" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#073B3D" />
+    <meta name="color-scheme" content="light" />
     <link rel="canonical" href={canonicalURL} />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="alternate" type="application/rss+xml" title="Tanuj Pandey — Blog" href={`${siteUrl}/rss.xml`} />
@@ -425,9 +433,29 @@ const structuredData = {
       </noscript>
     )}
     <!-- Accessibility Skip Link -->
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:font-bold focus:rounded-full focus:shadow-xl">
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:px-4 focus:py-2 focus:bg-white focus:text-[#142728] focus:font-bold focus:rounded-full focus:shadow-xl">
       Skip to main content
     </a>
+
+    {isPreview && (
+      <div
+        id="sanity-preview-banner"
+        role="status"
+        class="sticky top-0 z-[200] w-full bg-[#073B3D] text-[#F4F1E7] border-b border-[#DCEB39]/40 px-4 py-2 text-xs font-mono flex flex-wrap items-center justify-between gap-3"
+      >
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#DCEB39] inline-block"></span>
+          <span class="font-semibold text-[#DCEB39]">DRAFT PREVIEW MODE</span>
+          <span class="text-[#F4F1E7]/80">Viewing unpublished Sanity drafts · noindex · cache bypassed</span>
+        </div>
+        <a
+          href={`/api/preview/exit?redirect=${encodeURIComponent(pathname)}`}
+          class="px-3 py-1 rounded-md bg-[#DCEB39] text-[#142728] font-bold hover:bg-[#C9D82D] transition-colors"
+        >
+          Exit Preview
+        </a>
+      </div>
+    )}
 
     <!-- Top Navigation Header -->
     {!hideDefaultHeader && <Header />}
@@ -486,7 +514,7 @@ const structuredData = {
   }
 
   *:focus-visible {
-    outline: 2px solid var(--accent-primary, #5E6AD2);
+    outline: 2px solid var(--brand-primary, #073B3D);
     outline-offset: 4px;
     border-radius: 4px;
   }
@@ -495,6 +523,8 @@ const structuredData = {
     overflow-x: hidden;
     height: 100%;
     width: 100%;
+    background-color: var(--canvas-bg, #F4F1E7);
+    color: var(--text-primary, #142728);
   }
 
   /* Custom Minimalist Scrollbar */
@@ -503,49 +533,58 @@ const structuredData = {
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #FAFAFB;
+    background: #F4F1E7;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(15, 23, 42, 0.16);
+    background: rgba(20, 39, 40, 0.22);
     border-radius: 6px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #5E6AD2;
+    background: #073B3D;
   }
 
   :root {
-    /* CodeOfSagar Inspired Light Studio Editorial Design Tokens */
-    --canvas-bg-rgb: 250 250 251;       /* #FAFAFB - Crisp Off-White Chalk Canvas */
-    --surface-card-rgb: 255 255 255;    /* #FFFFFF - Pure Crisp White Card Surface */
-    --surface-elevated-rgb: 241 245 249;/* #F1F5F9 - Subtle Elevated Surface */
-    --text-primary-rgb: 15 23 42;       /* #0F172A - Deep Charcoal Ink */
-    
-    /* Developer High-Tech Accent System */
-    --accent-primary-rgb: 94 106 210;   /* #5E6AD2 - Linear Indigo */
-    --accent-cyan-rgb: 51 65 85;        /* #334155 - Slate */
-    --status-live-rgb: 16 185 129;      /* #10B981 - Developer Emerald Live */
+    /* ENG-13 Petrol & Citron Semantic Design System */
+    --brand-primary: #073B3D;
+    --brand-primary-hover: #052F31;
+    --brand-accent: #DCEB39;
+    --brand-accent-hover: #C9D82D;
+    --brand-dark-surface: #10494B;
+    --surface-muted: #E9EDE4;
+    --text-inverse: #F4F1E7;
+    --border-solid: #D7DDD5;
 
-    --canvas-bg: #FAFAFB;
+    --canvas-bg-rgb: 244 241 231;       /* #F4F1E7 - Warm Ivory Editorial Canvas */
+    --surface-card-rgb: 255 255 255;    /* #FFFFFF - Functional White Surface */
+    --surface-elevated-rgb: 233 237 228;/* #E9EDE4 - Muted Surface */
+    --text-primary-rgb: 20 39 40;       /* #142728 - Deep Ink Primary Text */
+    
+    /* Brand Primary & Supporting Tokens */
+    --accent-primary-rgb: 7 59 61;      /* #073B3D - Deep Petrol */
+    --accent-cyan-rgb: 16 73 75;        /* #10494B - Dark Petrol Surface */
+    --status-live-rgb: 21 128 61;       /* #15803D - Accessible Success */
+
+    --canvas-bg: #F4F1E7;
     --surface-card: #FFFFFF;
-    --surface-elevated: #F1F5F9;
+    --surface-elevated: #E9EDE4;
     
-    --border-subtle: rgba(15, 23, 42, 0.08);
-    --border-hover: rgba(94, 106, 210, 0.45);
+    --border-subtle: #D7DDD5;
+    --border-hover: rgba(7, 59, 61, 0.45);
     
-    --text-primary: #0F172A;
-    --text-muted: #475569;              /* Readable Cool Slate Gray */
-    --text-dim: #64748B;                /* Tech Slate Metadata */
+    --text-primary: #142728;
+    --text-muted: #52605D;              /* WCAG AA Verified Secondary Text */
+    --text-dim: #52605D;                /* Metadata Ink */
     
-    --accent-primary: #5E6AD2;
-    --accent-hover: #4854B8;
-    --accent-glow: rgba(94, 106, 210, 0.14);
-    --accent-cyan: #334155;
-    --status-live: #10B981;
+    --accent-primary: #073B3D;
+    --accent-hover: #052F31;
+    --accent-glow: rgba(7, 59, 61, 0.12);
+    --accent-cyan: #10494B;
+    --status-live: #15803D;
 
     /* Legacy Fallback Mappings */
-    --primary-color: var(--accent-primary);
-    --secondary-color: var(--accent-cyan);
-    --accent-color: var(--accent-primary);
+    --primary-color: var(--brand-primary);
+    --secondary-color: var(--brand-dark-surface);
+    --accent-color: var(--brand-primary);
     --bg-dark: var(--surface-card);
     --bg-deep: var(--canvas-bg);
     --border-color: var(--border-subtle);

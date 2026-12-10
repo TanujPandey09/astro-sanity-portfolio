@@ -234,9 +234,24 @@ export async function fetchAllIndustries(): Promise<IndustryDocument[]> {
   return INDUSTRY_SOLUTIONS.map((ind, idx) => adaptTransitionalIndustry(ind, idx));
 }
 
-export async function fetchIndustryBySlug(slug: string): Promise<IndustryDocument | null> {
+export async function fetchIndustryBySlug(
+  slug: string,
+  previewClient?: { fetch: (q: string, p?: Record<string, any>) => Promise<any> } | null
+): Promise<IndustryDocument | null> {
   const cleanSlug = String(slug || "").replace(/^\/+|\/+$/g, "").trim();
   if (!cleanSlug) return null;
+
+  if (previewClient) {
+    try {
+      const draftDoc = await previewClient.fetch(
+        groq`*[_type == "industry" && slug.current == $slug][0] ${INDUSTRY_PROJECTION}`,
+        { slug: cleanSlug }
+      );
+      if (draftDoc) return normalizeSanityIndustry(draftDoc);
+    } catch (err) {
+      console.error("[Industry Preview] Draft fetch failed:", err);
+    }
+  }
 
   const cmsCount = await fetchSafe<number>(
     groq`count(*[_type == "industry" && !(_id in path("drafts.**")) && defined(slug.current)])`

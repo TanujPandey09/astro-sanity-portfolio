@@ -91,27 +91,27 @@ const verifiedProofFacts = [
 
 <section
   id="hero"
-  class="relative w-full bg-[#0E061F] text-[#F7F5FF] border-b border-[rgba(168,85,247,0.24)] overflow-hidden"
+  class="relative w-full bg-[#073B3D] text-[#F4F1E7] border-b border-[#F4F1E7]/15 overflow-hidden"
 >
   <!-- Precision Coordinate Grid -->
   <div
     class="pointer-events-none absolute inset-0"
-    style="background-image: linear-gradient(to right, rgba(168, 85, 247, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(168, 85, 247, 0.08) 1px, transparent 1px); background-size: 72px 72px; mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);"
+    style="background-image: linear-gradient(to right, rgba(244, 241, 231, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(244, 241, 231, 0.06) 1px, transparent 1px); background-size: 72px 72px; mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 35%, transparent 100%);"
     aria-hidden="true"
   ></div>
 
   <!-- Original Parametric Geometric Isometric Prism SVG -->
   <svg
-    class="pointer-events-none absolute -top-12 right-0 w-[340px] sm:w-[440px] h-auto opacity-45"
+    class="pointer-events-none absolute -top-12 right-0 w-[340px] sm:w-[440px] h-auto opacity-35"
     viewBox="0 0 420 420"
     fill="none"
     aria-hidden="true"
   >
-    <polygon points="210,18 392,122 392,298 210,402 28,298 28,122" stroke="#7C3AED" stroke-width="1.25" stroke-dasharray="6 6" />
-    <polygon points="210,74 334,146 334,274 210,346 86,274 86,146" stroke="#C8FF2E" stroke-width="1.2" opacity="0.7" />
-    <line x1="210" y1="18" x2="210" y2="402" stroke="#A855F7" stroke-width="0.9" opacity="0.45" />
-    <line x1="28" y1="122" x2="392" y2="298" stroke="#A855F7" stroke-width="0.9" opacity="0.45" />
-    <line x1="392" y1="122" x2="28" y2="298" stroke="#A855F7" stroke-width="0.9" opacity="0.45" />
+    <polygon points="210,18 392,122 392,298 210,402 28,298 28,122" stroke="#F4F1E7" stroke-width="1.25" stroke-dasharray="6 6" />
+    <polygon points="210,74 334,146 334,274 210,346 86,274 86,146" stroke="#DCEB39" stroke-width="1.4" opacity="0.8" />
+    <line x1="210" y1="18" x2="210" y2="402" stroke="#F4F1E7" stroke-width="0.9" opacity="0.3" />
+    <line x1="28" y1="122" x2="392" y2="298" stroke="#F4F1E7" stroke-width="0.9" opacity="0.3" />
+    <line x1="392" y1="122" x2="28" y2="298" stroke="#F4F1E7" stroke-width="0.9" opacity="0.3" />
   </svg>
 
   <div class="relative z-10 ns-container pt-12 pb-14 lg:pt-16 lg:pb-20">
@@ -119,20 +119,20 @@ const verifiedProofFacts = [
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
       <div class="lg:col-span-8 space-y-5" data-motion="mask-reveal">
         <div class="inline-flex items-center gap-2.5" data-motion-line>
-          <span class="w-2 h-2 bg-[#C8FF2E] shadow-[0_0_14px_rgba(200,255,46,0.75)]" aria-hidden="true"></span>
-          <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#C8FF2E]">
+          <span class="w-2 h-2 bg-[#DCEB39]" aria-hidden="true"></span>
+          <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#DCEB39]">
             Novastaq · Software &amp; Applied AI Studio
           </span>
         </div>
 
-        <h1 class="font-grotesk font-bold text-4xl sm:text-5xl lg:text-[68px] tracking-[-0.04em] leading-[0.96] text-[#F7F5FF]" data-motion-line>
-          Products engineered for <span class="text-[#A855F7]">velocity</span> &amp; <span class="text-[#C8FF2E]">production scale.</span>
+        <h1 class="font-grotesk font-bold text-4xl sm:text-5xl lg:text-[68px] tracking-[-0.04em] leading-[0.98] text-[#F4F1E7]" data-motion-line>
+          We engineer commercial software, AI workflows &amp; <span class="text-[#DCEB39]">headless CMS platforms.</span>
         </h1>
       </div>
 
-      <div class="lg:col-span-4 lg:border-l lg:border-[rgba(168,85,247,0.28)] lg:pl-6 space-y-5" data-motion="mask-reveal">
-        <p class="text-sm sm:text-base text-[#B8ABD6] leading-[1.68]" data-motion-line>
-          Direct founder-led engineering across multi-tenant SaaS platforms, resilient multi-LLM workflows, and custom web architecture — shipped with 100% repository ownership.
+      <div class="lg:col-span-4 lg:border-l lg:border-[#F4F1E7]/20 lg:pl-6 space-y-5" data-motion="mask-reveal">
+        <p class="text-sm sm:text-base text-[#F4F1E7]/85 leading-[1.68]" data-motion-line>
+          Direct founder-led engineering across multi-tenant SaaS platforms, resilient multi-LLM workflows, and Sanity + Astro content architecture — shipped with 100% repository ownership.
         </p>
 
         <div class="flex flex-wrap items-center gap-3" data-motion-line>
@@ -140,14 +140,14 @@ const verifiedProofFacts = [
             href="/contact?intent=project&source=agency"
             data-track-event="project_cta_click"
             data-track-location="agency_hero_primary"
-            class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-[#C8FF2E] hover:bg-[#D9FF66] text-[#0E061F] font-grotesk font-bold text-sm transition-colors"
+            class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-[#DCEB39] hover:bg-[#C9D82D] text-[#142728] font-grotesk font-bold text-sm transition-colors"
           >
             <span>Start a Project</span>
             <span aria-hidden="true">&rarr;</span>
           </a>
           <a
             href="#work"
-            class="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-xl bg-[#7C3AED]/20 hover:bg-[#7C3AED]/35 border border-[#A855F7]/50 text-[#F7F5FF] font-grotesk font-semibold text-sm transition-colors"
+            class="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-xl bg-[#10494B] hover:bg-[#052F31] border border-[#F4F1E7]/25 text-[#F4F1E7] font-grotesk font-semibold text-sm transition-colors"
           >
             <span>Selected Work</span>
             <span aria-hidden="true">&darr;</span>
@@ -160,7 +160,7 @@ const verifiedProofFacts = [
     {initialItem && (
       <div class="mt-12 lg:mt-14" data-agency-stage data-motion="stage-scrub">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-          <div class="lg:col-span-8 rounded-2xl bg-[#160A2E] border border-[rgba(168,85,247,0.28)] p-3 sm:p-4 shadow-2xl flex flex-col justify-between">
+          <div class="lg:col-span-8 rounded-2xl bg-[#10494B] border border-[#F4F1E7]/15 p-3 sm:p-4 shadow-2xl flex flex-col justify-between">
             <div class="relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-[#0A0812]">
               {showcaseItems.map((item, idx) => (
                 <div
@@ -211,17 +211,17 @@ const verifiedProofFacts = [
                 aria-pressed={idx === 0 ? "true" : "false"}
                 class={`text-left rounded-2xl p-4 sm:p-5 border transition-all duration-200 cursor-pointer ${
                   idx === 0
-                    ? "bg-[#221145] border-[#C8FF2E] shadow-lg"
-                    : "bg-[#160A2E]/75 border-[rgba(168,85,247,0.28)] hover:border-[#A855F7]"
+                    ? "bg-[#10494B] border-[#DCEB39] shadow-lg"
+                    : "bg-[#052F31]/80 border-[#F4F1E7]/15 hover:border-[#DCEB39]/60"
                 }`}
               >
-                <span class="block text-[10px] font-mono uppercase tracking-[0.12em] text-[#C8FF2E] mb-1">
+                <span class="block text-[10px] font-mono uppercase tracking-[0.12em] text-[#DCEB39] mb-1">
                   {item.num} &middot; {item.kicker}
                 </span>
-                <span class="block font-grotesk font-bold text-lg text-[#F7F5FF] leading-snug">
+                <span class="block font-grotesk font-bold text-lg text-[#F4F1E7] leading-snug">
                   {item.title}
                 </span>
-                <span class="block text-xs text-[#B8ABD6] mt-1 leading-relaxed">
+                <span class="block text-xs text-[#F4F1E7]/75 mt-1 leading-relaxed">
                   {item.description}
                 </span>
               </button>
@@ -232,16 +232,16 @@ const verifiedProofFacts = [
     )}
 
     <!-- Verified Proof Strip (Supported Facts Only — Zero Fabricated Claims) -->
-    <div class="mt-10 pt-8 border-t border-[rgba(168,85,247,0.24)] grid grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="mt-10 pt-8 border-t border-[#F4F1E7]/15 grid grid-cols-2 lg:grid-cols-4 gap-6">
       {verifiedProofFacts.map((fact) => (
         <div>
-          <div class="font-grotesk font-bold text-2xl sm:text-3xl text-[#C8FF2E] tracking-[-0.03em]">
+          <div class="font-grotesk font-bold text-2xl sm:text-3xl text-[#DCEB39] tracking-[-0.03em]">
             {fact.value}
           </div>
-          <div class="text-xs font-mono font-semibold text-[#F7F5FF] mt-1">
+          <div class="text-xs font-mono font-semibold text-[#F4F1E7] mt-1">
             {fact.label}
           </div>
-          <div class="text-xs text-[#B8ABD6] mt-0.5">
+          <div class="text-xs text-[#F4F1E7]/75 mt-0.5">
             {fact.detail}
           </div>
         </div>

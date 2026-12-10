@@ -357,8 +357,12 @@ export async function fetchAllTemplates(): Promise<TemplateItem[]> {
   }
 }
 
-export async function fetchTemplateBySlug(slug: string): Promise<TemplateItem | null> {
-  const templateQuery = groq`*[_type == "templates" && !(_id in path("drafts.**")) && slug.current == $slug][0]{
+export async function fetchTemplateBySlug(
+  slug: string,
+  previewClient?: { fetch: (q: string, p?: Record<string, any>) => Promise<any> } | null
+): Promise<TemplateItem | null> {
+  const draftFilter = previewClient ? "" : `&& !(_id in path("drafts.**"))`;
+  const templateQuery = groq`*[_type == "templates" ${draftFilter} && slug.current == $slug][0]{
     ...,
     ${SEO_GROQ_PROJECTION},
     ${STORY_MODULES_GROQ_PROJECTION},
@@ -368,7 +372,7 @@ export async function fetchTemplateBySlug(slug: string): Promise<TemplateItem | 
     gallery[]{ asset->{ url } }
   }`;
 
-  const projectQuery = groq`*[_type == "projects" && !(_id in path("drafts.**")) && slug.current == $slug][0]{
+  const projectQuery = groq`*[_type == "projects" ${draftFilter} && slug.current == $slug][0]{
     ...,
     ${SEO_GROQ_PROJECTION},
     ${STORY_MODULES_GROQ_PROJECTION},
@@ -376,7 +380,9 @@ export async function fetchTemplateBySlug(slug: string): Promise<TemplateItem | 
     demoVideo{ asset->{ url } }
   }`;
 
-  const clients = [useSanityClient(), fallbackSanityClient].filter(Boolean);
+  const clients = previewClient
+    ? [previewClient]
+    : [useSanityClient(), fallbackSanityClient].filter(Boolean);
   for (const client of clients) {
     try {
       const item = await client.fetch(templateQuery, { slug });

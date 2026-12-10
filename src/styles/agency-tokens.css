@@ -1,32 +1,32 @@
-/* Novastaq Studio Design System Tokens (ENG-09-R6: Deep-Violet · Ultraviolet · Acid-Lime)
- * Zero corporate blue, zero orange/peach/pastel, zero washed-out gray.
- * WCAG AA/AAA verified across every light and dark text/surface pair.
+/* Novastaq Studio Design System Tokens (ENG-13: Petrol & Citron)
+ * Unified with Layout.astro global tokens while preserving distinct studio art direction.
+ * WCAG 2.2 AA/AAA verified across every light and dark text/surface pair.
  */
 
 .agency-page {
-  /* Brand: Saturated Deep-Violet, Ultraviolet & Acid-Lime */
-  --violet-950: #0E061F;
-  --violet-900: #160A2E;
-  --violet-800: #221145;
-  --ultraviolet: #7C3AED;
-  --ultraviolet-bright: #A855F7;
-  --acid-lime: #C8FF2E;
+  /* Brand: Deep Petrol, Warm Ivory & Signature Citron */
+  --violet-950: #073B3D;
+  --violet-900: #052F31;
+  --violet-800: #10494B;
+  --ultraviolet: #073B3D;
+  --ultraviolet-bright: #10494B;
+  --acid-lime: #DCEB39;
 
-  /* Backward-compatible token mappings for existing agency sections */
-  --blue-600: #7C3AED;
-  --blue-700: #6D28D9;
-  --blue-50: #F5F3FF;
-  --sky-400: #C8FF2E;
+  /* Unified Semantic Token Mappings */
+  --blue-600: #073B3D;
+  --blue-700: #052F31;
+  --blue-50: #E9EDE4;
+  --sky-400: #DCEB39;
 
   /* Neutrals */
-  --ink: #0E061F;
-  --ink-2: #160A2E;
-  --bg: #FFFFFF;
+  --ink: #142728;
+  --ink-2: #073B3D;
+  --bg: #F4F1E7;
   --surface: #FFFFFF;
-  --border: #E5E0F2;
-  --muted: #4C4361;
-  --dark-border: rgba(168, 85, 247, 0.24);
-  --dark-muted: #B8ABD6;
+  --border: #D7DDD5;
+  --muted: #52605D;
+  --dark-border: rgba(244, 241, 231, 0.16);
+  --dark-muted: rgba(244, 241, 231, 0.78);
 
   /* Layout & Elevation */
   --container-max: 1200px;
@@ -35,7 +35,7 @@
   --radius-chip: 999px;
   --shadow-hover: 0 12px 32px -12px rgba(11, 17, 26, 0.18);
 
-  font-family: "Geist", system-ui, -apple-system, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   background-color: var(--bg);
   color: var(--ink);
   overflow-x: clip;
@@ -76,7 +76,7 @@
 }
 
 .agency-page .ns-h1 {
-  font-family: "Geist", system-ui, sans-serif;
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: clamp(34px, 5.2vw, 72px);
   line-height: 1.06;
   letter-spacing: -0.03em;
@@ -84,7 +84,7 @@
 }
 
 .agency-page .ns-h2 {
-  font-family: "Geist", system-ui, sans-serif;
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: clamp(26px, 4vw, 46px);
   line-height: 1.12;
   letter-spacing: -0.025em;
@@ -104,7 +104,7 @@
 }
 
 .agency-page .ns-mono-label {
-  font-family: "Geist Mono", monospace;
+  font-family: "JetBrains Mono", monospace;
   font-size: 12px;
   line-height: 1.4;
   text-transform: uppercase;

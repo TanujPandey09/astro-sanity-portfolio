@@ -12,141 +12,52 @@ const heroPortrait = optimizePortraitImage(portraitUrl, "home");
 const currentYear = new Date().getFullYear();
 ---
 
-<section id="hero" class="relative w-full overflow-hidden bg-[#0A0B0E] text-white pt-20 sm:pt-24 md:pt-24 pb-10 sm:pb-12 md:pb-14 border-b border-white/[0.08]">
-  <!-- 1. INTERACTIVE DOT GRID + LINEAR INDIGO THREADS + 3D PORTRAIT TILT -->
-  <PortfolioThreadsCanvas />
+<section id="hero" class="relative w-full overflow-hidden bg-[#F4F1E7] text-[#142728] pt-24 sm:pt-28 lg:pt-32 pb-14 sm:pb-20 border-b border-[#D7DDD5]">
+  <!-- Architectural Coordinate Grid -->
+  <div
+    class="pointer-events-none absolute inset-0 opacity-45"
+    style="background-image: linear-gradient(to right, #D7DDD5 1px, transparent 1px), linear-gradient(to bottom, #D7DDD5 1px, transparent 1px); background-size: 72px 72px;"
+    aria-hidden="true"
+  ></div>
 
   <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    
-    <!-- 2. TOP VALUE PROPOSITION & CREDIBILITY HEADER ROW -->
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 sm:pb-6 border-b border-white/[0.08]" data-gsap-hero="wordmark">
-      <div class="max-w-3xl">
-        <span class="block text-[11px] font-mono uppercase tracking-[0.18em] text-[#828FFF] font-semibold mb-2.5">
-          Independent Full-Stack Developer &amp; Product Builder
-        </span>
-        <h1 class="font-grotesk font-extrabold text-[2.25rem] sm:text-[3.1rem] md:text-[3.75rem] lg:text-[4.25rem] text-white tracking-[-0.04em] leading-[1.04]">
-          I build websites and digital products that move businesses forward.
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <!-- LEFT 7 COLS: Editorial Personal Positioning -->
+      <div class="lg:col-span-7 space-y-6" data-gsap-hero="wordmark">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#073B3D] text-[#F4F1E7] text-[11px] font-mono uppercase tracking-[0.14em] font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#DCEB39]"></span>
+            Independent Software Engineer &amp; AI Developer
+          </span>
+          <span class="text-xs font-mono text-[#52605D] tabular-nums" id="local-clock">-- : -- IST</span>
+        </div>
+
+        <h1 class="font-grotesk font-bold text-[2.4rem] sm:text-[3.35rem] lg:text-[4.4rem] text-[#142728] tracking-[-0.038em] leading-[1.01]">
+          I design and build software that solves <span class="text-[#073B3D] underline decoration-[#DCEB39] decoration-[5px] underline-offset-[6px]">real business</span> problems.
         </h1>
-      </div>
 
-      <div class="md:text-right space-y-2 pb-1 shrink-0">
-        <div class="flex md:justify-end items-center gap-2 text-xs sm:text-sm font-mono font-medium uppercase tracking-[0.1em] text-slate-300">
-          <span class="relative inline-flex h-5 sm:h-6 overflow-hidden align-middle">
-            <span id="hero-rotating-role" class="inline-block text-[#828FFF] font-semibold transition-all duration-300">
-              Full-Stack Architect
-            </span>
-          </span>
-          <span class="text-slate-500">·</span>
-          <span>AI Engineer</span>
-        </div>
-        <div class="flex md:justify-end items-center gap-3 text-xs font-mono text-slate-300">
-          <span class="inline-flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
-            <span class="rb-shiny-emerald">AVAILABLE FOR SELECT PROJECTS</span>
-          </span>
-          <span class="text-slate-400">·</span>
-          <span id="local-clock" class="tabular-nums">-- : -- IST</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. HUMAN PORTRAIT ANCHOR + EDITORIAL STATEMENT -->
-    <div class="py-7 sm:py-9 md:py-10 grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-10 items-center border-b border-white/[0.08]" data-gsap-hero="bio">
-      <!-- Real Photograph Portrait Card (Option 3: 3D Tilted Interactive Card) -->
-      <div class="md:col-span-4 lg:col-span-4 [perspective:1000px]" data-gsap-hero="portrait">
-        <div
-          id="hero-portrait-tilt"
-          class="relative w-full max-w-[270px] sm:max-w-[300px] md:max-w-[310px] lg:max-w-[330px] rounded-[24px] overflow-hidden border border-white/15 hover:border-[#828FFF]/50 bg-gradient-to-b from-white/12 to-white/[0.02] p-2 shadow-2xl group transition-all duration-300 ease-out will-change-transform"
-          style="transform-style: preserve-3d;"
-        >
-          <div class="relative w-full aspect-[4/5] rounded-[20px] overflow-hidden bg-slate-900">
-            <img
-              src={heroPortrait}
-              alt="Tanuj Pandey - Full-Stack Architect & AI Engineer"
-              width="900"
-              height="1125"
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-              class="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-            />
-            <!-- Specular 3D Light Glare Tracking -->
-            <div
-              id="hero-portrait-sheen"
-              class="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-              style="background: radial-gradient(280px circle at var(--tilt-x, 50%) var(--tilt-y, 30%), rgba(130, 143, 255, 0.22), transparent 65%);"
-            ></div>
-            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-            <div
-              class="pointer-events-none absolute inset-x-3.5 bottom-3.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/45 backdrop-blur-md border border-white/15 transition-transform duration-300"
-              style="transform: translateZ(20px);"
-            >
-              <span class="text-[10px] font-mono uppercase tracking-[0.14em] text-white font-semibold">Tanuj Pandey</span>
-              <span class="text-[10px] font-mono text-emerald-300 flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                Dehradun · IN
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bold Conversational Statement & Direct CTAs -->
-      <div class="md:col-span-8 lg:col-span-8 space-y-5 sm:space-y-6">
-        <p class="rb-blur-text font-grotesk font-medium text-lg sm:text-xl md:text-2xl lg:text-[1.75rem] text-slate-100 leading-[1.45] tracking-[-0.02em] max-w-3xl">
-          I’m <span class="text-white font-bold">Tanuj Pandey</span>, a full-stack developer helping startups, agencies, and businesses build <span class="rb-shiny-indigo">high-performance websites</span>, scalable SaaS platforms, and AI-powered applications.
+        <p class="text-lg sm:text-xl text-[#52605D] font-sans leading-[1.6] max-w-2xl" data-gsap-hero="bio">
+          I&rsquo;m <strong class="text-[#142728] font-semibold">Tanuj Pandey</strong>, a full-stack software engineer building modern websites, scalable SaaS platforms and AI-powered applications.
         </p>
 
-        <!-- Verified Credibility Signals -->
-        <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono text-slate-300">
-          <li class="inline-flex items-center gap-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#828FFF]" aria-hidden="true"></span>
-            <span>4+ years production experience</span>
-          </li>
-          <li class="inline-flex items-center gap-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#828FFF]" aria-hidden="true"></span>
-            <span>End-to-end product delivery</span>
-          </li>
-          <li class="inline-flex items-center gap-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#828FFF]" aria-hidden="true"></span>
-            <span>Remote worldwide</span>
-          </li>
-          <li class="inline-flex items-center gap-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#828FFF]" aria-hidden="true"></span>
-            <span>Direct founder communication</span>
-          </li>
-        </ul>
-
-        <!-- Instant Conversion CTAs -->
-        <div class="flex flex-wrap items-center gap-3 sm:gap-3.5 pt-1">
+        <!-- Primary & Secondary Freelance CTAs -->
+        <div class="flex flex-wrap items-center gap-3.5 pt-2">
           <a
             href="/contact?intent=project&source=homepage"
             data-track-event="project_cta_click"
             data-track-location="hero_primary"
-            class="magnetic-btn group inline-flex items-center gap-2.5 px-6 sm:px-7 py-3 rounded-full bg-white text-[#0A0B0E] font-grotesk font-bold text-xs uppercase tracking-[0.06em] hover:bg-slate-200 transition-all duration-300 shadow-lg active:scale-95"
+            class="magnetic-btn group inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#073B3D] hover:bg-[#052F31] text-[#F4F1E7] font-grotesk font-bold text-sm tracking-[-0.01em] transition-all shadow-sm active:scale-95"
           >
-            <span>Get in Touch</span>
-            <span class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 font-bold">↗</span>
+            <span>Hire Me</span>
+            <span class="text-[#DCEB39] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true">↗</span>
           </a>
 
           <a
-            href="#projects"
-            class="group inline-flex items-center gap-2 px-5 sm:px-6 py-3 rounded-full bg-white/[0.07] border border-white/15 text-white hover:bg-white/15 font-grotesk font-semibold text-xs uppercase tracking-[0.06em] transition-all duration-300"
+            href="#selected-work"
+            class="group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white border border-[#D7DDD5] hover:border-[#073B3D] text-[#142728] font-grotesk font-semibold text-sm transition-colors"
           >
             <span>Explore My Work</span>
-            <span class="transition-transform group-hover:translate-y-0.5">↓</span>
-          </a>
-
-          <a
-            href="https://wa.me/919557321978?text=Hi%20Tanuj%2C%20I%20saw%20your%20portfolio%20and%20want%20to%20discuss%20a%20project."
-            target="_blank"
-            rel="noopener noreferrer"
-            data-track-event="whatsapp_click"
-            data-track-location="hero_secondary"
-            class="group inline-flex items-center gap-2 px-5 py-3 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 hover:bg-emerald-500/25 hover:text-white font-grotesk font-semibold text-xs uppercase tracking-[0.06em] transition-all duration-300"
-          >
-            <span>WhatsApp</span>
-            <span class="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 font-bold">↗</span>
+            <span class="transition-transform group-hover:translate-y-0.5" aria-hidden="true">↓</span>
           </a>
 
           <a
@@ -155,34 +66,75 @@ const currentYear = new Date().getFullYear();
             rel="noopener noreferrer"
             data-track-event="resume_download"
             data-track-location="hero_recruiter_link"
-            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono text-slate-300 hover:text-white transition-colors"
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono text-[#073B3D] hover:underline font-semibold"
           >
             <span>Resume PDF</span>
             <span aria-hidden="true">↗</span>
           </a>
         </div>
+
+        <!-- Factual Experience Bar (Zero Invented Counts) -->
+        <div class="pt-6 mt-4 border-t border-[#D7DDD5] grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div>
+            <span class="font-mono uppercase tracking-[0.12em] text-[#52605D] block">EXPERIENCE</span>
+            <span class="font-grotesk font-bold text-sm text-[#142728] mt-0.5 block">4+ Years Full-Stack &amp; AI</span>
+          </div>
+          <div>
+            <span class="font-mono uppercase tracking-[0.12em] text-[#52605D] block">OWNED PRODUCTS</span>
+            <span class="font-grotesk font-bold text-sm text-[#142728] mt-0.5 block">Tablory · Omenixa · QuillSet</span>
+          </div>
+          <div>
+            <span class="font-mono uppercase tracking-[0.12em] text-[#52605D] block">COLLABORATION</span>
+            <span class="font-grotesk font-bold text-sm text-[#142728] mt-0.5 block">Direct 1:1 · Remote Worldwide</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT 5 COLS: Layered Natural Founder Photography + Original Systems SVG -->
+      <div class="lg:col-span-5 relative" data-gsap-hero="portrait">
+        <div class="relative mx-auto max-w-[460px] lg:max-w-none">
+          <!-- Original Geometric Petrol & Citron Architecture Backdrop -->
+          <div class="relative rounded-[28px] bg-[#073B3D] p-4 sm:p-5 overflow-hidden border border-[#073B3D]">
+            <svg
+              class="w-full h-auto mb-3 opacity-90"
+              viewBox="0 0 420 96"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path d="M 18 48 C 95 48, 115 18, 195 18 C 275 18, 295 48, 402 48" stroke="#DCEB39" stroke-width="2" />
+              <path d="M 18 48 C 95 48, 115 78, 195 78 C 275 78, 295 48, 402 48" stroke="rgba(244,241,231,0.35)" stroke-width="1.5" stroke-dasharray="5 5" />
+              <rect x="12" y="33" width="76" height="30" rx="8" fill="#10494B" stroke="#DCEB39" stroke-width="1.2" />
+              <text x="50" y="52" fill="#F4F1E7" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">ASTRO / NEXT</text>
+              <rect x="156" y="3" width="84" height="30" rx="8" fill="#DCEB39" />
+              <text x="198" y="22" fill="#142728" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" text-anchor="middle">SAAS &amp; APIs</text>
+              <rect x="156" y="63" width="84" height="30" rx="8" fill="#10494B" stroke="rgba(244,241,231,0.3)" />
+              <text x="198" y="82" fill="#F4F1E7" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">MULTI-LLM</text>
+              <rect x="330" y="33" width="78" height="30" rx="8" fill="#10494B" stroke="#F4F1E7" />
+              <text x="369" y="52" fill="#DCEB39" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">SANITY CMS</text>
+            </svg>
+
+            <!-- Natural Editorial Founder Photograph -->
+            <div class="relative aspect-[4/4.3] w-full rounded-[20px] overflow-hidden bg-[#052F31]">
+              <img
+                src={heroPortrait}
+                alt="Tanuj Pandey — Independent Full-Stack Software Engineer and AI Developer"
+                width="900"
+                height="968"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                class="w-full h-full object-cover object-top"
+              />
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#073B3D]/60 via-transparent to-transparent"></div>
+              <div class="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 text-[11px] font-mono text-[#F4F1E7] px-3.5 py-2 rounded-xl bg-[#073B3D]/85 backdrop-blur-sm border border-[#F4F1E7]/15">
+                <span class="font-semibold">Tanuj Pandey · Founder, <a href="/agency" class="text-[#DCEB39] hover:underline">Novastaq</a></span>
+                <span class="text-[#DCEB39]">India · Remote</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-
-    <!-- 4. TWO-COLUMN SPLIT: "What changed recently" -->
-    <div class="pt-6 sm:pt-8 grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-8 items-start" data-gsap-hero="retrospective">
-      <div class="md:col-span-4">
-        <h2 class="font-grotesk text-xl sm:text-2xl font-bold text-white tracking-tight">
-          What changed recently
-        </h2>
-        <span class="text-xs font-mono text-slate-300 mt-1 block">Engineering Evolution</span>
-      </div>
-
-      <div class="md:col-span-8 space-y-4 text-sm sm:text-base text-slate-200 font-sans leading-relaxed">
-        <p>
-          Over the past year, my work evolved from building isolated frontend components into end-to-end full-stack architectures: multi-LLM orchestration pipelines across OpenAI, Gemini, Claude, and Perplexity with zero-fallback drift, real-time Node.js microservices with Socket.IO state synchronization, and commercial Next.js website templates optimized for 99+ Lighthouse performance.
-        </p>
-        <p class="text-slate-300 text-xs sm:text-sm">
-          Currently engineering high-throughput SaaS platforms, AI microservices, and design systems for ambitious founders and product teams worldwide.
-        </p>
-      </div>
-    </div>
-
   </div>
 </section>
 

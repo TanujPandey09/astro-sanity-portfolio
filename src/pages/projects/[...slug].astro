@@ -9,6 +9,7 @@ import { portableTextToPlainText } from "../../lib/text";
 import { classifyProject } from "../../lib/projects/classification";
 import { resolvePageSeo, SEO_GROQ_PROJECTION } from "../../lib/seo/resolveSeo";
 import { STORY_MODULES_GROQ_PROJECTION } from "../../lib/storytelling/types";
+import { fetchWithPreviewFallback } from "../../lib/sanity/preview";
 
 const rawSlug = Astro.params.slug || "";
 const cleanSlug = rawSlug.replace(/^\/+|\/+$/g, "");
@@ -75,20 +76,34 @@ const projectQuery = groq`*[_type == "projects" && !(_id in path("drafts.**")) &
   },
 }`;
 
+const draftProjectQuery = projectQuery.replace(
+  `&& !(_id in path("drafts.**"))`,
+  ""
+);
+
 let detailsData: any = Astro.props?.detailsData || null;
 if (!detailsData) {
-  try {
-    detailsData = await useSanityClient().fetch(projectQuery, { slug: cleanSlug });
-    if (!detailsData) {
-      detailsData = await fallbackSanityClient.fetch(projectQuery, { slug: cleanSlug });
+  const res = await fetchWithPreviewFallback(
+    Astro,
+    projectQuery,
+    draftProjectQuery,
+    { slug: cleanSlug },
+    async () => {
+      try {
+        const primary = await useSanityClient().fetch(projectQuery, { slug: cleanSlug });
+        if (primary) return primary;
+        return await fallbackSanityClient.fetch(projectQuery, { slug: cleanSlug });
+      } catch {
+        try {
+          return await fallbackSanityClient.fetch(projectQuery, { slug: cleanSlug });
+        } catch (fallbackErr) {
+          console.error("Failed to fetch project details:", fallbackErr);
+          return null;
+        }
+      }
     }
-  } catch (err) {
-    try {
-      detailsData = await fallbackSanityClient.fetch(projectQuery, { slug: cleanSlug });
-    } catch (fallbackErr) {
-      console.error("Failed to fetch project details:", fallbackErr);
-    }
-  }
+  );
+  detailsData = res.data;
 }
 
 if (!detailsData) {

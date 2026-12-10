@@ -1,0 +1,137 @@
+---
+import { optimizeSanityImage } from "../../lib/optimizeImage";
+import { portableTextToPlainText } from "../../lib/text";
+
+interface Props {
+  blogs: any[];
+}
+
+const { blogs = [] } = Astro.props;
+const leadPost = blogs[0] || null;
+const secondaryPosts = blogs.slice(1, 4);
+
+const formatDate = (iso?: string) => {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  } catch {
+    return "";
+  }
+};
+---
+
+{blogs.length > 0 && (
+  <section id="blogs" class="py-16 sm:py-24 bg-[#F4F1E7] border-b border-[#D7DDD5] relative z-10">
+    <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-[#D7DDD5]">
+        <div class="max-w-2xl space-y-3">
+          <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#073B3D] block">
+            08 / TECHNICAL JOURNAL
+          </span>
+          <h2 class="font-grotesk font-bold text-3xl sm:text-4xl lg:text-5xl text-[#142728] tracking-[-0.03em] leading-[1.06]">
+            Writing on Headless CMS, SaaS &amp; AI engineering.
+          </h2>
+        </div>
+
+        <a
+          href="/blogs"
+          class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-[#D7DDD5] hover:border-[#073B3D] text-[#142728] font-grotesk font-semibold text-sm transition-colors"
+        >
+          <span>All Technical Articles</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <!-- Featured Article Split -->
+      {leadPost && (
+        <article class="mt-10 rounded-2xl border border-[#D7DDD5] bg-white overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <a
+            href={`/blogs/${leadPost.slug?.current || ""}`}
+            class="lg:col-span-5 bg-[#073B3D] p-6 flex items-center justify-center overflow-hidden"
+          >
+            {leadPost.FeatureImage?.asset?.url || leadPost.BackgroundImage?.asset?.url ? (
+              <img
+                src={optimizeSanityImage(
+                  leadPost.FeatureImage?.asset?.url || leadPost.BackgroundImage?.asset?.url,
+                  960,
+                  84
+                )}
+                alt={leadPost.projectName || "Technical article cover"}
+                loading="lazy"
+                decoding="async"
+                class="w-full h-auto rounded-xl object-cover"
+              />
+            ) : (
+              <svg viewBox="0 0 360 180" class="w-full h-auto" fill="none" aria-hidden="true">
+                <rect x="20" y="24" width="110" height="132" rx="12" fill="#10494B" stroke="#DCEB39" stroke-width="1.5" />
+                <text x="75" y="95" fill="#F4F1E7" font-family="JetBrains Mono" font-size="11" text-anchor="middle">ASTRO SSR</text>
+                <line x1="130" y1="90" x2="230" y2="90" stroke="#DCEB39" stroke-width="2" stroke-dasharray="4 4" />
+                <rect x="230" y="24" width="110" height="132" rx="12" fill="#DCEB39" />
+                <text x="285" y="95" fill="#142728" font-family="JetBrains Mono" font-size="11" font-weight="700" text-anchor="middle">SANITY CMS</text>
+              </svg>
+            )}
+          </a>
+
+          <div class="lg:col-span-7 p-7 sm:p-9 flex flex-col justify-center space-y-4">
+            <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#E9EDE4] text-[#073B3D] font-semibold uppercase">
+                {leadPost.Category || "Engineering"}
+              </span>
+              {leadPost._createdAt && (
+                <span class="text-[#52605D]">{formatDate(leadPost._createdAt)}</span>
+              )}
+            </div>
+
+            <h3 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#142728] leading-snug">
+              <a href={`/blogs/${leadPost.slug?.current || ""}`} class="hover:text-[#073B3D] transition-colors">
+                {leadPost.projectName}
+              </a>
+            </h3>
+
+            <p class="text-sm sm:text-base text-[#52605D] leading-relaxed line-clamp-3">
+              {portableTextToPlainText(leadPost.excerpt).slice(0, 220)}
+            </p>
+
+            <a
+              href={`/blogs/${leadPost.slug?.current || ""}`}
+              class="inline-flex items-center gap-2 text-sm font-grotesk font-bold text-[#073B3D] hover:underline pt-1"
+            >
+              <span>Read Technical Article</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+      )}
+
+      <!-- Secondary Articles Row -->
+      {secondaryPosts.length > 0 && (
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+          {secondaryPosts.map((post) => (
+            <article class="border-t-2 border-[#073B3D] pt-4 space-y-2.5">
+              <div class="flex items-center justify-between text-[11px] font-mono text-[#52605D]">
+                <span class="text-[#073B3D] font-semibold uppercase">{post.Category || "Article"}</span>
+                {post._createdAt && <span>{formatDate(post._createdAt)}</span>}
+              </div>
+              <h3 class="font-grotesk font-bold text-lg text-[#142728] leading-snug">
+                <a href={`/blogs/${post.slug?.current || ""}`} class="hover:text-[#073B3D] transition-colors">
+                  {post.projectName}
+                </a>
+              </h3>
+              <a
+                href={`/blogs/${post.slug?.current || ""}`}
+                class="inline-flex items-center gap-1 text-xs font-mono font-semibold text-[#073B3D] hover:underline"
+              >
+                <span>Read</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+)}

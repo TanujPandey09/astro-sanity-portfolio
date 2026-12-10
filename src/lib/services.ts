@@ -473,9 +473,24 @@ export async function fetchAllServices(): Promise<ServiceDocument[]> {
  * Unknown/unpublished slugs ALWAYS return null (for genuine HTTP 404 handling).
  * In transitional mode, dynamically hydrates real published Sanity projects & templates (zero resume-derived cards).
  */
-export async function fetchServiceBySlug(slug: string): Promise<ServiceDocument | null> {
+export async function fetchServiceBySlug(
+  slug: string,
+  previewClient?: { fetch: (q: string, p?: Record<string, any>) => Promise<any> } | null
+): Promise<ServiceDocument | null> {
   const cleanSlug = String(slug || "").replace(/^\/+|\/+$/g, "").trim();
   if (!cleanSlug) return null;
+
+  if (previewClient) {
+    try {
+      const draftDoc = await previewClient.fetch(
+        groq`*[_type == "service" && slug.current == $slug][0] ${SERVICE_DETAIL_PROJECTION}`,
+        { slug: cleanSlug }
+      );
+      if (draftDoc) return normalizeSanityService(draftDoc);
+    } catch (err) {
+      console.error("[Service Preview] Draft fetch failed:", err);
+    }
+  }
 
   const cmsCount = await fetchSafe<number>(
     groq`count(*[_type == "service" && !(_id in path("drafts.**")) && defined(slug.current)])`

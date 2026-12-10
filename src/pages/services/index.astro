@@ -68,9 +68,9 @@ const deliverySteps = [
   breadcrumbs={breadcrumbs}
   jsonLd={catalogJsonLd}
 >
-  <div class="min-h-screen bg-white text-[#0F172A] selection:bg-[#5E6AD2]/20 overflow-x-clip">
+  <div class="min-h-screen bg-white text-[#0F172A] selection:bg-[#073B3D]/20 overflow-x-clip">
     <!-- Top Dark Header Spacer Band -->
-    <div class="bg-[#0A0B0E] pt-24 pb-5 border-b border-white/10">
+    <div class="bg-[#073B3D] pt-24 pb-5 border-b border-[#F4F1E7]/15">
       <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-mono text-slate-400">
           <a href="/" class="hover:text-white transition-colors">Home</a>
@@ -85,8 +85,8 @@ const deliverySteps = [
       <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="max-w-4xl space-y-6" data-motion="mask-reveal">
           <div class="flex items-center gap-2.5" data-motion-line>
-            <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
-            <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2]">
+            <span class="w-5 h-px bg-[#073B3D]" aria-hidden="true"></span>
+            <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#073B3D]">
               Novastaq Studio · {services.length} Engineering Capabilities
             </span>
           </div>
@@ -101,14 +101,14 @@ const deliverySteps = [
               href="/contact?intent=project&source=services"
               data-track-event="project_cta_click"
               data-track-location="services_hero"
-              class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-[#0F172A] hover:bg-[#5E6AD2] text-white font-grotesk font-semibold text-sm transition-colors"
+              class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-[#0F172A] hover:bg-[#073B3D] text-white font-grotesk font-semibold text-sm transition-colors"
             >
               <span>Discuss Your Project</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
             <a
               href="#services-directory"
-              class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-white border border-slate-300 hover:border-[#5E6AD2] hover:text-[#5E6AD2] text-[#0F172A] font-grotesk font-semibold text-sm transition-colors"
+              class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-white border border-slate-300 hover:border-[#5E6AD2] hover:text-[#073B3D] text-[#0F172A] font-grotesk font-semibold text-sm transition-colors"
             >
               <span>Explore Capabilities</span>
               <span aria-hidden="true">&darr;</span>
@@ -126,7 +126,7 @@ const deliverySteps = [
             <article class="group py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start" data-motion-item>
               <div class="lg:col-span-4 space-y-2">
                 <div class="flex items-center gap-3 text-xs font-mono text-slate-500">
-                  <span class="text-[#5E6AD2] font-semibold">{String(idx + 1).padStart(2, "0")}</span>
+                  <span class="text-[#073B3D] font-semibold">{String(idx + 1).padStart(2, "0")}</span>
                   <span>&middot;</span>
                   <span>{service.categoryLabel}</span>
                 </div>
@@ -135,7 +135,7 @@ const deliverySteps = [
                     href={`/services/${service.slug}`}
                     data-track-event="view_service"
                     data-track-label={service.slug}
-                    class="hover:text-[#5E6AD2] transition-colors"
+                    class="hover:text-[#073B3D] transition-colors"
                   >
                     {service.displayTitle}
                   </a>
@@ -163,7 +163,7 @@ const deliverySteps = [
                   href={`/services/${service.slug}`}
                   data-track-event="view_service"
                   data-track-label={service.slug}
-                  class="inline-flex items-center gap-1.5 min-h-[42px] px-5 py-2 rounded-xl border border-slate-300 group-hover:border-[#5E6AD2] group-hover:bg-[#5E6AD2] text-[#0F172A] group-hover:text-white font-grotesk font-semibold text-xs transition-colors"
+                  class="inline-flex items-center gap-1.5 min-h-[42px] px-5 py-2 rounded-xl border border-slate-300 group-hover:border-[#5E6AD2] group-hover:bg-[#073B3D] text-[#0F172A] group-hover:text-white font-grotesk font-semibold text-xs transition-colors"
                 >
                   <span>Explore Service</span>
                   <span aria-hidden="true">&rarr;</span>
@@ -179,7 +179,7 @@ const deliverySteps = [
     <section class="py-14 sm:py-20 bg-[#FAFAFB] border-y border-slate-200/90">
       <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="max-w-2xl mb-10 space-y-2">
-          <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold block">
+          <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#073B3D] font-semibold block">
             Execution Rhythm
           </span>
           <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
@@ -190,7 +190,7 @@ const deliverySteps = [
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" data-motion="stagger-group">
           {deliverySteps.map((step) => (
             <div class="pt-5 border-t-2 border-[#0F172A] space-y-2" data-motion-item>
-              <span class="text-xs font-mono font-semibold text-[#5E6AD2]">{step.num}</span>
+              <span class="text-xs font-mono font-semibold text-[#073B3D]">{step.num}</span>
               <h3 class="font-grotesk font-bold text-lg text-[#0F172A]">{step.title}</h3>
               <p class="text-sm text-slate-600 leading-relaxed">{step.detail}</p>
             </div>
@@ -205,14 +205,14 @@ const deliverySteps = [
         <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
           <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div class="space-y-1.5">
-              <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold block">
+              <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#073B3D] font-semibold block">
                 Selected Work
               </span>
               <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
                 Verified Engineering Case Studies
               </h2>
             </div>
-            <a href="/projects" class="text-xs font-mono font-semibold text-[#0F172A] hover:text-[#5E6AD2] transition-colors">
+            <a href="/projects" class="text-xs font-mono font-semibold text-[#0F172A] hover:text-[#073B3D] transition-colors">
               View All Projects &rarr;
             </a>
           </div>

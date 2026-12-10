@@ -1,0 +1,140 @@
+---
+import type { TemplateItem } from "../../lib/templates";
+import { optimizeSanityImage } from "../../lib/optimizeImage";
+
+interface Props {
+  templates: TemplateItem[];
+}
+
+const { templates = [] } = Astro.props;
+const featuredTemplates = (templates || []).slice(0, 3);
+---
+
+{featuredTemplates.length > 0 && (
+  <section id="templates" class="py-16 sm:py-24 bg-[#FFFFFF] border-b border-[#D7DDD5] relative z-10">
+    <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-[#D7DDD5]">
+        <div class="max-w-2xl space-y-3">
+          <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#073B3D] block">
+            07 / PREMIUM TEMPLATES
+          </span>
+          <h2 class="font-grotesk font-bold text-3xl sm:text-4xl lg:text-5xl text-[#142728] tracking-[-0.03em] leading-[1.06]">
+            Production-ready starter kits for ambitious brands.
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            href="/templates"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#073B3D] hover:bg-[#052F31] text-[#F4F1E7] font-grotesk font-semibold text-sm transition-colors"
+          >
+            <span>Browse Storefront</span>
+            <span class="text-[#DCEB39]" aria-hidden="true">→</span>
+          </a>
+          <a
+            href="/contact?intent=template&source=homepage_templates"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F4F1E7] border border-[#D7DDD5] hover:border-[#073B3D] text-[#142728] font-grotesk font-semibold text-sm transition-colors"
+          >
+            <span>Request Customization ↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-7">
+        {featuredTemplates.map((tpl) => {
+          const detailHref = tpl.detailHref || `/templates/${tpl.slug?.current || ""}`;
+          const stack = Array.isArray(tpl.techStack) ? tpl.techStack : Array.isArray(tpl.tags) ? tpl.tags : [];
+          return (
+            <article class="rounded-2xl border border-[#D7DDD5] bg-[#F4F1E7]/65 overflow-hidden flex flex-col justify-between group">
+              <div>
+                <a href={detailHref} class="block aspect-[16/10] bg-[#073B3D] overflow-hidden border-b border-[#D7DDD5]">
+                  {tpl.imageUrl ? (
+                    <img
+                      src={optimizeSanityImage(tpl.imageUrl, 960, 86)}
+                      alt={`${tpl.displayName} template preview`}
+                      loading="lazy"
+                      decoding="async"
+                      class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div class="w-full h-full flex items-center justify-center text-[#F4F1E7]/70 font-mono text-xs">
+                      {tpl.displayName}
+                    </div>
+                  )}
+                </a>
+
+                <div class="p-6 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-mono uppercase tracking-[0.1em] text-[#073B3D] font-semibold">
+                      {tpl.categoryLabel}
+                    </span>
+                    <div class="flex items-baseline gap-2">
+                      {tpl.hasDiscount && tpl.originalPriceLabel && (
+                        <span class="text-xs font-mono text-[#52605D] line-through">{tpl.originalPriceLabel}</span>
+                      )}
+                      <span class="font-grotesk font-bold text-lg text-[#142728]">{tpl.priceLabel}</span>
+                    </div>
+                  </div>
+
+                  <h3 class="font-grotesk font-bold text-2xl text-[#142728]">
+                    <a href={detailHref} class="hover:text-[#073B3D] transition-colors">
+                      {tpl.displayName}
+                    </a>
+                  </h3>
+
+                  <p class="text-sm text-[#52605D] leading-relaxed line-clamp-2">
+                    {tpl.tagline}
+                  </p>
+
+                  {stack.length > 0 && (
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                      {stack.slice(0, 3).map((tech) => (
+                        <span class="px-2 py-0.5 rounded bg-white border border-[#D7DDD5] text-[10px] font-mono text-[#142728]">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div class="px-6 pb-6 pt-3 border-t border-[#D7DDD5] flex flex-wrap items-center justify-between gap-2">
+                <a
+                  href={detailHref}
+                  class="inline-flex items-center gap-1.5 text-sm font-grotesk font-bold text-[#073B3D] hover:underline"
+                >
+                  <span>View Details</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+                <div class="flex items-center gap-3">
+                  {tpl.demoLink && (
+                    <a
+                      href={tpl.demoLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-xs font-mono text-[#52605D] hover:text-[#142728]"
+                    >
+                      Live Demo ↗
+                    </a>
+                  )}
+                  {tpl.gumroadLink && (
+                    <a
+                      href={tpl.gumroadLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-track-event="template_purchase_click"
+                      data-track-label={tpl.displayName}
+                      class="px-3 py-1.5 rounded-lg bg-[#DCEB39] hover:bg-[#C9D82D] text-[#142728] text-xs font-grotesk font-bold transition-colors"
+                    >
+                      Buy ↗
+                    </a>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+)}

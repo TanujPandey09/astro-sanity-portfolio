@@ -4,16 +4,17 @@ import type { ClassifiedProject } from "../../../lib/projects/classification";
 
 interface Props {
   classified: ClassifiedProject;
+  hasStoryProblemSolution?: boolean;
 }
 
-const { classified } = Astro.props;
+const { classified, hasStoryProblemSolution = false } = Astro.props;
 
 const hasProblem = Boolean(classified.businessProblem);
 const hasApproach = Boolean(classified.engineeringApproach);
 const hasContributions = classified.individualContributions.length > 0;
 const hasCapabilities = classified.productCapabilities.length > 0;
-const hasPairs = classified.challengeSolutionPairs.length > 0;
-const hasChallenges = !hasPairs && classified.technicalChallenges.length > 0;
+const hasPairs = !hasStoryProblemSolution && classified.challengeSolutionPairs.length > 0;
+const hasChallenges = !hasPairs && !hasStoryProblemSolution && classified.technicalChallenges.length > 0;
 const hasArchitecture = Boolean(classified.architectureOverview || classified.architectureDiagram);
 const hasDecisions = classified.engineeringDecisions.length > 0;
 const hasOutcomes = classified.verifiedOutcomes.length > 0;
@@ -47,7 +48,7 @@ const nextChapter = () => String(++chapterCounter).padStart(2, "0");
         <div class="lg:col-span-8 space-y-8">
           {hasProblem && (
             <div class="space-y-2.5" data-motion-item>
-              <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-[#5E6AD2] font-semibold">
+              <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-[#073B3D] font-semibold">
                 Business Problem
               </h3>
               <p class="text-base sm:text-[17px] text-slate-700 leading-[1.75]">
@@ -58,7 +59,7 @@ const nextChapter = () => String(++chapterCounter).padStart(2, "0");
 
           {hasApproach && (
             <div class={`space-y-2.5 ${hasProblem ? "pt-6 border-t border-slate-200/70" : ""}`} data-motion-item>
-              <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-[#5E6AD2] font-semibold">
+              <h3 class="text-xs font-mono uppercase tracking-[0.12em] text-[#073B3D] font-semibold">
                 Engineering Approach
               </h3>
               <p class="text-base sm:text-[17px] text-slate-700 leading-[1.75]">
@@ -84,7 +85,7 @@ const nextChapter = () => String(++chapterCounter).padStart(2, "0");
         <ul class="lg:col-span-8 divide-y divide-slate-200/70 border-t border-slate-200/70">
           {classified.individualContributions.map((item, idx) => (
             <li class="py-4 flex items-start gap-4 text-[15px] sm:text-base text-slate-700 leading-[1.68]" data-motion-item>
-              <span class="text-xs font-mono text-[#5E6AD2] font-semibold pt-1 shrink-0">
+              <span class="text-xs font-mono text-[#073B3D] font-semibold pt-1 shrink-0">
                 {String(idx + 1).padStart(2, "0")}
               </span>
               <span>{item}</span>
@@ -130,7 +131,7 @@ const nextChapter = () => String(++chapterCounter).padStart(2, "0");
                 <p class="text-[15px] font-medium text-[#0F172A] leading-relaxed">{pair.challenge}</p>
               </div>
               <div class="space-y-1.5 md:pl-6 md:border-l md:border-slate-200/80">
-                <span class="text-[11px] font-mono uppercase tracking-[0.08em] text-[#5E6AD2] font-semibold block">Solution</span>
+                <span class="text-[11px] font-mono uppercase tracking-[0.08em] text-[#073B3D] font-semibold block">Solution</span>
                 <p class="text-[15px] text-slate-700 leading-relaxed">{pair.solution}</p>
               </div>
             </div>

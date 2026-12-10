@@ -19,9 +19,9 @@ const breadcrumbs = [
   schemaType="CollectionPage"
   breadcrumbs={breadcrumbs}
 >
-  <div class="min-h-screen bg-white text-[#0F172A] selection:bg-[#5E6AD2]/20 overflow-x-clip">
+  <div class="min-h-screen bg-white text-[#0F172A] selection:bg-[#073B3D]/20 overflow-x-clip">
     <!-- Top Dark Header Spacer -->
-    <div class="bg-[#0A0B0E] pt-24 pb-5 border-b border-white/10">
+    <div class="bg-[#073B3D] pt-24 pb-5 border-b border-[#F4F1E7]/15">
       <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-mono text-slate-400">
           <a href="/" class="hover:text-white transition-colors">Home</a>
@@ -35,8 +35,8 @@ const breadcrumbs = [
       <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="max-w-4xl space-y-6" data-motion="mask-reveal">
           <div class="flex items-center gap-2.5" data-motion-line>
-            <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
-            <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2]">
+            <span class="w-5 h-px bg-[#073B3D]" aria-hidden="true"></span>
+            <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#073B3D]">
               Novastaq Studio · {industries.length} Industry Solutions
             </span>
           </div>
@@ -56,11 +56,11 @@ const breadcrumbs = [
           {industries.map((ind, idx) => (
             <article class="group py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start" data-motion-item>
               <div class="lg:col-span-4 space-y-2">
-                <span class="text-xs font-mono text-[#5E6AD2] font-semibold">
+                <span class="text-xs font-mono text-[#073B3D] font-semibold">
                   {String(idx + 1).padStart(2, "0")} · {ind.heroEyebrow}
                 </span>
                 <h2 class="font-grotesk font-bold text-2xl sm:text-[26px] text-[#0F172A] tracking-[-0.025em]">
-                  <a href={`/industries/${ind.slug}`} class="hover:text-[#5E6AD2] transition-colors">
+                  <a href={`/industries/${ind.slug}`} class="hover:text-[#073B3D] transition-colors">
                     {ind.name}
                   </a>
                 </h2>
@@ -80,7 +80,7 @@ const breadcrumbs = [
               <div class="lg:col-span-2 flex lg:justify-end">
                 <a
                   href={`/industries/${ind.slug}`}
-                  class="inline-flex items-center gap-1.5 min-h-[42px] px-5 py-2 rounded-xl border border-slate-300 group-hover:border-[#5E6AD2] group-hover:bg-[#5E6AD2] text-[#0F172A] group-hover:text-white font-grotesk font-semibold text-xs transition-colors"
+                  class="inline-flex items-center gap-1.5 min-h-[42px] px-5 py-2 rounded-xl border border-slate-300 group-hover:border-[#5E6AD2] group-hover:bg-[#073B3D] text-[#0F172A] group-hover:text-white font-grotesk font-semibold text-xs transition-colors"
                 >
                   <span>Explore</span>
                   <span aria-hidden="true">&rarr;</span>

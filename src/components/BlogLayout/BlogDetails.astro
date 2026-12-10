@@ -37,15 +37,13 @@ const formattedDate = detailsData?._createdAt
 const tags = Array.isArray(detailsData?.tags) ? detailsData.tags : [];
 ---
 
-<div class="relative min-h-screen selection:bg-accent-primary/30 overflow-hidden">
-  <PremiumBackground />
-
-  <main class="mx-auto w-full max-w-[1440px] px-4 md:px-10 pt-28 pb-24 md:pt-36 md:pb-32 relative z-10">
-    <!-- Top Studio Breadcrumb Bar -->
-    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4 pb-6 mb-10 border-b border-black/[0.08] font-mono text-xs text-slate-500">
+<div class="relative min-h-screen bg-[#F4F1E7] selection:bg-[#DCEB39]/40 overflow-x-clip">
+  <div class="mx-auto w-full max-w-[1440px] px-4 md:px-10 pt-28 pb-24 md:pt-36 md:pb-32 relative z-10">
+    <!-- Top Editorial Breadcrumb Bar -->
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4 pb-6 mb-10 border-b border-[#D7DDD5] font-mono text-xs text-[#52605D]">
       <a
         href="/blogs"
-        class="inline-flex items-center gap-2 text-[#0F172A] hover:text-accent-primary transition-colors font-medium"
+        class="inline-flex items-center gap-2 text-[#142728] hover:text-[#073B3D] transition-colors font-semibold"
       >
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -55,7 +53,7 @@ const tags = Array.isArray(detailsData?.tags) ? detailsData.tags : [];
 
       <div class="flex items-center gap-3">
         {detailsData?.Category && (
-          <span class="px-2.5 py-1 rounded-md bg-indigo-50 border border-indigo-500/20 text-[#5E6AD2] font-semibold">
+          <span class="px-2.5 py-1 rounded-md bg-[#E9EDE4] border border-[#D7DDD5] text-[#073B3D] font-semibold">
             {detailsData.Category}
           </span>
         )}
@@ -65,7 +63,7 @@ const tags = Array.isArray(detailsData?.tags) ? detailsData.tags : [];
 
     <!-- Article Header -->
     <header class="max-w-5xl mx-auto mb-12 md:mb-16">
-      <h1 class="font-grotesk text-3xl sm:text-5xl md:text-6xl font-bold text-[#0F172A] tracking-[-0.03em] leading-[1.08] mb-8">
+      <h1 class="font-grotesk text-3xl sm:text-5xl md:text-6xl font-bold text-[#142728] tracking-[-0.03em] leading-[1.06] mb-8">
         {detailsData?.projectName || "Engineering Deep Dive"}
       </h1>
 
@@ -102,7 +100,7 @@ const tags = Array.isArray(detailsData?.tags) ? detailsData.tags : [];
 
     <!-- Main Content & Sidebar Grid -->
     <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-      <article class="lg:col-span-8 space-y-10">
+      <article class="lg:col-span-8 space-y-10 max-w-[68ch]">
         {coverImage && (
           <div class="rounded-[22px] p-1.5 bg-white border border-black/[0.08] shadow-sm">
             <div class="rounded-[16px] overflow-hidden border border-black/[0.06] bg-slate-100">
@@ -192,7 +190,7 @@ const tags = Array.isArray(detailsData?.tags) ? detailsData.tags : [];
         </div>
       </aside>
     </div>
-  </main>
+  </div>
 </div>
 
 <style>

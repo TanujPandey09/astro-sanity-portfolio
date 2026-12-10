@@ -18,7 +18,7 @@ const colTwo = [
 ];
 ---
 
-<footer class="relative pt-16 sm:pt-24 md:pt-32 pb-8 border-t border-white/10 bg-[#0A0B0E] text-white overflow-hidden">
+<footer class="relative pt-16 sm:pt-24 md:pt-32 pb-8 border-t border-[#F4F1E7]/15 bg-[#073B3D] text-[#F4F1E7] overflow-hidden">
   <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
     
     <!-- 1. TOP STATUS & CTA STRIP (Arshawn Arbabi Style) -->
@@ -36,10 +36,10 @@ const colTwo = [
             />
           </div>
           <div>
-            <span class="font-grotesk font-bold text-base tracking-[-0.02em] text-white block">
-              TANUJ PANDEY<span class="text-[#828FFF]">.</span>
+            <span class="font-grotesk font-bold text-base tracking-[-0.02em] text-[#F4F1E7] block">
+              TANUJ PANDEY<span class="text-[#DCEB39]">.</span>
             </span>
-            <span class="text-xs font-mono text-slate-300">Full-Stack Architect &amp; AI Engineer</span>
+            <span class="text-xs font-mono text-[#F4F1E7]/75">Full-Stack Architect &amp; AI Engineer</span>
           </div>
         </a>
         <p class="text-xs sm:text-sm text-slate-300 max-w-md font-sans">
@@ -50,8 +50,8 @@ const colTwo = [
       <!-- Right: Availability & Action Button -->
       <div class="flex flex-col sm:flex-row sm:items-center gap-4">
         <div class="text-left sm:text-right">
-          <span class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400">
-            <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+          <span class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#DCEB39]">
+            <span class="w-2 h-2 rounded-full bg-[#DCEB39] animate-pulse"></span>
             TAKING ON SELECT PROJECTS
           </span>
           <span class="block text-xs font-mono text-slate-300 mt-0.5">India &amp; Worldwide · Remote</span>
@@ -61,7 +61,7 @@ const colTwo = [
           href="/contact"
           data-track-event="project_cta_click"
           data-track-location="footer_cta"
-          class="magnetic-btn group inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full bg-white text-[#0A0B0E] font-grotesk font-bold text-xs uppercase tracking-wider hover:bg-slate-200 transition-all duration-300 shadow-lg active:scale-95"
+          class="magnetic-btn group inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full bg-[#DCEB39] text-[#142728] font-grotesk font-bold text-xs uppercase tracking-wider hover:bg-[#C9D82D] transition-all duration-300 shadow-lg active:scale-95"
         >
           <span>Get In Touch</span>
           <span class="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 font-bold">↗</span>
@@ -103,104 +103,38 @@ const colTwo = [
           <li>
             <a href="https://github.com/TanujPandey09" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs sm:text-sm font-grotesk font-medium uppercase tracking-[0.05em] text-slate-300 hover:text-white transition-colors">
               <span>GITHUB</span>
-              <span class="text-accent-primary">↗</span>
+              <span class="text-[#DCEB39]">↗</span>
             </a>
           </li>
           <li>
             <a href="https://www.linkedin.com/in/tanujdev/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs sm:text-sm font-grotesk font-medium uppercase tracking-[0.05em] text-slate-300 hover:text-white transition-colors">
               <span>LINKEDIN</span>
-              <span class="text-accent-primary">↗</span>
+              <span class="text-[#DCEB39]">↗</span>
             </a>
           </li>
           <li>
             <a href="mailto:tanujp09@gmail.com" class="inline-flex items-center gap-2 text-xs sm:text-sm font-grotesk font-medium uppercase tracking-[0.05em] text-slate-300 hover:text-white transition-colors">
               <span>EMAIL</span>
-              <span class="text-accent-primary">↗</span>
+              <span class="text-[#DCEB39]">↗</span>
             </a>
           </li>
         </ul>
       </div>
     </div>
 
-    <!-- 3. FULL MONUMENTAL GRADIENT + INTERACTIVE SPOTLIGHT SIGNATURE TYPOGRAPHY -->
-    <div id="footer-wordmark-stage" class="relative py-10 sm:py-14 select-none overflow-x-clip cursor-default">
-      <div class="footer-giant-wordmark relative w-full text-center">
-        <!-- Base layer with subtle continuous Linear Indigo + White shimmer sweep -->
-        <span class="footer-wordmark-base block w-full font-grotesk font-black text-[clamp(2.2rem,9.6vw,7.75rem)] tracking-[-0.045em] leading-[1.02] uppercase whitespace-nowrap bg-clip-text text-transparent">
-          Tanuj Pandey
-        </span>
-        <!-- Cursor-tracking React Bits Spotlight layer illuminating letters under pointer -->
-        <span
-          aria-hidden="true"
-          class="footer-wordmark-spotlight pointer-events-none absolute inset-0 block w-full font-grotesk font-black text-[clamp(2.2rem,9.6vw,7.75rem)] tracking-[-0.045em] leading-[1.02] uppercase whitespace-nowrap bg-clip-text text-transparent opacity-0 transition-opacity duration-300"
-        >
-          Tanuj Pandey
-        </span>
+    <!-- 3. COMPACT NOVASTAQ RELATIONSHIP & LEGAL ROW (Zero oversized decorative text) -->
+    <div class="pt-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs font-mono text-[#F4F1E7]/75">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span>&copy; {currentYear} Tanuj Pandey.</span>
+        <span class="text-[#F4F1E7]/35">·</span>
+        <span>Founder of <a href="/agency" class="text-[#DCEB39] hover:underline font-semibold">Novastaq Studio</a></span>
       </div>
-    </div>
-
-    <!-- 4. BOTTOM COPYRIGHT METADATA STRIP -->
-    <div class="pt-8 border-t border-white/[0.1] flex flex-col sm:flex-row justify-between items-center gap-4 text-[11px] font-mono uppercase tracking-[0.08em] text-slate-300">
-      <span>&copy; {currentYear} TANUJ PANDEY. ALL RIGHTS RESERVED.</span>
-      <span>[ ASTRO 5 · SANITY CMS · FULL-STACK ]</span>
+      <div class="flex flex-wrap items-center gap-4 text-[11px] uppercase tracking-[0.06em]">
+        <a href="/privacy-policy" class="hover:text-[#F4F1E7] transition-colors">Privacy</a>
+        <a href="/terms" class="hover:text-[#F4F1E7] transition-colors">Terms</a>
+        <a href="/sitemap.xml" class="hover:text-[#F4F1E7] transition-colors">Sitemap</a>
+      </div>
     </div>
 
   </div>
 </footer>
-
-<style>
-  @keyframes footerShineSweep {
-    0% { background-position: 140% center; }
-    100% { background-position: -140% center; }
-  }
-
-  .footer-wordmark-base {
-    background-image: linear-gradient(
-      110deg,
-      rgba(255, 255, 255, 0.78) 25%,
-      #ffffff 42%,
-      #828fff 50%,
-      rgba(94, 106, 210, 0.75) 58%,
-      rgba(255, 255, 255, 0.78) 76%
-    );
-    background-size: 240% 100%;
-    animation: footerShineSweep 7.5s linear infinite;
-  }
-
-  .footer-wordmark-spotlight {
-    background-image: radial-gradient(
-      260px circle at var(--fx, 50%) var(--fy, 50%),
-      #ffffff 0%,
-      #828fff 38%,
-      transparent 75%
-    );
-  }
-
-  #footer-wordmark-stage:hover .footer-wordmark-spotlight {
-    opacity: 1;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .footer-wordmark-base {
-      animation: none;
-      background-image: linear-gradient(to bottom, #ffffff, #cbd5e1 65%, rgba(94, 106, 210, 0.65));
-    }
-  }
-</style>
-
-<script>
-  const bindFooterWordmarkSpotlight = () => {
-    const stage = document.getElementById("footer-wordmark-stage");
-    if (!stage || stage.dataset.bound === "true") return;
-    stage.dataset.bound = "true";
-
-    stage.addEventListener("pointermove", (e: PointerEvent) => {
-      const rect = stage.getBoundingClientRect();
-      stage.style.setProperty("--fx", `${e.clientX - rect.left}px`);
-      stage.style.setProperty("--fy", `${e.clientY - rect.top}px`);
-    });
-  };
-
-  bindFooterWordmarkSpotlight();
-  document.addEventListener("astro:page-load", bindFooterWordmarkSpotlight);
-</script>

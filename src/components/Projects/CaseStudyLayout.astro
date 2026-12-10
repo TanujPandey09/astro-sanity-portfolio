@@ -69,12 +69,15 @@ const ctaEyebrow =
 const storyModules = Array.isArray((detailsData as any)?.storyModules)
   ? (detailsData as any).storyModules
   : [];
+const hasStoryProblemSolution = storyModules.some(
+  (m: any) => m?._type === "problemSolutionModule" && Array.isArray(m?.pairs) && m.pairs.length > 0
+);
 const productTheme = (detailsData as any)?.productTheme || null;
 ---
 
-<div class="relative min-h-screen bg-white text-[#0F172A] selection:bg-[#5E6AD2]/20 overflow-x-clip">
-  <!-- Top Dark Header Spacer Band (coordinated with ENG-05 & /projects) -->
-  <div class="bg-[#0A0B0E] pt-24 pb-5 border-b border-white/10">
+<div class="relative min-h-screen bg-[#F4F1E7] text-[#142728] selection:bg-[#DCEB39]/40 overflow-x-clip">
+  <!-- Top Petrol Header Spacer Band -->
+  <div class="bg-[#073B3D] pt-24 pb-5 border-b border-[#F4F1E7]/15">
     <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
       <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400">
         <a href="/" class="hover:text-white transition-colors">Home</a>
@@ -106,7 +109,7 @@ const productTheme = (detailsData as any)?.productTheme || null;
 
     <StoryRenderer modules={storyModules} theme={productTheme} />
 
-    <ProjectCaseStudyBody classified={classified} />
+    <ProjectCaseStudyBody classified={classified} hasStoryProblemSolution={hasStoryProblemSolution} />
 
     <ProjectEditorialNotes
       classified={classified}

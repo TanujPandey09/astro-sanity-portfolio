@@ -1,0 +1,170 @@
+---
+// Section 04: Engineering Expertise — Interactive 4-Layer Architecture Visualizer
+const layers = [
+  {
+    id: "frontend",
+    num: "01",
+    name: "Frontend & UI Architecture",
+    summary: "Server-rendered HTML with selective island hydration, accessible design tokens, and restrained GSAP motion.",
+    details: [
+      "Astro 5 Islands & Next.js 15/16 App Router",
+      "TypeScript-strict component primitives & Tailwind CSS",
+      "WCAG 2.2 AA contrast, keyboard UX & reduced-motion fallbacks",
+    ],
+    tech: ["Astro 5", "Next.js", "React 19", "TypeScript", "Tailwind CSS", "GSAP"],
+  },
+  {
+    id: "backend",
+    num: "02",
+    name: "Backend, APIs & Multi-Tenancy",
+    summary: "Tenant-scoped API routes, role-based access control, idempotent webhooks, and real-time state sync.",
+    details: [
+      "REST & server actions with Zod input validation",
+      "Auth.js / OAuth2 & tenant membership enforcement",
+      "Socket.IO live state updates & rate-limited endpoints",
+    ],
+    tech: ["Node.js", "Express", "Auth.js", "Socket.IO", "Zod", "Webhooks"],
+  },
+  {
+    id: "data",
+    num: "03",
+    name: "Databases & Content Modeling",
+    summary: "Relational PostgreSQL schemas paired with headless Sanity CMS documents for zero-duplication publishing.",
+    details: [
+      "PostgreSQL with Prisma ORM / Drizzle ORM & Row-Level Security",
+      "Sanity Studio schemas, GROQ projections & Portable Text",
+      "Draft-first preview pipelines & CDN cache invalidation",
+    ],
+    tech: ["PostgreSQL", "Supabase RLS", "Prisma", "Drizzle", "Sanity CMS", "GROQ"],
+  },
+  {
+    id: "ai-deploy",
+    num: "04",
+    name: "AI / LLM Systems & Edge Delivery",
+    summary: "Schema-validated multi-provider LLM orchestration, regional OCR pipelines, and global Netlify / Vercel edge SSR.",
+    details: [
+      "OpenAI, Anthropic Claude, Google Gemini & Perplexity adapters",
+      "Encrypted BYOK key storage & automatic provider failover",
+      "Netlify SSR functions, Vercel edge caching & technical SEO",
+    ],
+    tech: ["Multi-LLM", "RAG", "Sanity MCP", "Netlify", "Vercel", "Playwright"],
+  },
+];
+---
+
+<section id="engineering-expertise" class="py-16 sm:py-24 bg-[#FFFFFF] border-b border-[#D7DDD5] relative z-10">
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl space-y-3 mb-10">
+      <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#073B3D] block">
+        04 / ENGINEERING EXPERTISE
+      </span>
+      <h2 class="font-grotesk font-bold text-3xl sm:text-4xl lg:text-5xl text-[#142728] tracking-[-0.03em] leading-[1.06]">
+        How I architect software from database to browser.
+      </h2>
+    </div>
+
+    <div
+      data-arch-explorer
+      class="rounded-3xl bg-[#073B3D] text-[#F4F1E7] p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+    >
+      <!-- Left: Interactive Layer Stack -->
+      <div class="lg:col-span-5 space-y-3">
+        <div class="text-[11px] font-mono uppercase tracking-[0.12em] text-[#DCEB39] font-semibold mb-2">
+          SELECT AN ARCHITECTURE LAYER
+        </div>
+        {layers.map((layer, idx) => (
+          <button
+            type="button"
+            data-arch-tab={idx}
+            aria-pressed={idx === 0 ? "true" : "false"}
+            class={`w-full text-left rounded-2xl p-4 border transition-all cursor-pointer ${
+              idx === 0
+                ? "bg-[#10494B] border-[#DCEB39] text-[#F4F1E7]"
+                : "bg-[#052F31]/70 border-[#F4F1E7]/15 text-[#F4F1E7]/85 hover:border-[#DCEB39]/50"
+            }`}
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs text-[#DCEB39] font-bold">{layer.num}</span>
+              <span class="text-[11px] font-mono text-[#F4F1E7]/60">{layer.tech.slice(0, 2).join(" · ")}</span>
+            </div>
+            <div class="font-grotesk font-bold text-lg mt-1">{layer.name}</div>
+          </button>
+        ))}
+      </div>
+
+      <!-- Right: Layer Diagram + Active Implementation Details -->
+      <div class="lg:col-span-7 rounded-2xl bg-[#10494B] border border-[#F4F1E7]/15 p-6 sm:p-8 space-y-6">
+        <!-- Connected Systems SVG -->
+        <svg viewBox="0 0 520 72" class="w-full h-auto" fill="none" aria-hidden="true">
+          <line x1="65" y1="36" x2="455" y2="36" stroke="rgba(244,241,231,0.28)" stroke-width="2" />
+          <rect x="12" y="16" width="106" height="40" rx="10" fill="#073B3D" stroke="#DCEB39" stroke-width="1.3" />
+          <text x="65" y="40" fill="#F4F1E7" font-family="JetBrains Mono" font-size="10" text-anchor="middle">FRONTEND UI</text>
+          <rect x="142" y="16" width="106" height="40" rx="10" fill="#073B3D" stroke="rgba(244,241,231,0.35)" />
+          <text x="195" y="40" fill="#F4F1E7" font-family="JetBrains Mono" font-size="10" text-anchor="middle">API / AUTH</text>
+          <rect x="272" y="16" width="106" height="40" rx="10" fill="#073B3D" stroke="rgba(244,241,231,0.35)" />
+          <text x="325" y="40" fill="#F4F1E7" font-family="JetBrains Mono" font-size="10" text-anchor="middle">DB / SANITY</text>
+          <rect x="402" y="16" width="106" height="40" rx="10" fill="#DCEB39" />
+          <text x="455" y="40" fill="#142728" font-family="JetBrains Mono" font-size="10" font-weight="700" text-anchor="middle">AI &amp; EDGE</text>
+        </svg>
+
+        {layers.map((layer, idx) => (
+          <div data-arch-pane={idx} class={idx === 0 ? "space-y-5" : "hidden space-y-5"}>
+            <div>
+              <span class="text-xs font-mono text-[#DCEB39] uppercase tracking-[0.1em] font-semibold">
+                LAYER {layer.num}
+              </span>
+              <h3 class="font-grotesk font-bold text-2xl text-[#F4F1E7] mt-1">{layer.name}</h3>
+              <p class="text-sm sm:text-base text-[#F4F1E7]/85 mt-2 leading-relaxed">{layer.summary}</p>
+            </div>
+
+            <ul class="space-y-2.5 border-t border-[#F4F1E7]/15 pt-4">
+              {layer.details.map((d) => (
+                <li class="flex items-start gap-2.5 text-sm text-[#F4F1E7]/90">
+                  <span class="text-[#DCEB39] font-mono shrink-0">→</span>
+                  <span>{d}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div class="flex flex-wrap gap-2 pt-2">
+              {layer.tech.map((t) => (
+                <span class="px-2.5 py-1 rounded-md bg-[#073B3D] border border-[#F4F1E7]/15 text-[11px] font-mono text-[#DCEB39]">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function initArchExplorer() {
+    document.querySelectorAll<HTMLElement>("[data-arch-explorer]").forEach((root) => {
+      if (root.dataset.bound === "true") return;
+      root.dataset.bound = "true";
+
+      const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-arch-tab]"));
+      const panes = Array.from(root.querySelectorAll<HTMLElement>("[data-arch-pane]"));
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener("click", () => {
+          tabs.forEach((t, i) => {
+            const active = i === idx;
+            t.setAttribute("aria-pressed", active ? "true" : "false");
+            t.classList.toggle("bg-[#10494B]", active);
+            t.classList.toggle("border-[#DCEB39]", active);
+            t.classList.toggle("bg-[#052F31]/70", !active);
+            t.classList.toggle("border-[#F4F1E7]/15", !active);
+          });
+          panes.forEach((p, i) => p.classList.toggle("hidden", i !== idx));
+        });
+      });
+    });
+  }
+
+  initArchExplorer();
+  document.addEventListener("astro:page-load", initArchExplorer);
+</script>

@@ -53,26 +53,26 @@ const whatsappHref = buildWhatsAppHref(whatsappText);
 
 <section
   id={sectionId}
-  class="py-16 sm:py-20 bg-[#FAFAFB] border-t border-slate-200/80 relative z-10"
+  class="py-16 sm:py-20 bg-[#F4F1E7] border-t border-[#D7DDD5] relative z-10"
 >
   <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="rounded-2xl border border-slate-200/90 bg-white px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
+    <div class="rounded-2xl border border-[#D7DDD5] bg-white px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
         <div class="max-w-2xl space-y-3.5">
           {eyebrow && (
             <div class="flex items-center gap-2.5">
-              <span class="w-5 h-px bg-[#5E6AD2]" aria-hidden="true"></span>
-              <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2]">
+              <span class="w-5 h-px bg-[#073B3D]" aria-hidden="true"></span>
+              <span class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#073B3D]">
                 {eyebrow}
               </span>
             </div>
           )}
 
-          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl lg:text-4xl tracking-[-0.03em] leading-[1.12] text-[#0F172A]">
+          <h2 class="font-grotesk font-bold text-2xl sm:text-3xl lg:text-4xl tracking-[-0.03em] leading-[1.12] text-[#142728]">
             {heading}
           </h2>
 
-          <p class="text-base text-slate-600 leading-[1.65]">
+          <p class="text-base text-[#52605D] leading-[1.65]">
             {description}
           </p>
         </div>
@@ -83,10 +83,10 @@ const whatsappHref = buildWhatsAppHref(whatsappText);
             data-track-event="project_cta_click"
             data-track-location={trackLocation}
             data-track-label={primaryLabel}
-            class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-lg bg-[#5E6AD2] hover:bg-[#4854B8] text-white font-grotesk font-semibold text-sm transition-colors"
+            class="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-xl bg-[#073B3D] hover:bg-[#052F31] text-[#F4F1E7] font-grotesk font-semibold text-sm transition-colors"
           >
             <span>{primaryLabel}</span>
-            <span aria-hidden="true">&rarr;</span>
+            <span aria-hidden="true" class="text-[#DCEB39]">&rarr;</span>
           </a>
 
           {secondaryType === "whatsapp" && (
@@ -97,7 +97,7 @@ const whatsappHref = buildWhatsAppHref(whatsappText);
               data-track-event="whatsapp_click"
               data-track-location={trackLocation}
               data-track-label={secondaryLabel || "WhatsApp"}
-              class="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-lg border border-slate-300 bg-white hover:border-[#5E6AD2] hover:text-[#5E6AD2] text-[#0F172A] font-grotesk font-semibold text-sm transition-colors"
+              class="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-xl border border-[#D7DDD5] bg-[#F4F1E7] hover:border-[#073B3D] text-[#142728] font-grotesk font-semibold text-sm transition-colors"
             >
               <span>{secondaryLabel || "WhatsApp"}</span>
             </a>
@@ -109,7 +109,7 @@ const whatsappHref = buildWhatsAppHref(whatsappText);
               data-track-event="email_click"
               data-track-location={trackLocation}
               data-track-label={secondaryLabel || CONTACT_INFO.email}
-              class="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-lg border border-slate-300 bg-white hover:border-[#5E6AD2] hover:text-[#5E6AD2] text-[#0F172A] font-grotesk font-semibold text-sm transition-colors"
+              class="inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-3 rounded-xl border border-[#D7DDD5] bg-[#F4F1E7] hover:border-[#073B3D] text-[#142728] font-grotesk font-semibold text-sm transition-colors"
             >
               <span>{secondaryLabel || "Email Directly"}</span>
             </a>

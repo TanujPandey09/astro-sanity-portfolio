@@ -10,9 +10,11 @@ import { fetchAllIndustries, fetchIndustryBySlug } from "../../lib/industries";
 import { fetchServiceBySlug } from "../../lib/services";
 import { resolvePageSeo } from "../../lib/seo/resolveSeo";
 import { buildContactHref } from "../../lib/contact/config";
+import { isPreviewActive, getPreviewSanityClient } from "../../lib/sanity/preview";
 
 const slug = String(Astro.params.slug || "").replace(/^\/+|\/+$/g, "");
-const industry = await fetchIndustryBySlug(slug);
+const previewClient = isPreviewActive(Astro) ? getPreviewSanityClient() : null;
+const industry = await fetchIndustryBySlug(slug, previewClient);
 
 if (!industry) {
   Astro.response.status = 404;

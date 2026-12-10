@@ -9,6 +9,7 @@ import Layout from "../layouts/Layout.astro";
 import NovaStackHeader from "../components/Agency/NovaStackHeader.astro";
 import NovaStackHero from "../components/Agency/NovaStackHero.astro";
 import NovaStackServices from "../components/Agency/NovaStackServices.astro";
+import NovaStackHeadlessShowcase from "../components/Agency/NovaStackHeadlessShowcase.astro";
 import NovaStackWork from "../components/Agency/NovaStackWork.astro";
 import NovaStackProcess from "../components/Agency/NovaStackProcess.astro";
 import NovaStackModels from "../components/Agency/NovaStackModels.astro";
@@ -297,10 +298,10 @@ const breadcrumbs = [
   hideDefaultFooter={true}
   isAgency={true}
 >
-  <!-- Dedicated Agency Container: Novastaq ENG-09-R6 Palette (Deep-Violet #0E061F, Ultraviolet #7C3AED, Acid-Lime #C8FF2E, Pure #FFFFFF) -->
-  <div class="agency-page w-full min-h-screen bg-white text-[#0E061F] font-sans selection:bg-[#7C3AED]/20 selection:text-[#0E061F]">
+  <!-- Dedicated Agency Container: Novastaq ENG-13 Petrol & Citron Palette -->
+  <div class="agency-page w-full min-h-screen bg-[#F4F1E7] text-[#142728] font-sans selection:bg-[#DCEB39]/40 selection:text-[#142728]">
     <!-- Top Scroll Progress Bar -->
-    <div id="agency-scroll-progress" class="fixed top-0 left-0 h-[2px] w-0 bg-[#C8FF2E] z-[60] pointer-events-none transition-[width] duration-75"></div>
+    <div id="agency-scroll-progress" class="fixed top-0 left-0 h-[2px] w-0 bg-[#DCEB39] z-[60] pointer-events-none transition-[width] duration-75"></div>
 
     <!-- Section 1: Navigation Header -->
     <NovaStackHeader
@@ -321,6 +322,9 @@ const breadcrumbs = [
 
       <!-- Section 2: Core Services (Sanity-Configurable Services & Custom Mockups) -->
       <NovaStackServices sanityServices={sanityServices} />
+
+      <!-- Section 2b: Verified Headless CMS & Sanity MCP Showcase -->
+      <NovaStackHeadlessShowcase />
 
       <!-- Section 3: Selected Work & Case Studies (100% Sanity-Driven) -->
       <NovaStackWork

@@ -10,9 +10,11 @@ import { fetchServiceBySlug } from "../../lib/services";
 import { resolvePageSeo } from "../../lib/seo/resolveSeo";
 import { buildContactHref } from "../../lib/contact/config";
 import { optimizeSanityImage } from "../../lib/optimizeImage";
+import { isPreviewActive, getPreviewSanityClient } from "../../lib/sanity/preview";
 
 const slug = String(Astro.params.slug || "").replace(/^\/+|\/+$/g, "");
-const service = await fetchServiceBySlug(slug);
+const previewClient = isPreviewActive(Astro) ? getPreviewSanityClient() : null;
+const service = await fetchServiceBySlug(slug, previewClient);
 
 if (!service) {
   Astro.response.status = 404;

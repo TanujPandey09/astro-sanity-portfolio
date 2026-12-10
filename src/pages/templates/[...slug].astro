@@ -10,10 +10,12 @@ import TemplateCard from "../../components/TemplateCard.astro";
 import ContactCTA from "../../components/Contact/ContactCTA.astro";
 import { fetchAllTemplates, fetchTemplateBySlug, type TemplateFaqItem, type TemplateItem } from "../../lib/templates";
 import { resolvePageSeo } from "../../lib/seo/resolveSeo";
+import { isPreviewActive, getPreviewSanityClient } from "../../lib/sanity/preview";
 
 const rawSlug = Astro.params.slug || "";
 const cleanSlug = rawSlug.replace(/^\/+|\/+$/g, "");
-const template: TemplateItem | null = await fetchTemplateBySlug(cleanSlug);
+const previewClient = isPreviewActive(Astro) ? getPreviewSanityClient() : null;
+const template: TemplateItem | null = await fetchTemplateBySlug(cleanSlug, previewClient);
 
 if (!template) {
   Astro.response.status = 404;

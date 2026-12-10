@@ -1,0 +1,88 @@
+---
+// Verified Headless CMS & Sanity MCP Showcase (ENG-13 + CMS-AUTO-02 Evidence)
+const stages = [
+  {
+    num: "01 · MANAGE",
+    title: "Sanity Studio Schemas",
+    detail: "Structured schemas for Projects, Templates, Services, Industries, SEO, productTheme, and 5 reusable storyModules.",
+    highlight: false,
+  },
+  {
+    num: "02 · AI ASSIST",
+    title: "Sanity MCP Operations",
+    detail: "Official Sanity MCP draft mutations validated against local schemas with revision checks (ifRevisionId) and zero auto-publish.",
+    highlight: false,
+  },
+  {
+    num: "03 · APPROVE",
+    title: "Human Editorial Review",
+    detail: "Authenticated draft preview bypasses CDN caching with noindex protection until explicit founder sign-off in Studio.",
+    highlight: false,
+  },
+  {
+    num: "04 · RENDER",
+    title: "Astro 5 SSR & StoryRenderer",
+    detail: "Shared GROQ projections render scoped product themes and storytelling modules on Netlify without per-project components.",
+    highlight: true,
+  },
+];
+---
+
+<section id="headless-cms" class="ns-section bg-[#073B3D] text-[#F4F1E7] border-y border-[#F4F1E7]/15">
+  <div class="ns-container">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+      <div class="max-w-2xl space-y-3">
+        <span class="ns-mono-label text-[#DCEB39] font-semibold block">
+          VERIFIED ARCHITECTURE · HEADLESS CMS + AI MCP PIPELINE
+        </span>
+        <h2 class="font-grotesk font-bold text-3xl sm:text-4xl tracking-[-0.03em] text-[#F4F1E7] leading-[1.1]">
+          Structured content operations without frontend bottlenecks.
+        </h2>
+      </div>
+      <p class="text-sm sm:text-base text-[#F4F1E7]/80 max-w-md leading-relaxed">
+        Proven in production across 10 CMS documents (9 projects + 1 commercial template) with 0 schema errors and full draft-first editorial control.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {stages.map((st) => (
+        <div
+          class={`rounded-2xl p-5 border transition-colors ${
+            st.highlight
+              ? "bg-[#DCEB39] text-[#142728] border-[#DCEB39]"
+              : "bg-[#10494B] text-[#F4F1E7] border-[#F4F1E7]/15"
+          }`}
+        >
+          <span
+            class={`block text-[11px] font-mono uppercase tracking-[0.12em] font-semibold ${
+              st.highlight ? "text-[#142728]" : "text-[#DCEB39]"
+            }`}
+          >
+            {st.num}
+          </span>
+          <h3 class="font-grotesk font-bold text-lg mt-2">{st.title}</h3>
+          <p
+            class={`text-sm mt-2 leading-relaxed ${
+              st.highlight ? "text-[#142728]/90" : "text-[#F4F1E7]/80"
+            }`}
+          >
+            {st.detail}
+          </p>
+        </div>
+      ))}
+    </div>
+
+    <div class="mt-8 pt-6 border-t border-[#F4F1E7]/15 flex flex-wrap items-center justify-between gap-4">
+      <span class="text-xs font-mono text-[#F4F1E7]/75">
+        Content Management → AI-Assisted Editing → Editorial Approval → Astro 5 SSR Rendering
+      </span>
+      <a
+        href="/projects/tanujbuilds-astro-sanity-portfolio"
+        class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#DCEB39] hover:underline"
+      >
+        <span>Read TanujBuilds Architecture Case Study</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>

@@ -20,7 +20,7 @@ const lastIdx = Math.max(0, stages.length - 1);
   >
     <div class="max-w-3xl mb-8 space-y-2.5" data-motion={module.motionPreset === "none" ? undefined : "mask-reveal"}>
       {module.kicker && (
-        <p class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#5E6AD2]">
+        <p class="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#073B3D]">
           {module.kicker}
         </p>
       )}
@@ -55,7 +55,7 @@ const lastIdx = Math.max(0, stages.length - 1);
           value={lastIdx}
           data-comp-range
           aria-label={`Select stage for ${module.heading}`}
-          class="w-full accent-[#5E6AD2] cursor-pointer"
+          class="w-full accent-[var(--prod-accent,#DCEB39)] cursor-pointer"
         />
       </div>
 

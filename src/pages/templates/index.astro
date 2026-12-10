@@ -104,7 +104,7 @@ const verifiedBenefits = [
   jsonLd={[itemList, templatesFaqJsonLd]}
   breadcrumbs={breadcrumbs}
 >
-  <div class="min-h-screen bg-white text-[#0F172A] selection:bg-[#5E6AD2]/20 overflow-x-clip">
+  <div class="min-h-screen bg-white text-[#0F172A] selection:bg-[#073B3D]/20 overflow-x-clip">
     <!-- 1. Editorial Storefront Hero -->
     <StorefrontHero featuredTemplate={featuredTemplate} totalCount={templates.length} />
 
@@ -133,7 +133,7 @@ const verifiedBenefits = [
                 type="button"
                 data-filter={cat.filterKey}
                 aria-pressed="false"
-                class="filter-btn min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:border-[#5E6AD2] hover:text-[#5E6AD2] transition-colors cursor-pointer"
+                class="filter-btn min-h-[38px] px-4 py-1.5 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:border-[#5E6AD2] hover:text-[#073B3D] transition-colors cursor-pointer"
               >
                 {cat.label} ({cat.count})
               </button>
@@ -218,7 +218,7 @@ const verifiedBenefits = [
           <button
             type="button"
             id="reset-templates-filter"
-            class="mt-2 inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-[#5E6AD2] text-white text-xs font-grotesk font-semibold transition-colors cursor-pointer"
+            class="mt-2 inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-lg bg-[#0F172A] hover:bg-[#073B3D] text-white text-xs font-grotesk font-semibold transition-colors cursor-pointer"
           >
             Reset Filters
           </button>
@@ -230,7 +230,7 @@ const verifiedBenefits = [
     <section class="py-14 sm:py-16 bg-white border-y border-slate-200/80">
       <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="max-w-2xl mb-10 space-y-2">
-          <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold block">
+          <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#073B3D] font-semibold block">
             Built for Production Teams
           </span>
           <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
@@ -257,7 +257,7 @@ const verifiedBenefits = [
     <section class="py-14 sm:py-16 bg-[#FAFAFB]">
       <div class="mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8">
         <div class="mb-8 space-y-2">
-          <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#5E6AD2] font-semibold block">
+          <span class="text-xs font-mono uppercase tracking-[0.14em] text-[#073B3D] font-semibold block">
             Questions &amp; Licensing
           </span>
           <h2 class="font-grotesk font-bold text-2xl sm:text-3xl text-[#0F172A] tracking-[-0.025em]">
@@ -270,7 +270,7 @@ const verifiedBenefits = [
             <details class="group py-5">
               <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-grotesk font-semibold text-base text-[#0F172A] focus-visible:outline-2 focus-visible:outline-[#5E6AD2] rounded">
                 <span>{faq.question}</span>
-                <span class="text-[#5E6AD2] font-mono text-sm shrink-0 group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
+                <span class="text-[#073B3D] font-mono text-sm shrink-0 group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
               </summary>
               <p class="text-sm sm:text-[15px] text-slate-600 leading-[1.68] mt-3 pr-6">
                 {faq.answer}
