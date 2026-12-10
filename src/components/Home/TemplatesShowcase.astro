@@ -42,8 +42,10 @@ const featuredTemplates = (templates || []).slice(0, 3);
 
       <div class="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-7">
         {featuredTemplates.map((tpl) => {
-          const detailHref = tpl.detailHref || `/templates/${tpl.slug?.current || ""}`;
-          const stack = Array.isArray(tpl.techStack) ? tpl.techStack : Array.isArray(tpl.tags) ? tpl.tags : [];
+          const detailHref = `/templates/${tpl.slug?.current || ""}`;
+          const stack = Array.isArray(tpl.tags) ? tpl.tags : [];
+          const priceLabel = tpl.price || (tpl.priceNumeric ? `$${tpl.priceNumeric}` : "");
+          const hasDiscount = Boolean(tpl.originalPrice && priceLabel && tpl.originalPrice !== priceLabel);
           return (
             <article class="rounded-2xl border border-[#D7DDD5] bg-[#F4F1E7]/65 overflow-hidden flex flex-col justify-between group">
               <div>
@@ -69,10 +71,12 @@ const featuredTemplates = (templates || []).slice(0, 3);
                       {tpl.categoryLabel}
                     </span>
                     <div class="flex items-baseline gap-2">
-                      {tpl.hasDiscount && tpl.originalPriceLabel && (
-                        <span class="text-xs font-mono text-[#52605D] line-through">{tpl.originalPriceLabel}</span>
+                      {hasDiscount && tpl.originalPrice && (
+                        <span class="text-xs font-mono text-[#52605D] line-through">{tpl.originalPrice}</span>
                       )}
-                      <span class="font-grotesk font-bold text-lg text-[#142728]">{tpl.priceLabel}</span>
+                      {priceLabel && (
+                        <span class="font-grotesk font-bold text-lg text-[#142728]">{priceLabel}</span>
+                      )}
                     </div>
                   </div>
 

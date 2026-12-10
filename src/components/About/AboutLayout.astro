@@ -8,56 +8,110 @@ import { optimizePortraitImage } from "../../lib/optimizeImage";
 
 const aboutPortraitUrl = optimizePortraitImage(aboutData?.[0]?.heroImage?.asset?.url, "about");
 
+
 const chapters = [
   {
     num: "01",
-    year: "2021 — 2022",
-    title: "Frontend Foundations",
-    subtitle: "Component Systems & Core Web Vitals",
-    company: "Scube.co & Techmatys",
-    desc: "Built responsive React and Next.js applications, cutting page load times by 50% through code-splitting, asset optimization, and standardizing reusable UI libraries across enterprise dashboards.",
-    statNum: "+50% Speed",
-    statLabel: "Core Web Vitals",
-    kpi: "2 Enterprise UI Libraries Shipped",
-    tags: ["React.js", "Next.js", "TypeScript", "Tailwind CSS", "Redux Toolkit"]
+    year: "Jan 2022 — Feb 2024",
+    title: "Frontend Engineering Foundations",
+    subtitle: "SaaS Development, CMS & Web Performance",
+    company: "Scube.co",
+    desc: "Built scalable SaaS frontends using React.js, Next.js, and TypeScript. Developed reusable component systems, integrated headless CMS platforms, and optimized Core Web Vitals through image optimization, code splitting, and caching.",
+    statNum: "50%",
+    statLabel: "Page Load Speed Improvement",
+    kpi: "20% Increase in User Engagement",
+    tags: [
+      "React.js",
+      "Next.js",
+      "TypeScript",
+      "SSR / SSG",
+      "REST APIs",
+      "GraphQL",
+      "Sanity CMS",
+      "Contentful",
+      "Strapi",
+      "Core Web Vitals"
+    ]
   },
   {
     num: "02",
-    year: "2022 — 2023",
-    title: "Solo SaaS Ownership",
-    subtitle: "Multi-Role Healthcare Platforms",
-    company: "Nasya IT",
-    desc: "Owned the entire frontend architecture at Nasya IT across Super Admin, Doctor, Patient, and Clinic portals, shipping 10+ CRUD modules, role-based workflows, and real-time medical scheduling.",
-    statNum: "10+ Modules",
-    statLabel: "Zero-to-One Delivery",
-    kpi: "4 Portals Shipped Single-Handedly",
-    tags: ["Next.js 14", "Zustand", "REST APIs", "Role-Based Auth", "Charts.js"]
+    year: "May 2024 — Dec 2024",
+    title: "Enterprise Frontend Engineering",
+    subtitle: "Learning Management & Modular Architecture",
+    company: "Techmatys",
+    desc: "Developed React-based interfaces for a Moodle-powered learning management system. Built reusable components, role-specific dashboards, attendance tracking, assessments, and reporting modules while improving application performance through lazy loading and route-based code splitting.",
+    statNum: "3",
+    statLabel: "Role-Based Dashboards",
+    kpi: "Modular LMS Architecture",
+    tags: [
+      "React.js",
+      "JavaScript",
+      "Moodle LMS",
+      "REST APIs",
+      "Component Architecture",
+      "Lazy Loading",
+      "Code Splitting",
+      "Responsive Design"
+    ]
   },
   {
     num: "03",
-    year: "2023 — 2025",
-    title: "Multi-LLM & AI Engineering",
-    subtitle: "RAG, Validation & Bilingual RTL UX",
-    company: "Cxisuite",
-    desc: "Engineered Sawt AI with multi-LLM orchestration across OpenAI, Gemini, Claude, and Perplexity, automated structured validation, contextual RAG retrieval, Arabic/English RTL interfaces, and billing.",
-    statNum: "4 LLM Engines",
-    statLabel: "Production AI Workflows",
-    kpi: "Sub-Second TTFT & Zero Fallback Drift",
-    tags: ["Multi-LLM", "Prompt Engineering", "Contextual RAG", "RTL / i18n", "Stripe / MyFatoorah"]
+    year: "Feb 2025 — Jul 2025",
+    title: "Independent SaaS Ownership",
+    subtitle: "Multi-Role Healthcare & Product Engineering",
+    company: "Nasya IT",
+    desc: "Independently owned frontend delivery of a multi-role healthcare SaaS platform across Super Admin, Doctor, Patient, and Clinic interfaces. Delivered role-based authentication, patient management, appointment scheduling, analytics dashboards, and exportable reports from UI design to user testing.",
+    statNum: "10+",
+    statLabel: "Business Modules Delivered",
+    kpi: "4 User Roles · 3 Authentication Flows",
+    tags: [
+      "Next.js",
+      "React.js",
+      "REST APIs",
+      "RBAC",
+      "Node.js",
+      "MongoDB",
+      "Healthcare SaaS",
+      "Data Visualization",
+      "UI/UX Engineering"
+    ]
   },
   {
     num: "04",
-    year: "2025 — Present",
-    title: "Real-Time Full-Stack Systems",
-    subtitle: "Socket.IO CRMs & Scalable APIs",
-    company: "Enterprise Solutions",
-    desc: "Architected event-driven Node.js and PostgreSQL backends with Socket.IO live state synchronization, SLA monitoring, database indexing, rate limiting, and automated webhook idempotency.",
-    statNum: "<50ms Sync",
-    statLabel: "Real-Time State",
-    kpi: "Zero State Drift & 99.9% Production Uptime",
-    tags: ["Node.js / Express", "Socket.IO", "PostgreSQL", "Prisma ORM", "Redis"]
+    year: "Sep 2025 — Oct 2026",
+    title: "Full-Stack & Generative AI Engineering",
+    subtitle: "Multi-LLM Systems, Real-Time SaaS & Product Architecture",
+    company: "CxiSuite",
+    desc: "Engineered AI-powered SaaS products for MENA businesses, including Sawt AI, CareAI, CX Intelligence, and Thaddi. Built multi-LLM orchestration, AI response validation, real-time CRM and ticketing systems, subscription billing, secure APIs, bilingual RTL interfaces, and cross-platform mobile features.",
+    statNum: "4",
+    statLabel: "Integrated LLM Providers",
+    kpi: "4 SaaS Products Contributed To",
+    tags: [
+      "React.js",
+      "Next.js",
+      "TypeScript",
+      "Node.js",
+      "Express.js",
+      "PostgreSQL",
+      "Socket.IO",
+      "Generative AI",
+      "Multi-LLM Orchestration",
+      "OpenAI",
+      "Gemini",
+      "Grok",
+      "Perplexity",
+      "AI Response Validation",
+      "Intent Classification",
+      "JWT / RBAC",
+      "Webhooks",
+      "MyFatoorah",
+      "React Native",
+      "Expo",
+      "i18n / RTL"
+    ]
   }
 ];
+
 ---
 
 <div class="relative min-h-screen selection:bg-accent-primary/30 overflow-x-clip bg-canvas">
